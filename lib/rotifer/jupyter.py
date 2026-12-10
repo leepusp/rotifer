@@ -262,7 +262,6 @@ def start_panel():
         description='Saved sessions:',
         disabled=False,
         style={'description_width': 'initial'},
-        icon="check"
     )
     sesText = widgets.Text(
         placeholder='Rename current session',
