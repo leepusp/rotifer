@@ -54,7 +54,7 @@ config = loadConfig(__name__, defaults = {
     },
 })
 
-_REMOVAL = "2026-11-30 (issue #173)"
+_REMOVAL = "the next release (1.0.0, issue #173)"
 """When the deprecated wrappers go away, and the issue tracking it."""
 
 def _select(df, reference, start, end, maximum_overlap, criteria):
@@ -166,7 +166,7 @@ def filter_nonoverlapping_regions(df,
     ['A', 'B']
     """
     warnings.warn(
-        "rotifer.interval.utils.filter_nonoverlapping_regions is deprecated and will be removed on "
+        "rotifer.interval.utils.filter_nonoverlapping_regions is deprecated and will be removed in "
         + _REMOVAL + "; use rotifer.interval.architecture.select_regions(..., nested=False) instead",
         FutureWarning, stacklevel=2)
     return _select(df, reference, start, end, maximum_overlap, criteria)
@@ -233,7 +233,7 @@ def architecture(df,
     1       p2            C
     """
     warnings.warn(
-        "rotifer.interval.utils.architecture is deprecated and will be removed on "
+        "rotifer.interval.utils.architecture is deprecated and will be removed in "
         + _REMOVAL + "; use rotifer.interval.architecture.domain2architecture, "
         "or select_regions and a groupby, instead",
         FutureWarning, stacklevel=2)
