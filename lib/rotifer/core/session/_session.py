@@ -430,7 +430,7 @@ class Session:
         -----
         FutureWarning
             If the old shelve files are read. The legacy reader is removed on
-            2026-11-30.
+            2027-06-30.
 
         See Also
         --------

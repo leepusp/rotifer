@@ -13,7 +13,8 @@ import sys
 import pandas as pd
 import pytest
 
-from rotifer.core.session._legacy import is_legacy_session, legacy_target, read_legacy
+from rotifer.core.session._legacy import (REMOVAL_DATE, is_legacy_session, legacy_target,
+                                          read_legacy)
 
 try:
     import dbm.gnu
@@ -67,7 +68,7 @@ def test_legacy_target(tmp_path):
 
 def test_read_values_warning_and_untouched(session_file):
     before = _snapshot(session_file)
-    with pytest.warns(FutureWarning, match="2026-11-30"):
+    with pytest.warns(FutureWarning, match=REMOVAL_DATE):
         values, errors = read_legacy(session_file)
     assert errors == {}
     exp = _values()
