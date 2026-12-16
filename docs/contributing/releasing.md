@@ -20,7 +20,7 @@ The version is set in one place: `setup.py` today, and `pyproject.toml` once pac
 
 Every change goes into a release branch before it reaches `master`. Each release has its own branch, `release/X.Y.Z`, created from `master` when work on that release begins. Pull requests for the release MUST target that branch, not `master`, and are merged into it as they are approved.
 
-`master` only receives release branches, so it always holds the latest release. Maintainers MAY commit small changes to the contribution docs directly to `master`; when they do, they merge `master` into the open release branch.
+`master` only receives release branches, so it always holds the latest release. The only other way a change reaches `master` is the emergency bypass in the [contribution policy](https://leepusp.github.io/rotifer/contributing/policy.html), and such a change is then cherry-picked into the open release branch through a pull request.
 
 To open the branch for the next release:
 
@@ -35,7 +35,7 @@ A pull request opened before the branch existed, or against the wrong base, is m
 
 ## Release steps
 
-When everything planned for the release is merged into `release/X.Y.Z`:
+When everything planned for the release is merged into `release/X.Y.Z`, the release manager makes the commits in steps 2 to 4 directly on the release branch. The rulesets allow this for the maintain and admin roles, and the commits are reviewed in the release pull request (step 6).
 
 1. Update the release branch.
 
@@ -67,7 +67,7 @@ When everything planned for the release is merged into `release/X.Y.Z`:
    gh pr create --base master --head release/X.Y.Z --title "Release X.Y.Z"
    ```
 
-   Merge it without squashing (a merge commit or a rebase), so that every pull request keeps its own commit on `master`.
+   Merge it by rebase, not squash, so that every pull request keeps its own commit on `master`. Merge commits are not allowed, because `master` keeps a linear history.
 
 7. After the merge, tag the merge result on `master` and push the tag.
 

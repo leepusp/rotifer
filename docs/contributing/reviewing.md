@@ -113,10 +113,14 @@ maintainer's migration pull request. Point the author to
 ## Merging
 
 Once a pull request has its approval and no open threads, the author merges
-it if they have write access. Otherwise a reviewer merges it.
+it if they have write access. Otherwise a reviewer merges it. Check first
+that its base is the open release branch, `release/X.Y.Z`; a pull request
+against `master` is moved to the release branch, unless it is the release
+pull request itself.
 
 Choose the method when you merge. Rebase if every commit is clean and
 atomic. Squash if the branch has fixups or messages that would clutter the
 history, and check that the squashed message follows the 50/72 format and
 carries the issue reference. Merge commits are not allowed. Delete the branch
-afterwards.
+afterwards. A release pull request into `master` is always merged by rebase,
+as described in [Releasing](https://leepusp.github.io/rotifer/contributing/releasing.html).

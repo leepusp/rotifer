@@ -24,6 +24,7 @@ Closes #
 
 ## Checklist
 
+- [ ] This PR targets the open release branch (`release/X.Y.Z`), not `master`.
 - [ ] This PR contains one concern.
 - [ ] For non-trivial changes, an issue is linked above.
 - [ ] Tests are added or updated, and I ran them locally.

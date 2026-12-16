@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Only the latest version on the `master` branch is supported. No released branches are maintained separately.
+Only the latest release, which is what the `master` branch holds, is supported. Older releases are not maintained separately.
 
 ## Reporting a vulnerability
 
