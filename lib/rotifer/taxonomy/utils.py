@@ -37,12 +37,13 @@ DEFAULT_TAXA = ':taxonomy.taxonomy.txt'
 """Where :func:`load_preferred_taxa` looks by default, in
 :func:`rotifer.core.functions.findDataFiles` notation."""
 
-REMOVAL = '2026-11-30'
+REMOVAL = '1.0.0'
+"""The release that removes the deprecated names (the next one)."""
 _TRACKING_ISSUE = '160'
 
 
 def _deprecated(what, instead, stacklevel=2):
-    """Warn that `what` will be removed on REMOVAL.
+    """Warn that `what` will be removed in the next release, REMOVAL.
 
     Parameters
     ----------
@@ -59,8 +60,8 @@ def _deprecated(what, instead, stacklevel=2):
     FutureWarning
         Always.
     """
-    warnings.warn(f'{what} is deprecated and will be removed on {REMOVAL} '
-                  f'(issue #{_TRACKING_ISSUE}); {instead}.',
+    warnings.warn(f'{what} is deprecated and will be removed in the next release '
+                  f'({REMOVAL}, issue #{_TRACKING_ISSUE}); {instead}.',
                   FutureWarning, stacklevel=stacklevel + 1)
 
 
@@ -127,7 +128,7 @@ def loadPreferredTaxa():
     """Read the default list of preferred taxa (deprecated).
 
     Deprecated: use :func:`load_preferred_taxa`. This name will be
-    removed on 2026-11-30.
+    removed in the next release (1.0.0).
 
     Returns
     -------
