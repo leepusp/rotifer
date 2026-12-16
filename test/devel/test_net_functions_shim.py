@@ -36,7 +36,7 @@ def test_import_warns_at_the_importing_line(tmp_path):
     result = subprocess.run([sys.executable, str(script)], env=env, capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
     assert f'{script}:1: FutureWarning' in result.stderr
-    for text in ('rotifer.graph.network', 'rotifer.view.network', '2026-11-30'):
+    for text in ('rotifer.graph.network', 'rotifer.view.network', 'next release (1.0.0'):
         assert text in result.stderr
 
 
