@@ -126,7 +126,7 @@ print(result)
 * - ``loadPreferredTaxa()``
   - No arguments.
   - The same set as `load_preferred_taxa()`.
-  - Deprecated. Emits FutureWarning and will be removed on 2026-11-30.
+  - Deprecated. Emits FutureWarning and will be removed in the next release (1.0.0).
 ```
 
 ## Common patterns
@@ -185,6 +185,6 @@ you can still tell it apart from a missing one.
 ## Migrating
 
 Replace `loadPreferredTaxa()` with `load_preferred_taxa()`. The old name
-emits FutureWarning and will be removed on 2026-11-30 (issue #160).
+emits FutureWarning and will be removed in the next release (1.0.0, issue #160).
 `bin/rlineage` was removed. Call `lineage()` from `rotifer.taxonomy.utils`
 instead.
