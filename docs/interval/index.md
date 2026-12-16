@@ -310,7 +310,7 @@ and `evalue`.
 
 `rotifer.interval.utils.filter_nonoverlapping_regions` and
 `rotifer.interval.utils.architecture` are deprecated. Both raise
-`FutureWarning` and will be removed on 2026-11-30 (issue #173).
+`FutureWarning` and will be removed in the next release (1.0.0, issue #173).
 
 ```{list-table}
 :header-rows: 1
