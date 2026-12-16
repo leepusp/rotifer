@@ -16,12 +16,32 @@ Tags are `vMAJOR.MINOR.PATCH`, and pre-releases are `vX.Y.ZrcN`. The old tag sty
 
 The version is set in one place: `setup.py` today, and `pyproject.toml` once packaging moves there.
 
+## The release branch
+
+Every change goes into a release branch before it reaches `master`. Each release has its own branch, `release/X.Y.Z`, created from `master` when work on that release begins. Pull requests for the release MUST target that branch, not `master`, and are merged into it as they are approved.
+
+`master` only receives release branches, so it always holds the latest release. Maintainers MAY commit small changes to the contribution docs directly to `master`; when they do, they merge `master` into the open release branch.
+
+To open the branch for the next release:
+
+```bash
+git switch master
+git pull
+git switch -c release/X.Y.Z
+git push -u origin release/X.Y.Z
+```
+
+A pull request opened before the branch existed, or against the wrong base, is moved to it by changing its base branch.
+
 ## Release steps
 
-1. Create a release branch.
+When everything planned for the release is merged into `release/X.Y.Z`:
+
+1. Update the release branch.
 
    ```bash
-   git switch -c release/X.Y.Z
+   git switch release/X.Y.Z
+   git pull
    ```
 
 2. Set the new version in `setup.py`.
@@ -41,11 +61,13 @@ The version is set in one place: `setup.py` today, and `pyproject.toml` once pac
 
 5. Check the deprecations, as described in the next section.
 
-6. Open the release pull request. It needs one maintainer approval. The reviewer checks that every `breaking`, `results` and `deprecated` entry says what to do, and that items deprecated in the previous release are removed or have a recorded extension.
+6. Open the release pull request, from `release/X.Y.Z` into `master`. It needs one maintainer approval. The reviewer checks that every `breaking`, `results` and `deprecated` entry says what to do, and that items deprecated in the previous release are removed or have a recorded extension.
 
    ```bash
-   gh pr create --title "Release X.Y.Z"
+   gh pr create --base master --head release/X.Y.Z --title "Release X.Y.Z"
    ```
+
+   Merge it without squashing (a merge commit or a rebase), so that every pull request keeps its own commit on `master`.
 
 7. After the merge, tag the merge result on `master` and push the tag.
 
@@ -61,6 +83,8 @@ The version is set in one place: `setup.py` today, and `pyproject.toml` once pac
    ```bash
    gh release create vX.Y.Z --title "ROTIFER X.Y.Z" --notes-file <section>
    ```
+
+9. Open the branch for the next release, as described under "The release branch" above, and delete `release/X.Y.Z`.
 
 ## Removing deprecations due in this release
 
