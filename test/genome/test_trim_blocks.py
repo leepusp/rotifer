@@ -222,11 +222,11 @@ def test_missing_block_id_raises_key_error():
 # --- select_neighbors (deprecated shim) -----------------------------------------
 
 def test_shim_warns_where_it_is_called():
-    """The FutureWarning names trim_blocks, the removal date, and points at the caller."""
+    """The FutureWarning names trim_blocks, the removal release, and points at the caller."""
     with pytest.warns(FutureWarning) as record:
         make_table().select_neighbors()
     assert "trim_blocks" in str(record[0].message)
-    assert "2026-11-30" in str(record[0].message)
+    assert "next release (1.0.0" in str(record[0].message)
     assert record[0].filename == __file__
 
 

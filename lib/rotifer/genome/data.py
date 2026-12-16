@@ -521,9 +521,9 @@ class NeighborhoodDF(pd.DataFrame, rotifer.pipeline.Annotatable):
         """
         Select the rows around ``column == value`` (deprecated).
 
-        .. deprecated::
-           Use :meth:`trim_blocks`. ``select_neighbors`` will be removed
-           on 2026-11-30 (tracking issue #175).
+        .. deprecated:: 0.2.0
+           Use :meth:`trim_blocks`. ``select_neighbors`` will be removed in the
+           next release (1.0.0, tracking issue #175).
 
         A shim over :meth:`trim_blocks` that keeps the old interface and
         output: ``query`` is left unchanged and the targets are marked in
@@ -563,8 +563,8 @@ class NeighborhoodDF(pd.DataFrame, rotifer.pipeline.Annotatable):
         if kwargs:
             raise TypeError(f"select_neighbors() got an unexpected keyword argument {next(iter(kwargs))!r}")
         warnings.warn(
-            "NeighborhoodDF.select_neighbors is deprecated and will be removed on 2026-11-30 "
-            "(see #175); use NeighborhoodDF.trim_blocks",
+            "NeighborhoodDF.select_neighbors is deprecated and will be removed in the next release "
+            "(1.0.0, see #175); use NeighborhoodDF.trim_blocks",
             FutureWarning, stacklevel=2)
 
         # The old window ran `after` rows above and `before` rows below a target
