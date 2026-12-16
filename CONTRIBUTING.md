@@ -94,8 +94,9 @@ tend to make review easier (treat them as guidance, not as rules):
   something turns out to be wrong.
 - Give the branch a descriptive name, for example `fix/ipg-cursor-batch-size` or
   `doc/install-instructions`.
-- Rebase or merge `master` into your branch before opening the pull request, so
-  that the diff reflects only your changes.
+- Rebase or merge the open release branch (`release/X.Y.Z`, see below) into
+  your branch before opening the pull request, so that the diff reflects only
+  your changes.
 
 ### Commits
 
@@ -118,7 +119,11 @@ split your work into clean commits, please do. It genuinely speeds up review.
 
 ### Pull requests
 
-- Open the pull request against `master`.
+- Open the pull request against the open release branch, `release/X.Y.Z`,
+  not against `master`. Every change goes into a release branch first, and
+  maintainers merge the release branch into `master` when they release (see
+  the [releasing guide](https://leepusp.github.io/rotifer/contributing/releasing.html)).
+  If you are not sure which release branch is open, ask in the issue.
 - Fill in the pull request template, including the checklist.
 - Describe what the change does and how you tested it. If it changes behaviour
   that users depend on, say so explicitly.
