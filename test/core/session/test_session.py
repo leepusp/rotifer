@@ -10,7 +10,7 @@ import filelock
 import pandas as pd
 import pytest
 
-from rotifer.core.session import Session, codecs, describe, open_session
+from rotifer.core.session import Session, codecs, describe
 from rotifer.core.session._files import SessionLocked
 from rotifer.core.session._manifest import manifest_schema
 
@@ -163,11 +163,11 @@ def test_get_info_remove(tmp_path):
         s.info("xs")
 
 
-def test_open_session(tmp_path):
+def test_open_existing_only(tmp_path):
     with pytest.raises(FileNotFoundError):
-        open_session(tmp_path / "nope")
+        Session(tmp_path / "nope", create=False)
     Session(tmp_path / "s").save({"a": 1})
-    assert open_session(tmp_path / "s").get("a") == 1
+    assert Session(tmp_path / "s", create=False).get("a") == 1
 
 
 def test_lock_held_raises(tmp_path):
