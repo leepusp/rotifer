@@ -2,7 +2,7 @@
 """Tests for the deprecation of the search helpers in rotifer.devel.alpha (issue #141).
 
 The helpers below were superseded by rotifer.devel.beta.hmmer and
-rotifer.devel.beta.blast and will be removed on November 30, 2026. Until then
+rotifer.devel.beta.blast and will be removed in the next release (1.0.0). Until then
 each one has to tell its callers so, and only its callers, because the
 warning is the only signal they get.
 
@@ -23,7 +23,7 @@ import warnings
 
 import pytest
 
-DATE = 'November 30, 2026'
+DATE = 'the next release (1.0.0)'
 
 
 def _warnings_from(fn, *args, **kwargs):
