@@ -289,3 +289,37 @@ def test_legacy_explicit_convert(tmp_path):
 
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))
+
+
+def test_unchanged_dataframe_is_not_rewritten(tmp_path):
+    s = Session(tmp_path / "s")
+    df = pd.DataFrame({"a": [1, 2, 3]})
+    s.save({"df": df, "n": 1})
+    files = s.info("df")["files"]
+    report = s.save({"df": df.copy(), "n": 1})
+    assert report.unchanged == ["df"]
+    assert report.saved == ["n"]                 # pickled values are always written
+    assert s.info("df")["files"] == files
+    assert all((s.path / f).is_file() for f in files)
+    assert s.get("df").equals(df)
+
+
+def test_changed_dataframe_is_rewritten(tmp_path):
+    s = Session(tmp_path / "s")
+    s.save({"df": pd.DataFrame({"a": [1, 2, 3]})})
+    for changed in (pd.DataFrame({"a": [1, 2, 4]}),
+                    pd.DataFrame({"b": [1, 2, 3]}),
+                    pd.DataFrame({"a": [1.0, 2.0, 3.0]})):
+        report = s.save({"df": changed})
+        assert report.saved == ["df"] and report.unchanged == []
+        assert s.get("df").equals(changed)
+
+
+def test_missing_file_forces_rewrite(tmp_path):
+    s = Session(tmp_path / "s")
+    df = pd.DataFrame({"a": [1]})
+    s.save({"df": df})
+    for rel in s.info("df")["files"]:
+        (s.path / rel).unlink()
+    assert s.save({"df": df}).saved == ["df"]
+    assert s.get("df").equals(df)

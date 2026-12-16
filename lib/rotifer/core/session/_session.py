@@ -15,6 +15,7 @@ from __future__ import annotations
 import fnmatch
 from glob import escape as glob_escape
 import hashlib
+import inspect
 import json
 import os
 import re
@@ -73,6 +74,8 @@ class Report:
         Path of the session directory.
     saved : list of str, optional
         Names of the variables this call saved.
+    unchanged : list of str, optional
+        Names `save` found identical to the saved copy and did not rewrite.
     loaded : list of str, optional
         Names of the variables this call loaded.
     skipped : dict of str to str, optional
@@ -106,6 +109,7 @@ class Report:
     action: str
     path: str
     saved: list = field(default_factory=list)
+    unchanged: list = field(default_factory=list)
     loaded: list = field(default_factory=list)
     skipped: dict = field(default_factory=dict)
     failed: dict = field(default_factory=dict)
@@ -120,8 +124,8 @@ class Report:
         Returns
         -------
         dict
-            One key per field: "action", "path", "saved", "loaded",
-            "skipped", "failed", "removed", "warnings" and
+            One key per field: "action", "path", "saved", "unchanged",
+            "loaded", "skipped", "failed", "removed", "warnings" and
             "converted_from".
 
         Examples
@@ -137,6 +141,7 @@ class Report:
             "action": self.action,
             "path": self.path,
             "saved": list(self.saved),
+            "unchanged": list(self.unchanged),
             "loaded": list(self.loaded),
             "skipped": dict(self.skipped),
             "failed": dict(self.failed),
@@ -582,6 +587,31 @@ class Session:
             raise
         return entry, files
 
+    def _unchanged(self, old, value, compress):
+        """True if `value` equals the saved entry `old`, so it need not be written.
+
+        Only values written by a typed codec (such as parquet for DataFrames)
+        are checked: their fingerprint is much cheaper than writing them.
+        Pickled values are always written, since fingerprinting them costs a
+        pickle. Any doubt means False, and the value is written.
+        """
+        fp = old.fingerprint
+        if not fp or fp.startswith("pickle:") or "fallback_from" in old.meta:
+            return False
+        codec = codecs.find_typed_codec(value)
+        if codec is None or (codec.name, codec.version) != (old.codec, old.codec_version) \
+                or _type_name(value) != old.type:
+            return False
+        if "compress" in inspect.signature(codec.write).parameters \
+                and old.meta.get("compress") != compress:
+            return False
+        if not all((self.path / rel).is_file() for rel in old.files):
+            return False
+        try:
+            return fingerprint(value, codec) == fp
+        except Exception:
+            return False
+
     def _referenced(self):
         """Files the manifest on disk lists."""
         try:
@@ -641,7 +671,8 @@ class Session:
         Returns
         -------
         Report
-            The report: `saved` lists the names written, `skipped` gives the
+            The report: `saved` lists the names written, `unchanged` the
+            names identical to their saved copy (not rewritten), `skipped` gives the
             reason for each name in `names` that was left out (names dropped
             by the default filters or `exclude` when `names` is None are not
             listed), `failed` gives the error for each name that could not
@@ -659,6 +690,10 @@ class Session:
 
         Notes
         -----
+        A DataFrame, or another value with a typed codec, whose fingerprint
+        matches the saved one is not written again. Pickled values are always
+        written.
+
         New files are written under names unique to this save and the
         manifest is replaced atomically; only then are the files it no longer
         lists deleted, so an interrupted save leaves the old session intact.
@@ -720,6 +755,9 @@ class Session:
             try:
                 for name, value in todo.items():
                     old = manifest.variables.get(name)
+                    if old is not None and self._unchanged(old, value, compress):
+                        report.unchanged.append(name)
+                        continue
                     try:
                         entry, files = self._write_variable(name, value, compress,
                                                             revision)
