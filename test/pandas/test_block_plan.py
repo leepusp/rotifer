@@ -140,7 +140,7 @@ def test_to_blocks_insert_option_goes_through_to_string():
 
 # --------------------------------------------------------- deprecated paths
 def test_default_header_called_with_a_dataframe_warns_and_still_works():
-    with pytest.warns(FutureWarning, match='2026-11-30'):
+    with pytest.warns(FutureWarning, match=r'next release \(1\.0\.0'):
         out = rp.default_header(frame(), groupby='g', stats={'n': 'sum'})
     assert out == '#\n# g=B; n=222'
 
@@ -151,7 +151,7 @@ def test_default_header_new_signature():
 
 
 def test_default_block_rows_warns():
-    with pytest.warns(FutureWarning, match='2026-11-30'):
+    with pytest.warns(FutureWarning, match=r'next release \(1\.0\.0'):
         out = rp.default_block_rows(frame().drop(columns='g'), groupby='g', columns=['n'],
                                     stats={'n': 'sum'}, sortrows={})
     assert list(out.columns) == ['blocks', 'n']

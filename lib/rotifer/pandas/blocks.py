@@ -310,23 +310,24 @@ def plan_blocks(df, groupby, *, sortrows=None, sortblocks=None, sample=None,
                      tables=aggregated, callbacks=callbacks)
 
 
-REMOVAL = '2026-11-30'
+REMOVAL = '1.0.0'
+"""The release that removes the deprecated names (the next one)."""
 
 # Options of text.to_string that to_blocks forwards; anything else is a mistake.
 _TO_STRING_OPTIONS = ('index', 'na_rep', 'float_format', 'align', 'insert')
 
 def _deprecated(what, instead, stacklevel=2):
-    """Warn with a FutureWarning that `what` goes away on REMOVAL; `instead` says what to use."""
+    """Warn with a FutureWarning that `what` goes away in the next release, REMOVAL; `instead` says what to use."""
     # stacklevel counts from the deprecated function: 2 is its caller.
-    warnings.warn(f'{what} is deprecated and will be removed on {REMOVAL} (issue #160); {instead}.',
+    warnings.warn(f'{what} is deprecated and will be removed in the next release ({REMOVAL}, issue #160); {instead}.',
                   FutureWarning, stacklevel=stacklevel + 1)
 
 
 def default_header(key, groupby, stats=None, **kwargs):
     """Return the header of one block.
 
-    .. deprecated::
-       Will be removed on 2026-11-30. Passing the block as a DataFrame,
+    .. deprecated:: 0.2.0
+       Will be removed in the next release (1.0.0). Passing the block as a DataFrame,
        ``default_header(df, groupby=..., stats=...)``, is deprecated: use
        :func:`default_header` with the group key and a ``{name: value}`` dict.
 
@@ -394,8 +395,8 @@ def default_block_rows(df, groupby, header=default_header, colsep=" : ",
                           columns=None, sample=None, stats=None, sortrows=None, **kwargs):
     """Render one block as a one-row DataFrame whose ``blocks`` column holds its text.
 
-    .. deprecated::
-       Will be removed on 2026-11-30. :func:`to_blocks` builds the blocks itself;
+    .. deprecated:: 0.2.0
+       Will be removed in the next release (1.0.0). :func:`to_blocks` builds the blocks itself;
        customise them with its `header`, `columns` and `stats` arguments.
 
     Parameters
@@ -472,8 +473,8 @@ def to_blocks(df, groupby, *, columns=None, stats=None, sortrows=None,
               sep='\n', buf=None, apply=None, random_state=None, **to_string_kwargs):
     """Write `df` as text blocks, one per group: a header, then the rows of the group.
 
-    .. deprecated::
-       Will be removed on 2026-11-30. The `apply` argument is deprecated: build
+    .. deprecated:: 0.2.0
+       Will be removed in the next release (1.0.0). The `apply` argument is deprecated: build
        the blocks with `header`, `columns` and `stats` instead.
 
     Each block starts with the header produced by `header` (by default

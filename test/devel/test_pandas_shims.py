@@ -6,7 +6,7 @@ rotifer.pandas.pad(df, side=..., na_rep='', header=True), which reproduces the
 legacy output. What has to hold, and why:
 
   * calling a shim emits a FutureWarning that names rotifer.pandas.pad and the
-    removal date 2026-11-30, and points at the CALLER's line (stacklevel=2), not
+    removal release (1.0.0), and points at the CALLER's line (stacklevel=2), not
     at the shim: a user needs to find the call site that must change
   * the output of a shim equals rotifer.pandas.pad with the matching side, so
     the shim is a pure alias and cannot drift from the new function
@@ -36,7 +36,7 @@ import pytest
 
 from rotifer.pandas import pad
 
-REMOVAL = '2026-11-30'
+REMOVAL = 'in the next release (1.0.0, issue #160)'
 
 # (module, function, kwargs passed to the shim, equivalent pad call kwargs)
 SHIMS = [

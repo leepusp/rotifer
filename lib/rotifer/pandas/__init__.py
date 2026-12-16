@@ -58,8 +58,8 @@ def _to_network_shim(df, target=['pfam'], ftype=['CDS'], interaction=True, ignor
     """
     Build a network from a neighbourhood table.
 
-    .. deprecated::
-       Will be removed on 2026-11-30. Use
+    .. deprecated:: 0.2.0
+       Will be removed in the next release (1.0.0). Use
        :meth:`rotifer.genome.data.NeighborhoodDF.to_network` instead.
 
     Returned by the deprecated ``rotifer.pandas.to_network`` attribute. A
@@ -111,7 +111,7 @@ def __getattr__(name):
     if name == 'to_network':
         import warnings
         warnings.warn(
-            "rotifer.pandas.to_network is deprecated and will be removed on 2026-11-30 (issue #160); "
+            "rotifer.pandas.to_network is deprecated and will be removed in the next release (1.0.0, issue #160); "
             "use NeighborhoodDF.to_network or rotifer.graph.network.adjacency_edges instead",
             FutureWarning,
             stacklevel=2,
