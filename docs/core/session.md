@@ -32,15 +32,48 @@ The `save_session` and `restore_session` wrappers for existing callers.
 
 ## Quickstart
 
-Pass a dictionary as `ns` to save or restore an explicit namespace. If `ns`
-is omitted, sessions use IPython's user namespace inside IPython and the
-`__main__` namespace otherwise.
+Work with sessions through the module functions. One session is open at a
+time, and the functions act on it, much like R's `save()` and `load()`. They
+use IPython's user namespace inside IPython and the `__main__` namespace
+otherwise.
 
 ::::{tab-set}
 
-:::{tab-item} Save and load
+:::{tab-item} Everyday use
 
-`Session` creates its directory by default. Saving adds and updates variables
+```python
+from rotifer.core import session as rcs
+
+rcs.open("mysession")     # creates .rotifer/mysession if needed
+rcs.save()                # saves the namespace into the open session
+rcs.current()             # name, path, disk usage, variables, last update
+rcs.ls()                  # the variables saved in the open session
+rcs.close()
+
+rcs.available()           # every session under .rotifer/ (alias: rcs.saved)
+rcs.load("mysession")     # restores the variables and reopens the session
+rcs.save("copy")          # saves into a new session, which stays open
+rcs.close()
+rcs.load()                # reopens the session closed last
+```
+
+`save()` makes the session mirror the namespace: variables gone from the
+namespace are removed from the session. DataFrames that did not change since
+the last save are not written again. `open(name, replace=True)` empties an
+existing session. Sessions are kept in `.rotifer/` in the working directory;
+`open`, `load`, `ls` and `available` take `path=` to use another directory,
+such as `"."`. `close()` does not save, and warns if no session is open.
+
+Inside IPython or Jupyter, each `open()` or `load()` starts a new command log,
+`log.<N>.py`, using the same logger as `%logstart`, and the traceback of each
+failed cell is appended to `log.<N>.err`.
+:::
+
+:::{tab-item} Using Session directly
+
+`Session` is the engine behind the functions, for tests and for code that
+manages session directories itself. Pass a dictionary as `ns` to save or
+restore an explicit namespace. `Session` creates its directory by default. Saving adds and updates variables
 without removing others. Loading can restore the whole session or a subset.
 
 ```python
@@ -124,7 +157,8 @@ assert not session.conversion_report.failed
 
 ## Files on disk
 
-A session is a plain directory. Its manifest has format `rotifer-session` and
+Sessions opened with the module functions live in `.rotifer/<name>/`. A
+session is a plain directory. Its manifest has format `rotifer-session` and
 version 1. It can be read as JSON without unpickling any saved value. Run
 `python -m rotifer.core.session schema` to print its JSON Schema.
 
@@ -148,6 +182,14 @@ version 1. It can be read as JSON without unpickling any saved value. Run
   - Saves, removals and conversions
   - Writer coordination
   - Only writers take the lock. A writer raises `SessionLocked` after `lock_timeout`; readers do not lock.
+* - `<dir>/log.<N>.py`
+  - `open()` and `load()`
+  - Commands typed in IPython or Jupyter while the session is open
+  - N increases with every `open()` or `load()`, so earlier logs are kept. Outside IPython the file holds only its header.
+* - `<dir>/log.<N>.err`
+  - Failed cells, or an uncaught exception outside IPython
+  - Tracebacks, with the source of the failed cell
+  - Created at the first error.
 ```
 
 ## Codecs
@@ -274,7 +316,8 @@ reader is scheduled for removal on 2027-06-30.
 `rotifer.core.functions.save_session` and `restore_session` remain as thin
 wrappers over `Session`, and they now write and read session directories.
 `save_session` uses `prune=True` to preserve its old
-whole-namespace behavior. New code should use `Session` directly.
+whole-namespace behavior. New code should use the module functions
+(`rcs.open`, `rcs.save`, `rcs.load`, `rcs.close`).
 
 ```{toctree}
 :hidden:
