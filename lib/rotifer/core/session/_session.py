@@ -2,7 +2,8 @@
 Save and load the variables of a working session.
 
 A session is a directory with a `manifest.json` and an `objects/` folder that
-holds one set of files per variable. `Session` is the only entry point. It
+holds one set of files per variable. `Session` is the engine behind the module functions of
+`rotifer.core.session`. It
 never prints and never asks questions: results come back as reports, and
 messages go to the logger.
 
@@ -343,7 +344,8 @@ class Session:
 
     See Also
     --------
-    open_session : Open an existing session without creating it.
+    rotifer.core.session.open : The usual entry point, which keeps one
+        session open in the background.
 
     Notes
     -----
@@ -1174,46 +1176,3 @@ class Session:
             else:
                 result.unchanged.append(name)
         return result
-
-
-def open_session(path, create=False, lock_timeout=10.0):
-    """
-    Open an existing session directory.
-
-    Parameters
-    ----------
-    path : str or pathlib.Path
-        Path of the session directory.
-    create : bool, default False
-        Create the session at `path` if it does not exist. Unlike `Session`,
-        it is not created by default.
-    lock_timeout : float, default 10.0
-        Seconds a writer waits for the session lock before giving up.
-
-    Returns
-    -------
-    Session
-        The open session.
-
-    Raises
-    ------
-    FileNotFoundError
-        If `create` is False and there is no session at `path`.
-    ValueError
-        If `path` exists and is not a session directory.
-
-    See Also
-    --------
-    Session : The class this function calls.
-
-    Examples
-    --------
-    >>> import os
-    >>> import tempfile
-    >>> from rotifer.core.session import Session, open_session
-    >>> path = os.path.join(tempfile.mkdtemp(), "s")
-    >>> report = Session(path).save({"x": 1})
-    >>> open_session(path).get("x")
-    1
-    """
-    return Session(path, create=create, lock_timeout=lock_timeout)
