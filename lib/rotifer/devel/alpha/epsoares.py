@@ -341,13 +341,13 @@ def pyhmmer_to_df(*args, **kwargs):
     '''
     Deprecated: use rotifer.devel.beta.hmmer.pyhmmer_to_df instead.
 
-    .. deprecated::
-       Will be removed on November 30, 2026. Use :func:`rotifer.devel.beta.hmmer.pyhmmer_to_df` instead.
+    .. deprecated:: 0.2.0
+       Will be removed in the next release (1.0.0). Use :func:`rotifer.devel.beta.hmmer.pyhmmer_to_df` instead.
     '''
     import warnings
     warnings.warn(
-        'rotifer.devel.alpha.epsoares.pyhmmer_to_df is deprecated and will be removed on '
-        'November 30, 2026; use rotifer.devel.beta.hmmer.pyhmmer_to_df instead',
+        'rotifer.devel.alpha.epsoares.pyhmmer_to_df is deprecated and will be removed in '
+        'the next release (1.0.0); use rotifer.devel.beta.hmmer.pyhmmer_to_df instead',
         FutureWarning,
         stacklevel=2,
     )
@@ -434,13 +434,13 @@ def hmmscan_linear(*args, **kwargs):
         Subset of result column names to include in the output DataFrame.
         Default columns include basic domain and alignment metrics.
 
-    .. deprecated::
-       Will be removed on November 30, 2026. Use :func:`rotifer.devel.beta.hmmer.hmmscan_linear` instead.
+    .. deprecated:: 0.2.0
+       Will be removed in the next release (1.0.0). Use :func:`rotifer.devel.beta.hmmer.hmmscan_linear` instead.
     '''
     import warnings
     warnings.warn(
-        'rotifer.devel.alpha.epsoares.hmmscan_linear is deprecated and will be removed on '
-        'November 30, 2026; use rotifer.devel.beta.hmmer.hmmscan_linear instead',
+        'rotifer.devel.alpha.epsoares.hmmscan_linear is deprecated and will be removed in '
+        'the next release (1.0.0); use rotifer.devel.beta.hmmer.hmmscan_linear instead',
         FutureWarning,
         stacklevel=2,
     )
@@ -675,13 +675,13 @@ def hmmsearch(*args, **kwargs):
     '''
     Deprecated: use rotifer.devel.beta.hmmer.hmmsearch instead.
 
-    .. deprecated::
-       Will be removed on November 30, 2026. Use :func:`rotifer.devel.beta.hmmer.hmmsearch` instead.
+    .. deprecated:: 0.2.0
+       Will be removed in the next release (1.0.0). Use :func:`rotifer.devel.beta.hmmer.hmmsearch` instead.
     '''
     import warnings
     warnings.warn(
-        'rotifer.devel.alpha.epsoares.hmmsearch is deprecated and will be removed on '
-        'November 30, 2026; use rotifer.devel.beta.hmmer.hmmsearch instead',
+        'rotifer.devel.alpha.epsoares.hmmsearch is deprecated and will be removed in '
+        'the next release (1.0.0); use rotifer.devel.beta.hmmer.hmmsearch instead',
         FutureWarning,
         stacklevel=2,
     )
@@ -923,13 +923,13 @@ def hmmscan(*args, **kwargs):
     pandas.DataFrame
         Combined hmmscan results for all sequences and models.
 
-    .. deprecated::
-       Will be removed on November 30, 2026. Use :func:`rotifer.devel.beta.hmmer.hmmscan` instead.
+    .. deprecated:: 0.2.0
+       Will be removed in the next release (1.0.0). Use :func:`rotifer.devel.beta.hmmer.hmmscan` instead.
     """
     import warnings
     warnings.warn(
-        'rotifer.devel.alpha.epsoares.hmmscan is deprecated and will be removed on '
-        'November 30, 2026; use rotifer.devel.beta.hmmer.hmmscan instead',
+        'rotifer.devel.alpha.epsoares.hmmscan is deprecated and will be removed in '
+        'the next release (1.0.0); use rotifer.devel.beta.hmmer.hmmscan instead',
         FutureWarning,
         stacklevel=2,
     )
