@@ -1,6 +1,6 @@
 """Reader for old ROTIFER shelve session files.
 
-This module will be removed on 2026-11-30. It exists only to read and convert
+This module will be removed on 2027-06-30. It exists only to read and convert
 sessions saved by the old shelve-based ``save_session``. Nothing in ROTIFER
 writes shelve files any more.
 
@@ -19,7 +19,7 @@ from rotifer.core.logger import get_logger
 
 logger = get_logger(__name__)
 
-REMOVAL_DATE = "2026-11-30"
+REMOVAL_DATE = "2027-06-30"
 
 
 def is_legacy_session(path):
@@ -100,7 +100,7 @@ def read_legacy(path):
     -----
     FutureWarning
         Whenever the file is read, because shelve session files are
-        deprecated and this reader will be removed on 2026-11-30.
+        deprecated and this reader will be removed on 2027-06-30.
 
     See Also
     --------

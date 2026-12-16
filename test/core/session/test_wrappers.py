@@ -22,6 +22,8 @@ import pytest
 from rotifer.core.functions import restore_session, save_session
 from rotifer.core.session import Session
 
+import dbm
+
 try:
     import dbm.gnu
 except ImportError:

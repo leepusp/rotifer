@@ -269,7 +269,7 @@ does the same and lets you choose the destination. When the conversion runs,
 both emit a `FutureWarning`, leave the old files untouched and record the
 outcome in `conversion_report`. If `<old>.session/` is already complete,
 `Session(old_path)` just opens it. Use the new session directory from then on. The legacy
-reader is scheduled for removal on 2026-11-30.
+reader is scheduled for removal on 2027-06-30.
 
 `rotifer.core.functions.save_session` and `restore_session` remain as thin
 wrappers over `Session`, and they now write and read session directories.

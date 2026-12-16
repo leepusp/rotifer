@@ -65,7 +65,7 @@ The manifest records the Python version, the ROTIFER version and the versions of
 
 ### Legacy sessions
 
-Nothing writes shelve files anymore. A private `_legacy.py` reads old shelve files without modifying them. Opening an old shelve path with `Session` converts it into `<path>.session/` and leaves the old files untouched. The conversion is written to a temporary directory and renamed into place only when it is complete, and reading one emits a `FutureWarning` that asks users to convert. `_legacy.py` will be removed on 2026-11-30, tracked in a separate issue.
+Nothing writes shelve files anymore. A private `_legacy.py` reads old shelve files without modifying them. Opening an old shelve path with `Session` converts it into `<path>.session/` and leaves the old files untouched. The conversion is written to a temporary directory and renamed into place only when it is complete, and reading one emits a `FutureWarning` that asks users to convert. `_legacy.py` will be removed on 2027-06-30, tracked in a separate issue.
 
 ### Plugins
 
