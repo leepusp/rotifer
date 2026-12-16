@@ -843,7 +843,7 @@ def save_session(filename, exclude=['In','Out','exit','quit'], exclude_type=tupl
 
     An old shelve session at `filename` is converted to `<filename>.session/`
     when it is opened; the old file is not changed. New code should use
-    rotifer.core.session.Session directly.
+    the rotifer.core.session functions (open, save, load, close).
     """
     from rotifer.core.session import Session, default_namespace
     ns = namespace if namespace is not None else default_namespace()
@@ -869,7 +869,7 @@ def restore_session(filename, exclude=[], namespace=None):
 
     An old shelve session at `filename` is converted to `<filename>.session/`
     when it is opened; the old file is not changed. New code should use
-    rotifer.core.session.Session directly.
+    the rotifer.core.session functions (open, save, load, close).
     """
     from rotifer.core.session import Session, default_namespace
     s = Session(filename, create=False)
