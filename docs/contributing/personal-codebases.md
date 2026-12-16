@@ -28,7 +28,7 @@ regardless of quality and testing. Over time this produced three problems.
 | Date | What happens |
 |---|---|
 | Now to 2026-11-30 | Owners move exploratory code out of rotifer and tell the maintainers, through an issue, which functions they rely on and think belong in the library. |
-| 2026-12-01 | `master` is protected. Changes to personal modules are no longer accepted and the files are frozen as they stand. Reviewers MUST NOT approve pull requests that add to or change personal modules, except migration pull requests from maintainers. |
+| 2026-12-01 | `master` and the release branches are protected. Changes to personal modules are no longer accepted and the files are frozen as they stand. Reviewers MUST NOT approve pull requests that add to or change personal modules, except migration pull requests from maintainers. |
 | After 2026-12-01 | Maintainers merge useful code into the proper packages (adapted, tested and documented), delete duplicates and remove the personal modules. |
 
 ## What owners should do before 2026-12-01

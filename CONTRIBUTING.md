@@ -9,8 +9,11 @@ This file is a summary. Where it and the site disagree, the site wins.
 
 ## From 2026-12-01
 
-- `master` is protected. Every change goes through a pull request
-  with one approving review from someone other than the author.
+- Every change goes through a pull request, with one approving
+  review from someone other than the author, into the open release
+  branch, `release/X.Y.Z`. Open your pull request against that
+  branch, not against `master`. `master` receives only release
+  branches, when a release is made.
 - Pull requests merge by squash or rebase. History stays linear.
 - The personal modules in `lib/rotifer/devel/alpha/` no longer accept
   changes. Exploratory code moves to Jupyter notebooks kept outside
@@ -22,8 +25,9 @@ This file is a summary. Where it and the site disagree, the site wins.
 - Open or find an issue for anything larger than a small fix, and
   search the code for existing functionality (`git grep -i <keyword>`)
   before writing something new.
-- Work on a branch named with a prefix and the issue number, such as
-  `fix/142-envelope-coords`. Outside contributors work from a fork.
+- Work on a branch made from the open release branch, named with a
+  prefix and the issue number, such as `fix/142-envelope-coords`.
+  Outside contributors work from a fork.
 - Keep a pull request to one concern, write atomic commits, and fill
   in the pull request template.
 - Add tests and NumPy-style docstrings for new public code, and run the

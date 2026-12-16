@@ -6,8 +6,9 @@ sending patches. It holds the project's contribution rules, which
 apply from 2026-12-01.
 
 ```{important}
-From 2026-12-01 the `master` branch is protected. Every change goes
-through a pull request with one approving review, and the personal
+From 2026-12-01 every change goes through a pull request with one
+approving review into the open release branch, `release/X.Y.Z`, and
+reaches `master` only when that release is made. The personal
 modules in `lib/rotifer/devel/alpha/` no longer accept changes. If
 you have code there, read {doc}`personal-codebases` now.
 ```

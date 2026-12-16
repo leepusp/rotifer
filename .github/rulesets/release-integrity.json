@@ -1,0 +1,15 @@
+{
+  "name": "release branches: no force-push",
+  "target": "branch",
+  "enforcement": "active",
+  "conditions": {
+    "ref_name": {
+      "include": ["refs/heads/release/*"],
+      "exclude": []
+    }
+  },
+  "bypass_actors": [],
+  "rules": [
+    { "type": "non_fast_forward" }
+  ]
+}

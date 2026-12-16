@@ -21,14 +21,16 @@ continues, and contributors SHOULD start following it now.
 
 1. Non-trivial changes start with an issue. See {doc}`workflow`.
 2. Work happens on a branch with a conventional prefix, and each
-   pull request has one concern. See {doc}`workflow`.
+   pull request has one concern and targets the open release branch,
+   `release/X.Y.Z`. See {doc}`workflow`.
 3. Every pull request description states what changed and why, how
    it was tested, whether user-visible behaviour changed and whether
    AI tools were used substantially. See {doc}`workflow`.
 4. Commits are atomic, formatting-only changes are separate commits,
    and messages follow the 50/72 form. See {doc}`workflow`.
-5. Nothing reaches `master` without a reviewed pull request. See
-   {doc}`reviewing`.
+5. Every change goes into a release branch through a reviewed pull
+   request, and reaches `master` only when that release branch is
+   merged. See {doc}`reviewing` and [Releasing](https://leepusp.github.io/rotifer/contributing/releasing.html).
 6. Library code goes in `lib/rotifer/<package>`, existing
    functionality is reused, and public code has NumPy-style
    docstrings. See {doc}`code-standards`.
@@ -52,13 +54,21 @@ continues, and contributors SHOULD start following it now.
 Roles and decision making are in {doc}`governance`, and the
 precedent behind each rule is in {doc}`sources`.
 
-## The master branch
+## Release branches and master
 
-The default branch is `master`. It is protected by a ruleset with
+Every change goes into a release branch before it reaches `master`.
+Each release has its own branch, `release/X.Y.Z`, created from
+`master` when work on that release begins. Pull requests for the
+release target that branch. `master` receives only release branches,
+through a release pull request, so it always holds the latest
+release. The release process is in
+[Releasing](https://leepusp.github.io/rotifer/contributing/releasing.html).
+
+`master` and every `release/*` branch are protected by rulesets with
 these rules:
 
 - Changes arrive only through a pull request. Direct pushes are not
-  allowed.
+  allowed, except the release commits described below.
 - A pull request MUST have 1 approving review from someone other
   than its author.
 - The most recent push MUST be approved by someone other than the
@@ -67,21 +77,30 @@ these rules:
 - All review threads MUST be resolved before merge.
 - Merging uses squash or rebase. Merge commits are not allowed, so
   the history stays linear. Rebase when every commit is clean and
-  atomic, and squash otherwise.
-- The branch SHOULD be up to date with `master` before merge. This
+  atomic, and squash otherwise. A release pull request into `master`
+  MUST be merged by rebase, so that every pull request in the release
+  keeps its own commit.
+- The branch SHOULD be up to date with its base before merge. This
   is not enforced.
 - Required status checks: none yet. A test workflow will be added
   later and will then become a required check. Until then, run the
   tests locally before opening a pull request.
+
+The release manager commits the version number and the assembled
+changelog directly to the release branch, as the release steps
+describe. These commits are reviewed in the release pull request.
+Maintainers with the maintain or admin role can push them; other
+direct pushes to a release branch are not allowed.
 
 Maintainers configure and audit these settings as described in
 {doc}`repository-settings`.
 
 ## Force-push and deletion
 
-Force-pushing to `master` and deleting `master` are forbidden for
-everyone. There are no exceptions, and the emergency bypass below
-does not cover them.
+Force-pushing to `master` or to a release branch, and deleting
+`master`, are forbidden for everyone. There are no exceptions, and
+the emergency bypass below does not cover them. A release branch is
+deleted only after its release pull request is merged.
 
 ## Emergency bypass
 
@@ -93,7 +112,9 @@ only for one of these reasons:
 - The documentation deploy is broken.
 
 Within 2 working days the maintainer MUST open an issue or a
-follow-up pull request that explains what was changed and why.
+follow-up pull request that explains what was changed and why, and
+MUST bring the change into the open release branch with a pull
+request that cherry-picks it.
 Using the bypass for convenience is a policy violation.
 
 ## Security

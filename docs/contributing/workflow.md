@@ -16,8 +16,12 @@ there instead of opening a second one.
 
 ## Create a branch
 
-Branch from an up-to-date `master`. Use one of these prefixes and, when there
-is an issue, put its number right after the prefix:
+Branch from the open release branch, `release/X.Y.Z`, which collects the
+changes for the next release. Every change goes into a release branch before
+it reaches `master`. Ask in the issue if you are not sure which release branch
+is open; in the commands below, replace `X.Y.Z` with its version, for example
+`release/0.2.0`. Use one of these prefixes and, when there is an issue, put
+its number right after the prefix:
 
 - `feature/` for new functionality
 - `fix/` for bug fixes
@@ -32,9 +36,8 @@ Lab members MAY branch inside leepusp/rotifer. Outside contributors MUST work
 from a fork.
 
 ```bash
-git switch master
-git pull
-git switch -c fix/142-envelope-coords
+git fetch origin
+git switch -c fix/142-envelope-coords origin/release/X.Y.Z
 ```
 
 ## Make commits
@@ -62,28 +65,32 @@ notebook cell outputs. Clear the outputs of a notebook before you commit it.
 
 ## Keep the branch current
 
-Before you ask for review, bring the branch up to date with `master`, by
-rebase or by merging `master` into it. The diff then shows only your change.
-A branch SHOULD be up to date with `master` before it is merged, although the
-repository does not enforce this.
+Before you ask for review, bring the branch up to date with its base, the
+release branch, by rebase or by merging the release branch into it. The diff
+then shows only your change. A branch SHOULD be up to date with its base
+before it is merged, although the repository does not enforce this.
 
 ```bash
 git fetch origin
-git rebase origin/master
+git rebase origin/release/X.Y.Z
 git push --force-with-lease
 ```
 
 Force-pushing your own feature branch after a rebase is fine. Force-pushing
-`master` is forbidden for everyone.
+`master` or a release branch is forbidden for everyone.
 
 ## Open the pull request
 
-Push the branch and open a pull request against `master`.
+Push the branch and open a pull request against the release branch, not
+against `master`.
 
 ```bash
 git push -u origin fix/142-envelope-coords
-gh pr create --base master --fill
+gh pr create --base release/X.Y.Z --fill
 ```
+
+If you opened it against the wrong base, change the base branch on the pull
+request page instead of opening a new one.
 
 The template at {ghsrc}`.github/PULL_REQUEST_TEMPLATE.md` loads when you
 open the pull request. The description MUST state:
@@ -115,11 +122,16 @@ Reviewers: see {doc}`reviewing`.
 ## Merge
 
 The repository allows two merge methods, squash and rebase. Merge commits are
-not allowed, so the history of `master` stays linear.
+not allowed, so the history stays linear. Your pull request merges into the
+release branch, and its commits reach `master` when the release is made.
 
 - Rebase when every commit in the branch is clean and atomic.
 - Squash when the branch has fixup commits, work-in-progress commits, or
   messages that would not read well in the history of `master`.
+
+The release pull request, from the release branch into `master`, is always
+merged by rebase, so each pull request in the release keeps its own commit.
+See [Releasing](https://leepusp.github.io/rotifer/contributing/releasing.html).
 
 When the pull request is approved and the threads are resolved, the author
 merges it if they have write access. Otherwise a reviewer merges it. Delete
