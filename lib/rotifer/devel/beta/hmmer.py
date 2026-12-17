@@ -274,23 +274,141 @@ def hmmscan_linear(sequences, file=None, models_path=['/databases/pfam/Pfam-A.hm
         df.rename({'aln_target_name': 'sequence', 'aln_hmm_name': 'model', 'i_evalue': 'evalue', 'env_from': 'estart', 'env_to': 'eend'}, axis=1, inplace=True)
     return df
 
-def add_arch_to_df(df, column='pid', file=None, name='archtecture', evalue_filter=0.1, score_filter=0, overlap_filter = 0.1, 
-                   models_path=['/databases/pfam/Pfam-A.hmm'], inplace=False, workers=4, cpus_per_worker=8):
+ARCHITECTURE_RULE = {
+    **riu.config['hmmer'],
+    'refine': {'criteria': {'score': False}},
+}
+"""
+Rule used to build Pfam architectures from hmmscan hits.
+
+Hits are first selected by E-value (then length) at 40% overlap, as
+``riu.config['hmmer']`` says; the hits left are then resolved by score,
+allowing ``overlap_filter`` of overlap (``add_arch_to_df`` fills it in).
+"""
+
+def architectures(hits, overlap_filter=0.1, coordinates=False):
     '''
-    Add a column pfam with the domain architecture for the input accessions.
+    Pfam architecture of each sequence in a table of hmmscan hits.
+
+    The single rule behind ``add_arch_to_df`` here and in
+    ``rotifer.devel.alpha.epsoares``: see ``ARCHITECTURE_RULE``.
+
+    Parameters
+    ----------
+    hits : pandas.DataFrame
+        One row per hit, with the columns of ``hmmscan``: sequence, model,
+        estart, eend, evalue and score. It is not modified.
+    overlap_filter : int or float, default 0.1
+        Overlap allowed in the second pass: below 1, a fraction of the
+        shorter hit; from 1 up, a number of residues.
+    coordinates : bool, default False
+        Also return a ``coordinates`` column, e.g. ``HTH[1-120]+TPR[240-300]``.
+
+    Returns
+    -------
+    pandas.DataFrame
+        ``sequence``, ``architecture`` and, with ``coordinates=True``,
+        ``coordinates``; one row per sequence with at least one hit.
+
+    Examples
+    --------
+    >>> import pandas as pd
+    >>> hits = pd.DataFrame({'sequence': ['p1', 'p1', 'p1'], 'model': ['A', 'B', 'C'],
+    ...                      'estart': [1, 58, 120], 'eend': [60, 110, 200],
+    ...                      'evalue': [1e-20, 1e-5, 1e-8], 'score': [80.0, 30.0, 50.0]})
+    >>> architectures(hits, coordinates=True)
+      sequence architecture                   coordinates
+    0       p1        A+B+C  A[1-60]+B[58-110]+C[120-200]
     '''
-    from copy import deepcopy
-    if inplace == False:
+    hits = hits.sort_values(['sequence', 'model', 'estart', 'eend'], kind='stable')
+    rule = {**ARCHITECTURE_RULE,
+            'refine': {**ARCHITECTURE_RULE['refine'], 'maximum_overlap': overlap_filter}}
+    return riu.architecture(hits, **rule, coordinates=coordinates)
+
+def add_arch_to_df(df, column='pid', file=None, name='archtecture', evalue_filter=0.1, score_filter=0, overlap_filter=0.1,
+                   models_path=['/databases/pfam/Pfam-A.hmm'], inplace=False, workers=4, cpus_per_worker=8,
+                   hits=None, build_arch_by_source=False, add_coordinates=False, column_coord_name=None):
+    '''
+    Add a column with the Pfam domain architecture of each protein.
+
+    Proteins are scanned with ``hmmscan`` (unless ``hits`` is given), hits
+    are filtered by E-value and score, and the architecture of each
+    protein is built with ``architectures``: best hits by E-value at 40%
+    overlap, then by score at ``overlap_filter``.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Table with a column of protein accessions.
+    column : str, default 'pid'
+        Column of ``df`` with the accessions; the new columns are matched
+        on it.
+    file : str, optional
+        FASTA file with the sequences, passed to ``hmmscan``.
+    name : str, default 'archtecture'
+        Name of the new architecture column.
+    evalue_filter : float, default 0.1
+        Largest E-value of a hit.
+    score_filter : float, default 0
+        Smallest score of a hit.
+    overlap_filter : int or float, default 0.1
+        Overlap allowed in the second (score) pass: below 1, a fraction of
+        the shorter hit; from 1 up, a number of residues.
+    models_path : list of str
+        HMM files to scan against.
+    inplace : bool, default False
+        Add the columns to ``df`` and return None, instead of returning a
+        copy.
+    workers, cpus_per_worker : int
+        Passed to ``hmmscan``.
+    hits : pandas.DataFrame, optional
+        hmmscan hits to use instead of running ``hmmscan``, with its
+        columns (renamed or not: ``aln_target_name``, ``env_from``, ...
+        are renamed to sequence, estart, ...). It is not modified.
+    build_arch_by_source : bool, default False
+        Build one architecture per HMM file (``source`` column), in
+        columns ``f'{name}_{file name}'``, instead of one for all.
+    add_coordinates : bool, default False
+        Also add the architecture with each domain's envelope coordinates,
+        e.g. ``HTH[1-120]+TPR[240-300]``.
+    column_coord_name : str, optional
+        Name of that column. Defaults to ``f'{name}_coord'``; with
+        ``build_arch_by_source`` the file name is appended.
+
+    Returns
+    -------
+    pandas.DataFrame or None
+        ``df`` with the new columns (NaN for proteins with no hit left),
+        or None when ``inplace`` is True.
+    '''
+    if not inplace:
         df = df.copy()
+    if column_coord_name is None:
+        column_coord_name = f'{name}_coord'
 
-    h = hmmscan(df[column].dropna().tolist(), workers=workers, cpus_per_worker=cpus_per_worker, file=file, models_path=models_path)
-    h = h[h['evalue'] <= evalue_filter]
-    h = h[h['score'] >= score_filter]
+    if hits is None:
+        hits = hmmscan(df[column].dropna().tolist(), workers=workers, cpus_per_worker=cpus_per_worker,
+                       file=file, models_path=models_path)
+    h = hits.rename({'aln_target_name': 'sequence', 'aln_hmm_name': 'model', 'i_evalue': 'evalue',
+                     'env_from': 'estart', 'env_to': 'eend'}, axis=1)
+    h = h.loc[:, ~h.columns.duplicated()]
+    h = h[(h['evalue'] <= evalue_filter) & (h['score'] >= score_filter)]
+    if h.empty:
+        logger.warning(f'No domains left after filtering (evalue <= {evalue_filter}, score >= {score_filter}): '
+                       f'column {name} will be empty')
 
-    arch = riu.architecture(h, **{ **riu.config['hmmer'], 'maximum_overlap':overlap_filter })
-    arch = arch.set_index('sequence').architecture.to_dict()
+    if build_arch_by_source:
+        label = h['source'].astype(str).str.split('/').str[-1]
+        groups = list(h.groupby(label, sort=False))
+        targets = [(f'{name}_{label}', f'{column_coord_name}_{label}', group) for label, group in groups]
+    else:
+        targets = [(name, column_coord_name, h)]
 
-    df[name] = df[column].map(arch)
+    for arch_column, coord_column, group in targets:
+        arch = architectures(group, overlap_filter=overlap_filter, coordinates=add_coordinates).set_index('sequence')
+        df[arch_column] = df[column].map(arch['architecture'])
+        if add_coordinates:
+            df[coord_column] = df[column].map(arch['coordinates'])
     return None if inplace else df
 
 def hmmsearch(models_path, query_db, cpus=0, columns=['aln_target_name', 'aln_hmm_name','i_evalue','c_evalue','score','env_score','aln_target_from','aln_target_to', 'aln_target_length', 'aln_hmm_length', 'env_from', 'env_to'], rename=True):
