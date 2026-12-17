@@ -75,11 +75,11 @@ these rules:
   person who pushed it. New commits after an approval require a new
   approval.
 - All review threads MUST be resolved before merge.
-- Merging uses squash or rebase. Merge commits are not allowed, so
-  the history stays linear. Rebase when every commit is clean and
-  atomic, and squash otherwise. A release pull request into `master`
-  MUST be merged by rebase, so that every pull request in the release
-  keeps its own commit.
+- A pull request into a release branch MUST be merged by squash, so
+  that it becomes one commit. The release pull request into `master`
+  MUST be merged by rebase, so that each of those commits reaches
+  `master` as it is and every pull request keeps its own commit.
+  Merge commits are not allowed, so the history stays linear.
 - The branch SHOULD be up to date with its base before merge. This
   is not enforced.
 - Required status checks: none yet. A test workflow will be added
