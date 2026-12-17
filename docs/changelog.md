@@ -98,8 +98,15 @@ version to fold or unfold its notes; the newest is unfolded.
   the best non-overlapping regions of every sequence of a DataFrame,
   with any column names and ranking columns;
   {py:func}`rotifer.interval.architecture.read_regions` loads domain
-  tables into a DataFrame, and `PRESETS` holds the arguments for
-  HMMER, HH-suite and architecture tables ({pr}`174`).
+  tables into a DataFrame ({pr}`174`).
+- {py:func}`rotifer.interval.utils.architecture` takes `refine`, extra
+  selection passes on the regions already kept, and `coordinates`, which
+  adds the architecture with each region's coordinates
+  (`HTH[1-120]+TPR[240-300]`) ({pr}`174`).
+- `rotifer.devel.beta.hmmer.architectures` builds Pfam architectures
+  from hmmscan hits, and `rotifer.devel.beta.hmmer.add_arch_to_df`
+  takes `hits`, `build_arch_by_source`, `add_coordinates` and
+  `column_coord_name` ({pr}`174`).
 
 ```{rubric} Changed
 ```
@@ -131,10 +138,19 @@ version to fold or unfold its notes; the newest is unfolded.
 - ROTIFER's log handler is attached once, to the `rotifer` logger, and
   writes to standard error ({pr}`134`).
 - `domain2architecture` and `rotifer.interval.utils` select regions
-  with the same code, in whole-table passes. On a million regions,
-  `filter_nonoverlapping_regions` takes 1 s instead of 7.7 s (0.12 s
-  instead of 24 s when one sequence has a thousand domains), and
-  `domain2architecture` 6.7 s instead of 19 s ({pr}`174`).
+  with the same code, in whole-table passes. On 1.25 million hmmscan
+  hits, `rotifer.interval.utils.architecture` takes 0.6 s instead of
+  4.2 s; on 125,000 hits that include a protein with a thousand
+  domains, 0.08 s instead of 22 s. `domain2architecture` takes 6.7 s
+  instead of 19 s on a million regions ({pr}`174`).
+- `add_arch_to_df` in `rotifer.devel.beta.hmmer` and
+  `rotifer.devel.alpha.epsoares` build architectures with one rule:
+  best hits by E-value at 40% overlap, then by score at
+  `overlap_filter`. The `epsoares` version is about 60 times faster
+  (0.09 s instead of 6 s for 124,000 hits); the `devel.beta.hmmer`
+  version used to make a single E-value pass at `overlap_filter`, so
+  its architectures can change. `overlap_filter` of 1 or more is a
+  number of residues in both ({pr}`174`).
 - `rotifer.interval.utils.filter_nonoverlapping_regions` keeps the
   input index, and breaks ties by the smallest start instead of by
   row order ({pr}`174`).
@@ -145,11 +161,6 @@ version to fold or unfold its notes; the newest is unfolded.
 - The names of the removed tools in `bin/` (links to
   `bin/_rotifer_removed`) will be deleted in a later release
   ({pr}`138`).
-- `rotifer.interval.utils.filter_nonoverlapping_regions` and
-  `rotifer.interval.utils.architecture`: use
-  {py:func}`rotifer.interval.architecture.select_regions` and
-  {py:func}`rotifer.interval.architecture.domain2architecture`. They
-  will be removed on 2026-11-30 ({issue}`173`, {pr}`174`).
 
 ```{rubric} Removed
 ```
@@ -218,4 +229,7 @@ version to fold or unfold its notes; the newest is unfolded.
   ({pr}`174`).
 - `filter_nonoverlapping_regions` raised `AttributeError` when the
   criteria did not include `region_length` ({pr}`174`).
+- `rotifer.devel.alpha.epsoares.add_arch_to_df` with
+  `run_hmmscan=False` renamed the caller's hmmscan columns
+  (`aln_target_name`, `env_from`, ...) ({pr}`174`).
 :::

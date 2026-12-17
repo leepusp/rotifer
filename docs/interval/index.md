@@ -1,7 +1,11 @@
 # Intervals and architectures
 
 The `rotifer.interval` package works with sequence regions in pandas
-DataFrames. For each sequence, `select_regions` picks the best
+DataFrames. For HMMER, HH-suite and architecture tables,
+`rotifer.interval.utils` keeps the best non-overlapping regions of each
+sequence (`filter_nonoverlapping_regions`) and joins them into Pfam-style
+architectures (`architecture`), with the column names and ranking rules
+of each format in `config`. Underneath, `select_regions` picks the best
 non-overlapping set of regions. `domain2architecture` writes the kept
 regions as a domain architecture: names joined by `+`, as in `A+B`,
 with nested regions in brackets, as in `A[B]`. `architecture2table`
@@ -26,8 +30,8 @@ architectures.
 :link: /api/generated/rotifer.interval.utils
 :link-type: doc
 
-Find the gaps between regions. Also holds the two deprecated region
-filters.
+Filter regions and build architectures with the `config` presets
+(`hmmer`, `hhsuite`, `archtsv`), and find the gaps between regions.
 :::
 ::::
 
@@ -36,6 +40,30 @@ filters.
 Every example runs offline with pandas and NumPy.
 
 ::::{tab-set}
+
+:::{tab-item} Pfam architectures
+
+Keep the best hits of each protein with the `hmmer` preset and join them
+in coordinate order. `coordinates=True` adds each hit's envelope. B
+overlaps A by 11 residues, below 40% of B's 51, so it is kept:
+
+```python
+import pandas as pd
+import rotifer.interval.utils as riu
+
+hits = pd.DataFrame({
+    "sequence": ["p1", "p1", "p2"],
+    "model": ["A", "B", "C"],
+    "estart": [1, 50, 5],
+    "eend": [60, 100, 80],
+    "evalue": [1e-10, 1e-5, 1e-4],
+})
+
+print(riu.architecture(hits, **riu.config["hmmer"], coordinates=True).to_dict("records"))
+# [{'sequence': 'p1', 'architecture': 'A+B', 'coordinates': 'A[1-60]+B[50-100]'},
+#  {'sequence': 'p2', 'architecture': 'C', 'coordinates': 'C[5-80]'}]
+```
+:::
 
 :::{tab-item} Select regions
 
@@ -118,9 +146,12 @@ print(gaps.to_dict("records"))
 
 ## Presets
 
-`PRESETS` holds `select_regions` arguments for common table formats.
-Each preset uses `overlap=0.4`. Pass one with
-`select_regions(df, **PRESETS['hmmer'])`.
+`rotifer.interval.utils.config` holds the arguments of
+`filter_nonoverlapping_regions` and `architecture` for common table
+formats. Each preset allows 40% overlap (`maximum_overlap=0.4`). Unpack
+one, overriding any key: `riu.architecture(df, **riu.config["hmmer"])`
+or `riu.architecture(df, **{**riu.config["hmmer"], "maximum_overlap": 10})`.
+The user's rotifer configuration can change the defaults.
 
 ```{list-table}
 :class: sphinx-datatable
@@ -128,7 +159,7 @@ Each preset uses `overlap=0.4`. Pass one with
 
 * - Preset
   - reference
-  - domain
+  - collapse
   - start / end
   - Ranking
   - Use for
@@ -137,7 +168,7 @@ Each preset uses `overlap=0.4`. Pass one with
   - `model`
   - `estart` / `eend`
   - Lowest `evalue`, then longest region
-  - `hmmer2table` or `rotifer.io.search` output
+  - `hmmer2table`, `rotifer.io.search` or `devel.beta.hmmer.hmmscan` output
 * - `hhsuite`
   - `query`
   - `hit`
@@ -150,6 +181,24 @@ Each preset uses `overlap=0.4`. Pass one with
   - `start` / `end`
   - Lowest `evalue`, then longest region
   - Expanded architecture tables
+```
+
+`maximum_overlap` below 1 is a fraction of the shorter region; from 1 up
+it is a number of residues. A region inside a kept region is always
+dropped.
+
+`architecture` also takes:
+
+```{list-table}
+:header-rows: 1
+
+* - Option
+  - Effect
+* - `refine`
+  - Further selection passes on the regions the previous pass kept: a
+    dict (or a list of dicts) with `criteria` and/or `maximum_overlap`.
+* - `coordinates`
+  - Also return `coordinates`, e.g. `HTH[1-120]+TPR[240-300]`.
 ```
 
 ## Options
@@ -195,12 +244,12 @@ reference, numeric start, and numeric end.
 
 ## Common patterns
 
-Use a preset and override one argument without changing `PRESETS`. The
+Override one argument of a preset without changing `config`. The
 default fraction drops B here; allowing 10 shared residues keeps it:
 
 ```python
 import pandas as pd
-from rotifer.interval.architecture import PRESETS, select_regions
+import rotifer.interval.utils as riu
 
 regions = pd.DataFrame({
     "sequence": ["p1", "p1"],
@@ -210,10 +259,10 @@ regions = pd.DataFrame({
     "evalue": [1e-10, 1e-5],
 })
 
-print(select_regions(regions, **PRESETS["hmmer"])["model"].tolist())
+print(riu.filter_nonoverlapping_regions(regions, **riu.config["hmmer"])["model"].tolist())
 # ['A']
-options = {**PRESETS["hmmer"], "overlap": 10}
-print(select_regions(regions, **options)["model"].tolist())
+options = {**riu.config["hmmer"], "maximum_overlap": 10}
+print(riu.filter_nonoverlapping_regions(regions, **options)["model"].tolist())
 # ['A', 'B']
 ```
 
@@ -306,19 +355,24 @@ print(expanded[["ID", "domain", "start", "end"]].to_dict("records"))
 The expanded table uses `TABLE_COLUMNS`: `ID`, `domain`, `start`, `end`,
 and `evalue`.
 
-## Migrating
+## Pfam architectures in devel code
 
-`rotifer.interval.utils.filter_nonoverlapping_regions` and
-`rotifer.interval.utils.architecture` are deprecated. Both raise
-`FutureWarning` and will be removed in the next release (1.0.0, issue #173).
+`rotifer.devel.beta.hmmer.add_arch_to_df` and
+`rotifer.devel.alpha.epsoares.add_arch_to_df` build architectures the
+same way, through `rotifer.devel.beta.hmmer.architectures`:
 
-```{list-table}
-:header-rows: 1
+1. keep the best hits of each protein by E-value, then length, allowing
+   40% overlap (`riu.config["hmmer"]`);
+2. resolve the hits left by score, allowing `overlap_filter` (default
+   0.1) of overlap.
 
-* - Deprecated function
-  - Replacement
-* - `rotifer.interval.utils.filter_nonoverlapping_regions`
-  - `select_regions(..., nested=False)`
-* - `rotifer.interval.utils.architecture`
-  - `domain2architecture` for architecture tables, or `select_regions` followed by a groupby.
+```python
+riu.architecture(hits, **riu.config["hmmer"],
+                 refine={"criteria": {"score": False}, "maximum_overlap": 0.1})
 ```
+
+## Future work
+
+Robson proposed libraries for working with intervals; evaluating them
+for `rotifer.interval` is tracked in
+[issue #182](https://github.com/leepusp/rotifer/issues/182).
