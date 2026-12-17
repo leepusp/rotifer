@@ -12,7 +12,7 @@ The rules are adapted from other projects and from ROTIFER's own history.
 | Every change reviewed by someone other than the author, one approval, see {doc}`reviewing` | [Google Engineering Practices code review guide](https://google.github.io/eng-practices/review/); one approval is the usual size for small teams such as SciPy and NumPy |
 | Code owners, see {doc}`governance` | Kubernetes OWNERS files; GitHub CODEOWNERS |
 | `master` always passes tests (planned required checks), see {doc}`policy` | Graydon Hoare's "not rocket science rule" (Rust) |
-| Squash or rebase, linear history, see {doc}`workflow` | NumPy and Rust practice (bisect, clean reverts) |
+| One squashed commit per pull request, linear history, see {doc}`workflow` | pandas and scikit-learn squash merges; NumPy and Rust linear history (bisect, clean reverts) |
 | Discuss in an issue before large changes, see {doc}`workflow` | pandas and scikit-learn contributing guides |
 | Atomic commits, 50/72 messages, see {doc}`workflow` | Linux kernel [Submitting patches](https://docs.kernel.org/process/submitting-patches.html) (separate each logical change); Tim Pope's commit message note |
 | Reuse, docstrings, tests with features, regression tests, see {doc}`code-standards` | pandas and scikit-learn pull request checklists |

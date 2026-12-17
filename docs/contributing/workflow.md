@@ -121,16 +121,14 @@ Reviewers: see {doc}`reviewing`.
 
 ## Merge
 
-The repository allows two merge methods, squash and rebase. Merge commits are
-not allowed, so the history stays linear. Your pull request merges into the
-release branch, and its commits reach `master` when the release is made.
+Pull requests are merged into the release branch by squash: the whole branch
+becomes one commit. Merge commits are not allowed, so the history stays linear.
+GitHub proposes the squashed message from the pull request title and commits;
+edit it to the 50/72 form above, with the issue reference.
 
-- Rebase when every commit in the branch is clean and atomic.
-- Squash when the branch has fixup commits, work-in-progress commits, or
-  messages that would not read well in the history of `master`.
-
-The release pull request, from the release branch into `master`, is always
-merged by rebase, so each pull request in the release keeps its own commit.
+The release pull request, from the release branch into `master`, is merged by
+rebase, so each pull request in the release reaches `master` as its own
+commit.
 See [Releasing](https://leepusp.github.io/rotifer/contributing/releasing.html).
 
 When the pull request is approved and the threads are resolved, the author

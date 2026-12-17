@@ -27,9 +27,9 @@ MUST, SHOULD and MAY are used as defined in the {doc}`policy`.
   - same file, `require_last_push_approval`
 * - All review threads are resolved before merging
   - same file, `required_review_thread_resolution`
-* - Release pull requests merge into `master` by rebase only;
-    pull requests into release branches by squash or rebase; linear
-    history everywhere
+* - Pull requests merge into release branches by squash only, and
+    release pull requests into `master` by rebase only; linear history
+    everywhere
   - `allowed_merge_methods` and `required_linear_history` in
     `master-protection.json` and `release-protection.json`; merge
     commits are also turned off in the repository settings
