@@ -60,9 +60,6 @@ Genomes and annotation
 
    rotifer.genome
    rotifer.genome.data
-   rotifer.genome.database
-   rotifer.genome.db.clickhouse
-   rotifer.genome.db.postgres
    rotifer.genome.io
    rotifer.genome.utils
 
@@ -102,6 +99,9 @@ around a library function documented here or above.
 Data manipulation and taxonomy
 ------------------------------
 
+The :doc:`taxonomy section </taxonomy/index>` is the curated entry point
+for ``rotifer.taxonomy``.
+
 .. autosummary::
    :toctree: generated
 
@@ -116,9 +116,6 @@ Other subpackages
 .. autosummary::
    :toctree: generated
 
-   rotifer.alchemy
-   rotifer.alchemy.connect
-   rotifer.alchemy.db_classes
    rotifer.cluster
    rotifer.cluster.cluster
    rotifer.pipeline
