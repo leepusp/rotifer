@@ -31,9 +31,6 @@ import pytest
 
 import rotifer.interval.utils as riu
 
-# The old behaviour is pinned below; only the tests that check the
-# deprecation look at the warning.
-pytestmark = pytest.mark.filterwarnings("ignore::FutureWarning")
 
 def _hmmer():
     """
@@ -128,26 +125,14 @@ def test_complement_with_length():
     assert out.to_dict('list') == {'ID': ['s1', 's1', 's1'], 'start': [1, 31, 81],
                                    'end': [9, 49, 100], 'length': [9, 19, 20]}
 
-def _caught(func, *args, **kwargs):
-    """Call ``func`` and return its FutureWarnings (it is called from this file)."""
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter('always')
-        func(*args, **kwargs)
-    return [w for w in caught if issubclass(w.category, FutureWarning)]
-
-def test_filter_warns_at_caller():
-    """One FutureWarning, naming the replacement and pointing at this file."""
-    caught = _caught(riu.filter_nonoverlapping_regions, _hmmer(), **riu.config['hmmer'])
-    assert len(caught) == 1
-    assert 'select_regions' in str(caught[0].message)
-    assert caught[0].filename == __file__
-
-def test_architecture_warns_once_at_caller():
-    """architecture warns once (not also for the filter) and points at this file."""
-    caught = _caught(riu.architecture, _hmmer(), **riu.config['hmmer'])
-    assert len(caught) == 1
-    assert 'domain2architecture' in str(caught[0].message)
-    assert caught[0].filename == __file__
+def test_no_warnings():
+    """
+    The filter and architecture are the supported API: they do not warn.
+    """
+    with warnings.catch_warnings():
+        warnings.simplefilter('error')
+        riu.filter_nonoverlapping_regions(_hmmer(), **riu.config['hmmer'])
+        riu.architecture(_hmmer(), **riu.config['hmmer'])
 
 def test_fractional_overlap_without_region_length():
     """

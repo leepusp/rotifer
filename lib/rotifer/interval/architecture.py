@@ -21,8 +21,9 @@ Functions:
   region.
 - ``iter_architecture_table`` and ``region_table`` are the line-based
   pieces behind the ``architecture2table`` command.
-- ``PRESETS`` holds the column names and ranking rules of common tables,
-  to pass as ``select_regions(df, **PRESETS['hmmer'])``.
+- For column names and ranking rules of common tables (HMMER, HH-suite),
+  use ``rotifer.interval.utils``: ``filter_nonoverlapping_regions`` and
+  ``architecture`` with ``rotifer.interval.utils.config``.
 
 Selection: regions are ranked by E-value (or by length, see
 ``by_length``), then by length and start; each region is kept unless it
@@ -48,35 +49,6 @@ INPUT_COLUMNS = ['sequence', 'domain', 'start', 'end', 'evalue']
 """Default columns of domain tables (the first five columns)."""
 
 DOMAIN_DELIMITER = r'[~+\[\]]+'
-
-PRESETS = {
-    'hmmer': {
-        'reference': 'sequence', 'domain': 'model', 'start': 'estart', 'end': 'eend',
-        'criteria': {'evalue': True, 'region_length': False}, 'overlap': 0.4,
-    },
-    'hhsuite': {
-        'reference': 'query', 'domain': 'hit', 'start': 'qstart', 'end': 'qend',
-        'criteria': {'sum_probs': False, 'probability': False, 'score': False, 'region_length': False},
-        'overlap': 0.4,
-    },
-    'archtsv': {
-        'reference': 'ID', 'domain': 'domain', 'start': 'start', 'end': 'end',
-        'criteria': {'evalue': True, 'region_length': False}, 'overlap': 0.4,
-    },
-}
-"""
-Arguments of ``select_regions`` for common tables.
-
-- ``hmmer``: ``hmmer2table`` or ``rotifer.io.search`` output, by the
-  envelope coordinates (estart, eend), best E-value first.
-- ``hhsuite``: HH-suite tables (query, hit, qstart, qend), largest
-  sum_probs, probability and score first.
-- ``archtsv``: expanded architecture tables (``TABLE_COLUMNS``).
-
-Each value is a dict to unpack: ``select_regions(df, **PRESETS['hmmer'])``.
-Keys override one another as usual, e.g.
-``select_regions(df, **{**PRESETS['hmmer'], 'overlap': 10})``.
-"""
 
 def _numbers(values):
     """
@@ -116,6 +88,51 @@ def _numbers(values):
         leading = series[unread].astype(str).str.extract(_LEADING_NUMBER)[0]
         result[unread] = pd.to_numeric(leading, errors='coerce').to_numpy(dtype=float)
     return np.nan_to_num(result, nan=0.0)
+
+def _lexsort(keys):
+    """
+    Stable sort order of rows by several keys, the first key first.
+
+    The same order as ``numpy.lexsort(keys[::-1])``, about twice as fast
+    on large tables: each key is replaced by its rank among the distinct
+    values (integer keys with a small range are used as they are), the
+    ranks are packed into one int64 per row, and that is sorted once.
+    Keys whose ranks do not fit in 63 bits fall back to ``numpy.lexsort``.
+
+    Parameters
+    ----------
+    keys : list of numpy.ndarray
+        Arrays of the same length, without NaN, most significant first.
+
+    Returns
+    -------
+    numpy.ndarray
+        Row positions in sorted order; ties keep their input order.
+
+    Examples
+    --------
+    >>> import numpy as np
+    >>> _lexsort([np.array([1, 0, 1, 0]), np.array([0.5, 0.2, 0.1, 0.2])]).tolist()
+    [1, 3, 2, 0]
+    """
+    import numpy as np
+    packed = np.zeros(len(keys[0]), dtype=np.int64)
+    total = 1
+    for key in keys:
+        low, high = (key.min(), key.max()) if len(key) else (0, 0)
+        rank = None
+        if np.issubdtype(key.dtype, np.integer) or (np.isfinite(key).all() and np.array_equal(key, np.round(key))):
+            span = int(high) - int(low) + 1
+            if span < 2 ** 32:
+                rank = (key - low).astype(np.int64)
+        if rank is None:
+            uniques, rank = np.unique(key, return_inverse=True)
+            span = len(uniques)
+        total *= max(span, 1)
+        if total >= 2 ** 62:
+            return np.lexsort(tuple(keys[::-1]))
+        packed = packed * span + rank.astype(np.int64)
+    return np.argsort(packed, kind='stable')
 
 def select_regions(df, reference='sequence', domain=None, start='start', end='end',
                    criteria=None, by_length=False, overlap=0.4, nested=True, ignore_overlap=()):
@@ -204,7 +221,8 @@ def select_regions(df, reference='sequence', domain=None, start='start', end='en
     --------
     domain2architecture : writes the kept regions of each sequence as one
         architecture string.
-    PRESETS : arguments for hmmer, HH-suite and architecture tables.
+    rotifer.interval.utils.filter_nonoverlapping_regions : the same
+        selection with ``rotifer.interval.utils.config`` presets.
 
     Examples
     --------
@@ -263,7 +281,7 @@ def select_regions(df, reference='sequence', domain=None, start='start', end='en
     for name in names:
         column, uniques = pd.factorize(df[name], sort=True, use_na_sentinel=False)
         codes = column if codes is None else pd.factorize(codes * len(uniques) + column, sort=True)[0]
-    order = np.lexsort(tuple([codes, *ranking, first][::-1]))
+    order = _lexsort([codes, *ranking, first])
     group, s, e, size = codes[order], first[order], last[order], length[order]
 
     fraction = isinstance(overlap, (float, np.floating)) or (isinstance(overlap, str) and written_as_fraction(overlap))

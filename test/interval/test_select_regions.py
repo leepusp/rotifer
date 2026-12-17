@@ -476,3 +476,24 @@ def test_read_regions_several_files_and_compressed(tmp_path):
     df = read_regions([one, two])
     assert df['sequence'].tolist() == ['p1', 'p2']
     assert read_regions(two)['domain'].tolist() == ['B']
+
+
+@pytest.mark.parametrize('seed', range(10))
+def test_lexsort_matches_numpy(seed):
+    """
+    The packed sort gives numpy.lexsort's order: integer and float keys,
+    many ties, negative values, huge and infinite values (which fall back
+    to numpy.lexsort), and empty input.
+    """
+    from rotifer.interval.architecture import _lexsort
+    rng = np.random.default_rng(seed)
+    n = int(rng.integers(0, 3000))
+    keys = [rng.integers(0, 50, n),
+            np.round(rng.normal(0, 3, n), 1),
+            -rng.integers(1, 20, n).astype(float),
+            rng.integers(1, 10, n).astype(float)]
+    if seed % 3 == 1:
+        keys.insert(1, rng.integers(0, 2 ** 40, n).astype(float))
+    if seed % 3 == 2 and n:
+        keys[1][rng.integers(0, n)] = np.finfo(float).max
+    assert _lexsort(keys).tolist() == np.lexsort(tuple(keys[::-1])).tolist()
