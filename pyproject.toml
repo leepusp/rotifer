@@ -38,14 +38,14 @@ seq = [
     "matplotlib",  # rotifer.seq.alignment, at import
     "seaborn",     # rotifer.seq.alignment, at import
 ]
-# rotifer.db, rotifer.alchemy
+# rotifer.db, and the ClickHouse scripts in bin/
 db = [
     "biopython",           # rotifer.db.ncbi, rotifer.db.local, rotifer.db.uniprot.webapi
     "requests",            # rotifer.db.uniprot.webapi
     "pyarrow",             # rotifer.db.uniprot.mirror, rotifer.pandas.yaml_blocks
     "clickhouse-connect",  # rotifer.db.sql.clickhouse
     "ete3",                # rotifer.db.local.ete3 (NCBI taxonomy)
-    "sqlalchemy<2",        # rotifer.alchemy (1.x declarative API)
+    "sqlalchemy<2",        # bin/acc2operon, merge_acc2operon, feed_clickhouse, info_genomes_clickhouse
     "psycopg2-binary",     # rotifer.db.neighbors
 ]
 # Plots: rotifer.cluster, rotifer.seq.alignment

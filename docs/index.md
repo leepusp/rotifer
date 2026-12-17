@@ -17,8 +17,10 @@ install
 db/index
 interval/index
 cli/index
+taxonomy/index
 api/index
-contributing/index
 changelog
+adr/index
+contributing/index
 licensing/index
 ```
