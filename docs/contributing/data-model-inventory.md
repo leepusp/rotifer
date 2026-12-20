@@ -13,17 +13,21 @@ included, except where a note says so. Paths are relative to
 
 ## Summary
 
-ROTIFER has three home-grown data models and many plain tables.
+ROTIFER has three home-grown data models, one mixin shared by two of
+them, and many plain tables. #105 compares three layouts for the future
+models: option A subclasses `pd.DataFrame`, option B wraps a DataFrame
+in a class, and option C keeps a plain DataFrame with a declared schema
+and a pandas accessor.
 
 | Model | Where | Kind | Status |
 |---|---|---|---|
 | `NeighborhoodDF` | `genome/data.py` | `pd.DataFrame` subclass (option A) | Library. Central: every genome and neighborhood cursor returns it. |
-| `sequence` | `devel/beta/sequence.py` | Plain class wrapping a DataFrame in `.df` (option B) | Devel, but imported by five library modules. |
+| `sequence` | `devel/beta/sequence.py` | Plain class wrapping a DataFrame in `.df` (option B) | Devel, but imported by four library modules. |
 | `MSA` | `seq/alignment.py` | `pd.DataFrame` subclass with a column MultiIndex | Library, no users outside its own module. |
-| `Annotatable` | `pipeline/__init__.py` | Mixin of `NeighborhoodDF` and `sequence` | Broken; imports `devel/alpha`. |
+| `Annotatable` | `pipeline/__init__.py` | Mixin used by `NeighborhoodDF` and `sequence` | Broken; imports `devel/alpha`. |
 | Cursor and parser tables | `db/*`, `io/*`, `interval/*`, `taxonomy/*` | Plain `pd.DataFrame` with a column list in a constant (close to option C) | Library. Schemas live in code constants, not in a shared schema. |
 
-Already today the code base uses all three options that ADR 0011 compares:
+Already today the code base uses all three options:
 A for `NeighborhoodDF` and `MSA`, B for `sequence`, and something close
 to C for every parser and most cursors.
 
@@ -48,13 +52,14 @@ directly by the SQLite cursor (`db/sql/sqlite3.py:619`).
 `select_neighbors`, `compact_neighborhood`, `full_neighborhood`,
 `boundaries`, `vicinity`, `neighbors`, `jaccard`.
 
-**Users in the library (11 modules):** `db/methods.py`,
-`db/parallel.py`, `db/local/__init__.py`, `db/sql/sqlite3.py`,
-`db/ncbi/__init__.py`, `db/ncbi/entrez.py`, `db/ncbi/ftp.py`,
-`db/ncbi/mirror.py`, `genome/utils.py`, `taxonomy/utils.py` and
-`devel/beta/blast.py`. Four modules in `devel/alpha` also use it; they
-are PCB code and are only listed here, not assessed. Tests:
-`test/genome/test_compact*.py` and
+**Users:** ten library modules (`db/methods.py`, `db/parallel.py`,
+`db/local/__init__.py`, `db/sql/sqlite3.py`, `db/ncbi/__init__.py`,
+`db/ncbi/entrez.py`, `db/ncbi/ftp.py`, `db/ncbi/mirror.py`,
+`genome/utils.py`, `taxonomy/utils.py`) plus `devel/beta/blast.py`.
+Four modules in `devel/alpha` also use it; that folder holds lab
+members' personal codebases, which this page counts but does not
+assess. Tests: `test/genome/test_compact*.py`,
+`test/taxonomy/test_lineage.py` and
 `test/taxonomy/test_lineage_equivalence.py` pin
 `compact_neighborhood` and the lineage column. No test covers
 `neighbors`, `vicinity`, `add_features`, `writer` or `jaccard`.
@@ -75,8 +80,9 @@ are PCB code and are only listed here, not assessed. Tests:
    on the model. `jaccard` needs a `c80e3` column that is not in the schema
    and imports `networkx` and `python-louvain` (the `network` extra).
 4. *Broken methods.* `writer` reads `self._of`, which is only set when
-   `of` or `output_format` is passed as a keyword; its own default
-   argument is never used, so `writer()` raises `AttributeError`.
+   `of=` is passed; `output_format` is a named parameter that never
+   reaches `kwargs`, so `writer()` and `writer(output_format=...)` raise
+   `AttributeError`.
    `add_features` fails under pandas 3 and is removed by open PR #176
    (design question moved to #181).
 5. *Identity.* Rows are identified by `pid` (an NCBI protein accession)
@@ -86,8 +92,10 @@ are PCB code and are only listed here, not assessed. Tests:
    accession.
 6. *Import coupling.* `genome.data` imports `genome.utils`, which imports
    `genome.data` back inside a function, and `rotifer.pipeline`, whose
-   `annotate` imports `devel/alpha` code. Importing `rotifer.genome.data`
-   also creates `~/.rotifer` (#150; checked with a temporary `HOME`).
+   `annotate` imports `devel/alpha` code. `compact_neighborhood` also
+   imports a `devel/alpha` module (`genome/data.py:432`) for its Jupyter
+   display. Importing `rotifer` at all creates `~/.rotifer`
+   (`__init__.py:38`, #150; checked with a temporary `HOME`).
 
 ## sequence
 
@@ -104,7 +112,7 @@ keeps `name`, `input_format`, `file_path`, a `cursors` dict and, after
 list of `SeqRecord`s, a list of accessions (fetched through the NCBI
 cursor), a DataFrame or a Series.
 
-**Methods (about 60, 2,462 lines):** filtering and slicing, sorting (by a
+**Methods (52, in 2,462 lines):** filtering and slicing, sorting (by a
 tree through `ete3`), clustering (MMseqs2), consensus, adding HHpred, PDB
 and DSSP, JPred and new sequences, alignment (FAMSA and others), trimming,
 HH-suite searches, community detection, HTML, LaTeX and terminal views,
@@ -124,7 +132,8 @@ test covers reading and writing.
 
 1. *A library model lives in devel.* Four library modules import
    `devel/beta` at module level, so the stable boundary is crossed in the
-   wrong direction. #105 moves it into the library with a shim.
+   wrong direction. #105 plans to move it into the library with a
+   shim.
 2. *Model, cursors and tools in one class.* Every `sequence()` builds an
    NCBI `GeneNeighborhoodCursor` and `FastaCursor`; with no local `nr`
    database each construction logs two errors and two critical messages
@@ -146,7 +155,7 @@ test covers reading and writing.
 **Holds:** an alignment as a DataFrame with one column per alignment
 position under a column MultiIndex (`sequence`, `_sequence_id`,
 `other_information`), so numpy and pandas operations work per column.
-Methods include slicing, hydrophobicity, consensus and five conservation
+Methods include slicing, hydrophobicity, consensus and six conservation
 scores (`seq/conservation/*`).
 
 **Users:** none outside `seq/`. No tests.
@@ -155,36 +164,39 @@ scores (`seq/conservation/*`).
 character matrix rather than one string per row). `seq/alignment.py`
 and the package directory `seq/alignment/` coexist; `IO` loads readers
 from it by path. `seq/io/fasta.py` is a broken copy of
-`seq/alignment/io/fasta.py` (it uses undefined names). `IO.__init__`
-calls `warnings.filterwarnings("ignore")`, which silences warnings for the
-whole process.
+`seq/alignment/io/fasta.py` (it uses undefined names). The module calls
+`warnings.filterwarnings("ignore")` at import (`seq/alignment.py:13`),
+and again in `IO.__init__` and `MSA.__init__`, so importing it silences
+warnings for the whole process.
 
 ## Annotatable
 
 `pipeline/__init__.py` defines a mixin with `annotate(target, pipeline,
 inplace)` that looks up `pipeline` (default `rpsblast`) as a function in
-`devel/alpha/gian_func.py` and calls it with the object. Its `__init__`
+a `devel/alpha` module and calls it with the object. Its `__init__`
 has no `self` parameter, but it never runs: `NeighborhoodDF` and
 `sequence` do not call it, so the `results` attribute it would set never
-exists (checked). The model layer therefore depends on PCB code through
-this method. #105 replaces it with an `annotate` function; #181 holds the
-design question.
+exists (checked). The model layer therefore depends on personal
+`devel/alpha` code through this method. #105 proposes an `annotate`
+function instead; #181 holds the design question.
 
 ## Cursor outputs
 
-Cursors (`db/`) are the producers of models. `db/methods.py` defines one
-mixin per output kind, and each backend combines a mixin with a transport
-base (`BaseCursor`, `SimpleParallelProcessCursor`,
-`SequentialDelegatorCursor`).
+Cursors (`db/`) are the producers of models. `db/methods.py` defines
+six mixins (`SequenceCursor`, `IPGCursor`, `GenomeCursor`,
+`GenomeFeaturesCursor`, `GeneNeighborhoodCursor`, `MappingCursor`), and
+most backends combine one with a transport base (`BaseCursor`,
+`SimpleParallelProcessCursor`, `SequentialDelegatorCursor`). The table
+groups cursors by class name and output.
 
-| Output kind (mixin) | Returns | Backends |
+| Cursor class | Returns | Backends |
 |---|---|---|
 | `SequenceCursor` | `Bio.SeqRecord` | NCBI Entrez, NCBI delegator, UniProt web API and delegator |
-| `FastaCursor` | `SeqRecord` (FASTA only) | NCBI Entrez, NCBI delegator, UniProt, easel (`db/local/easel.py`, local FASTA files; not a `methods` mixin) |
-| `IPGCursor` | DataFrame: `id, ipg_source, nucleotide, start, stop, strand, pid, description, ipg_organism, strain, assembly` + `order, is_query, representative` | NCBI Entrez, SQLite, NCBI delegator |
+| `FastaCursor` (uses the `SequenceCursor` mixin) | `SeqRecord` (FASTA only) | NCBI Entrez, NCBI delegator, UniProt; easel (`db/local/easel.py`, local FASTA files) has no mixin |
+| `IPGCursor` | DataFrame: `id, ipg_source, nucleotide, start, stop, strand, pid, description, ipg_organism, strain, assembly` + `order, is_query, representative` | NCBI Entrez, NCBI delegator; the SQLite `IPGCursor` returns the same columns but uses the `SequenceCursor` mixin (`db/sql/sqlite3.py:698`) |
 | `GenomeCursor` | `SeqRecord` (annotated genome) | NCBI FTP, NCBI mirror, NCBI delegator |
 | `GenomeFeaturesCursor` | `NeighborhoodDF` | NCBI FTP, mirror, delegator |
-| `GeneNeighborhoodCursor` | `NeighborhoodDF` | NCBI Entrez, FTP, mirror, SQLite, delegator, `db/parallel.py` |
+| `GeneNeighborhoodCursor` | `NeighborhoodDF` | NCBI Entrez, FTP, mirror, SQLite, delegator (FTP and mirror build on the base class in `db/parallel.py`) |
 | `MappingCursor` | DataFrame: `source, source_type, accession, target, target_type` | UniProt web API, mirror, SQLite, ClickHouse, delegator |
 | `TaxonomyCursor` (no mixin) | DataFrame: `taxid, organism, superkingdom, lineage, classification, alternative_taxids` (Entrez); other columns in UniProt and ete3 backends | NCBI Entrez, NCBI delegator, UniProt, ete3 |
 
@@ -199,7 +211,8 @@ models exist.
 
 Every parser returns a plain DataFrame with its columns in a module
 constant. These are standard output schemas in the sense of
-{doc}`adr` (rule 2) but no schema is shared between them.
+{doc}`adr` ("When an ADR is required", item 2), but no schema is shared
+between them.
 
 | Table | Columns | Where |
 |---|---|---|
@@ -213,8 +226,9 @@ constant. These are standard output schemas in the sense of
 
 The same concept has different names across tables: the protein is
 `pid`, `id`, `ID`, `sequence`, `hit_name`, `query` or `accession`; the
-region end is `end`, `stop`, `hit_end` or `qend`. Only `io/hmmer.py`
-declares dtypes.
+region end is `end`, `stop`, `hit_end` or `qend`. `io/blast.py`,
+`io/hmmer.py` and `io/phobius.py` declare dtypes; the other tables and
+both models do not.
 
 ## Cross-cutting findings for ADR 0011
 
@@ -222,29 +236,29 @@ declares dtypes.
    column name changes per table. No module computes a sequence
    fingerprint, so there is no "one identity per gene" yet.
 2. **No shared schema.** Column lists are constants scattered across
-   modules, duplicated in places, mostly without dtypes and never
-   validated. Schema checks (#105) would start from zero.
+   modules, duplicated in places, with dtypes only for three parsers,
+   and never validated. No schema-check code exists yet.
 3. **Models are not data-only.** Both central models own cursors,
    analyses, external tool calls and views. Decoupling (#105) touches
    most of their methods.
 4. **Dependency direction is inverted.** Library modules import
-   `devel/beta`, and the model mixin imports `devel/alpha`.
+   `devel/beta`; the model mixin and `compact_neighborhood` import
+   `devel/alpha`.
 5. **No columnar or Arrow layout.** Arrow is used only inside
    `db/uniprot/mirror.py` and `pandas/` as a speed-up; no model is
    exposed as Arrow, and nothing writes Parquet. Embeddings, structures
    (pLDDT, PAE) and family or representative storage have no model at
    all.
 6. **Thin test cover.** Outside `compact_neighborhood`, lineage and the
-   parsers' golden tests, the models' behaviour is not pinned. Any
-   prototype for options A, B or C first needs characterization tests of
-   `NeighborhoodDF.neighbors`/`vicinity` and `sequence` I/O.
-
-What each option must keep working, measured by the prototypes:
-NeighborhoodDF construction from `SeqRecord`s and from SQL rows,
-`neighbors`/`vicinity`/`compact_neighborhood`, lineage, the 11 library
-users above, `sequence` round trips (FASTA, A3M) and the annotation-row
-mechanism. The cost of pandas upgrades is already visible:
-`add_features` broke under pandas 3.
+   parsers' golden tests, the models' behaviour is not pinned:
+   `NeighborhoodDF.neighbors`/`vicinity` and `sequence` I/O have no
+   tests.
+7. **Behaviour the current users rely on:** NeighborhoodDF construction
+   from `SeqRecord`s and from SQL rows,
+   `neighbors`/`vicinity`/`compact_neighborhood`, lineage, the users
+   listed above, `sequence` output (FASTA, A3M) and the annotation-row
+   mechanism. Pandas upgrades already cost something: `add_features`
+   broke under pandas 3.
 
 ## Interop matrix
 
@@ -260,13 +274,13 @@ YAML blocks and block headers.
 | Library | Read into ROTIFER | Write from ROTIFER | Notes |
 |---|---|---|---|
 | Biopython `SeqIO` / `SeqRecord` | yes: `genome.io.parse` → `SeqRecord` → `NeighborhoodDF`; cursors return `SeqRecord`; devel: `sequence(list_of_SeqRecords)` | devel: `sequence.to_seqrecords` | Main bridge today. |
-| Biopython `Align` / `AlignIO` | partial: `sequence` parses alignments with `SeqIO`, not `AlignIO` | devel: `sequence.to_bioalign` → `MultipleSeqAlignment` | |
+| Biopython `Align` / `AlignIO` | devel: `sequence` parses alignments with `SeqIO`, not `AlignIO` | devel: `sequence.to_bioalign` → `MultipleSeqAlignment` | |
 | Biopython `Phylo` | partial: `tools/alignments.py` reads leaf names only | no | |
 | Biopython `PDB` | devel: `sequence.add_pdb` (PDB parser, DSSP) | no | No structure model. |
 | Cogent3 | no | no | #116 task (was #117). |
 | scikit-bio | no | no | |
 | Biotite, gemmi | no | no | |
-| ete3 | partial: taxonomy (`db/local/ete3.py`); devel: tree ordering in `sequence.sort` | no | ete3 fails on Python 3.13 (issue to be filed). |
+| ete3 | partial: taxonomy (`db/local/ete3.py`, registered as a backend in `db/uniprot/__init__.py`); devel: tree ordering in `sequence.sort` | no | |
 | DendroPy | no | no | |
 | pandas | yes: all models are or wrap DataFrames | yes | |
 | Polars | no | no | |
@@ -279,7 +293,7 @@ YAML blocks and block headers.
 
 | Format | Read | Write | Notes |
 |---|---|---|---|
-| FASTA | yes: `SeqIO` via `genome.io`, `MSA`, cursors; devel: `sequence` | devel: `sequence.to_file` | |
+| FASTA | yes: `SeqIO` via `genome.io`, `MSA`, cursors; devel: `sequence` | partial: `tools/domains.py:39`, `io.dalidat.dat2fasta`; devel: `sequence.to_file` | |
 | GenBank | yes: `genome.io.parse` → `NeighborhoodDF` | no | Assembly from `DBLINK` or file name. |
 | EMBL | partial: any `SeqIO` format passes through `genome.io.parse`; untested | no | |
 | GFF3 | partial: `genome.io.gff` (BCBio) needs a `##FASTA` section and fails with `IndexError` without one | no | |
@@ -313,20 +327,15 @@ header, and the UniProt resource from the accession string.
 Declared extras cover Biopython, BCBio-GFF, pyarrow, ete3, networkx and
 python-louvain. None of Cogent3, scikit-bio, Biotite, gemmi, DendroPy,
 Polars, DuckDB or rpy2 is declared or imported. `devel` code uses
-`pyhmmer` and `igraph`, which are not declared. Adding any of them is a
-new dependency and needs approval.
+`pyhmmer` and `igraph`, which are not declared.
 
-## Gaps by size
+## Gaps
 
-For planning #116 after ADR 0011, not a decision:
-
-- **Write side is almost empty.** Apart from FASTA, A3M and YAML from
-  devel code, ROTIFER cannot hand its tables back to other tools in their
+- **Write side is almost empty.** Apart from FASTA, A3M (devel) and YAML
+  blocks, ROTIFER cannot hand its tables back to other tools in their
   formats.
-- **Tabular tool outputs** (BLAST `-outfmt 6/7`, HMMER `domtblout`,
-  MMseqs2, Foldseek) are the cheapest additions and the most used in
-  practice.
-- **Columnar interchange** (Arrow, Parquet, Polars, DuckDB) depends on the
-  layout ADR 0011 chooses and should come with it.
-- **Trees, structures and R** have no model; they wait on ADR 0011
-  (structures) and on scope decisions.
+- **Tabular tool outputs** (BLAST `-outfmt 6/7`, HMMER `tblout` and
+  `domtblout`, MMseqs2, Foldseek) have no readers.
+- **Columnar interchange** (Arrow, Parquet, Polars, DuckDB) has no
+  support, and its shape depends on the layout ADR 0011 chooses.
+- **Trees, structures and R** have no model in ROTIFER.
