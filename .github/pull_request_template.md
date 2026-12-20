@@ -1,7 +1,7 @@
 <!--
 One PR, one purpose: close exactly one issue and stay inside one module or
-area. The PR rules check fails while the "Closes" line or any of the three
-sections below is empty. See GOVERNANCE.md and CONTRIBUTING.md.
+area. The PR rules check fails unless the "Closes" line names exactly one
+issue and the three sections below are filled. See GOVERNANCE.md.
 -->
 
 Closes #

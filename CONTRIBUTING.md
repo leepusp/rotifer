@@ -87,14 +87,16 @@ tools you touched still run.
 
 ### Branches
 
-Work on a branch in your fork rather than on `master`. Some suggestions that
-tend to make review easier (treat them as guidance, not as rules):
+Work on a branch rather than on `master`: in this repository if you have
+write access, otherwise in your fork. The naming rules are
+in [GOVERNANCE.md](GOVERNANCE.md#branches-and-merging). Some suggestions
+that make review easier:
 
 - Keep a branch focused on one thing. A branch that fixes a parsing bug *and*
   refactors the logging setup is harder to review, and harder to revert if
   something turns out to be wrong.
-- Give the branch a descriptive name, for example `fix/ipg-cursor-batch-size` or
-  `doc/install-instructions`.
+- Give the branch a descriptive name, for example
+  `fix/123-ipg-cursor-batch-size` or `docs/124-install-instructions`.
 - Rebase or merge the open release branch (`release/X.Y.Z`, see below) into
   your branch before opening the pull request, so that the diff reflects only
   your changes.
@@ -164,8 +166,8 @@ So, before you open the pull request:
 - Remove code that was generated "just in case" and is not needed.
 
 If any part of the change was AI-assisted, end the pull request description
-with the line `Assisted by <agent names>`. This is not held against you; it simply tells reviewers
-where to look more carefully. Pull requests that appear to be unreviewed
+with the line `Assisted by <agent names>`. This is not held against you; it
+simply tells reviewers where to look more carefully. Pull requests that appear to be unreviewed
 generated output may be closed without detailed review.
 
 ## If you have a personal codebase

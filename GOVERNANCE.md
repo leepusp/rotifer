@@ -38,7 +38,12 @@ Every pull request:
    Interface changes and Review focus.
 
 The **PR rules** check fails a pull request that breaks rule 1 or 5, or
-that targets `master` from any branch other than `release/*`.
+that targets `master` from any branch other than `release/*`. Release pull
+requests (`release/*` into `master`) are exempt from rule 1.
+
+GitHub closes issues automatically only from pull requests into `master`.
+On a pull request into a release branch, `Closes #N` names the issue it
+resolves, and the maintainer closes that issue when the pull request merges.
 
 ## Branches and merging
 

@@ -27,8 +27,9 @@ jobs:
         with:
           python-version: '3.12'
 
-      # Standard library only, so no install step. The self-test runs
-      # first so that a change to the checker is verified in its own PR.
+      # Standard library only, so no install step. The checker and its
+      # tests come from the pull request itself, so a change to them must
+      # be caught in review; the tests only show the checker still works.
       - name: Test the checker
         run: python -m unittest discover -s .github/scripts
 
