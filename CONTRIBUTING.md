@@ -125,7 +125,12 @@ split your work into clean commits, please do. It genuinely speeds up review.
   maintainers merge the release branch into `master` when they release (see
   the [releasing guide](https://leepusp.github.io/rotifer/contributing/releasing.html)).
   If you are not sure which release branch is open, ask in the issue.
-- Fill in the pull request template, including the checklist.
+- Follow the rule of one pull request, one purpose in
+  [GOVERNANCE.md](GOVERNANCE.md): close exactly one issue with a `Closes #N`
+  line and stay inside one module or area.
+- Fill in the pull request template: the Changed, Interface changes and
+  Review focus sections, and the checklist. The **PR rules** check fails
+  while the `Closes #N` line or any of those sections is empty.
 - Describe what the change does and how you tested it. If it changes behaviour
   that users depend on, say so explicitly.
 - Be ready for review comments. Questions about a change are not a judgement of
@@ -158,8 +163,8 @@ So, before you open the pull request:
   an exception.
 - Remove code that was generated "just in case" and is not needed.
 
-Please mention in the pull request description if a substantial part of the
-change was AI-assisted. This is not held against you; it simply tells reviewers
+If any part of the change was AI-assisted, end the pull request description
+with the line `Assisted by <agent names>`. This is not held against you; it simply tells reviewers
 where to look more carefully. Pull requests that appear to be unreviewed
 generated output may be closed without detailed review.
 
