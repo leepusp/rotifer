@@ -15,6 +15,7 @@ Run under pytest, or standalone: python test/genome/test_compact_equivalence.py
 
 import numpy as np
 import pandas as pd
+import pytest
 
 from rotifer.genome.data import NeighborhoodDF
 from _compact_reference import compact_reference
@@ -93,6 +94,7 @@ def difference(table, **kwargs):
     return None
 
 
+@pytest.mark.slow
 def test_matches_reference():
     failures = []
     for seed in SEEDS:

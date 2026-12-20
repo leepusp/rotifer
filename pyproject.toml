@@ -65,7 +65,7 @@ cli = [
     "prettytable",
 ]
 all = ["rotifer[seq,db,viz,network,cli]"]
-test = ["pytest"]
+test = ["pytest>=8"]
 
 # The commands ported from Perl (#138); bin/ links to the same modules
 [project.scripts]
@@ -94,3 +94,16 @@ Issues = "https://github.com/leepusp/rotifer/issues"
 where = ["lib"]
 
 # rotifer/_data is added by MANIFEST.in (include-package-data defaults to true)
+
+# Test rules: docs/contributing/testing.md
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["test"]
+python_files = ["test_*.py"]
+addopts = ["-ra", "--strict-markers", "--strict-config"]
+xfail_strict = true
+markers = [
+    "slow: takes more than 5 seconds; deselect with -m 'not slow'",
+    "network: reaches other hosts; skipped unless pytest runs with --run-network",
+    "requires_program(*names): skipped unless every named program is on PATH",
+]
