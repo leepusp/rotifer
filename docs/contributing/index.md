@@ -12,6 +12,8 @@ contributors sending patches.
 - {doc}`releasing` is the release checklist for maintainers.
 - {doc}`adr` says which changes need an architecture decision record
   and what it must contain.
+- {doc}`data-model-inventory` records today's data models and what
+  ROTIFER can read and write, as groundwork for ADR 0011.
 
 ```{toctree}
 :hidden:
@@ -20,4 +22,5 @@ documentation/index
 changelog
 releasing
 adr
+data-model-inventory
 ```
