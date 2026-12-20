@@ -1,12 +1,15 @@
 # Adds module:* labels to pull requests from the paths they change
-# (.github/labeler.yml). pull_request_target gives the token write access
-# on pull requests from forks too; it is safe here because no code from
-# the pull request is checked out or run, only the base branch's config
-# is read. Labels that do not exist yet are created, hence issues: write.
+# (.github/labeler.yml).
+#
+# This uses pull_request, not pull_request_target: GitHub's default Actions
+# policy blocks pull_request_target in public repositories, and
+# pull_request_target would only run from master. On pull_request, a fork's
+# token is read-only, so pull requests from forks are skipped and get no
+# labels. Labels that do not exist yet are created, hence issues: write.
 name: Labeler
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, reopened, synchronize]
 
 permissions:
@@ -16,9 +19,13 @@ permissions:
 
 jobs:
   label:
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       # actions/labeler v7.0.0, pinned by commit because this job holds a
-      # write token.
+      # write token. sync-labels removes a module label when the pull
+      # request no longer touches that module.
       - uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13
+        with:
+          sync-labels: true
