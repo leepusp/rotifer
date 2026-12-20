@@ -1,6 +1,6 @@
 """
-Shared pytest setup: make test/golden.py importable from every test
-directory (``import golden``).
+Shared pytest setup: make test/_golden.py importable from every test
+directory (``import _golden``).
 """
 
 import os

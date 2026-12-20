@@ -16,7 +16,7 @@ import tarfile
 
 import pytest
 
-import golden
+import _golden as golden
 from rotifer.tools import rrsw
 
 def test_default_table_targets():
