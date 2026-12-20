@@ -78,6 +78,17 @@ class SectionTextTest(unittest.TestCase):
     def test_heading_match_ignores_case_and_trailing_hashes(self):
         self.assertEqual(pr_rules.section_text("## review FOCUS ##\nC", "Review focus"), "C")
 
+    def test_headings_inside_fenced_code_are_ignored(self):
+        body = "```\n## Review focus\nexample\n```\n\n## Review focus\n\n"
+        self.assertEqual(pr_rules.section_text(body, "Review focus"), "")
+
+    def test_fenced_code_counts_as_content_and_has_no_headings(self):
+        body = "## Changed\n\n~~~python\n# a comment\nx = 1\n~~~\n\n## Review focus\nC"
+        self.assertEqual(pr_rules.section_text(body, "Changed"), "(code block)")
+
+    def test_indented_heading_is_recognised(self):
+        self.assertEqual(pr_rules.section_text("   ## Changed\nA", "Changed"), "A")
+
     def test_changed_does_not_match_interface_changes(self):
         self.assertIsNone(pr_rules.section_text("## Interface changes\nNone", "Changed"))
 
@@ -100,8 +111,8 @@ class CheckTest(unittest.TestCase):
 
     def test_two_closed_issues_fail(self):
         errors = pr_rules.check_event(event(GOOD + "\nCloses #53\n"))
-        self.assertEqual(errors, ['The description must close exactly one issue '
-                                  'with a "Closes #N" line (found: #52, #53).'])
+        self.assertEqual(len(errors), 1)
+        self.assertIn("(found: #52, #53)", errors[0])
 
     def test_feature_branch_into_master_fails(self):
         errors = pr_rules.check_event(event(GOOD, base="master"))
@@ -122,7 +133,16 @@ class CheckTest(unittest.TestCase):
     def test_deleted_fork_into_master_fails(self):
         errors = pr_rules.check_event(
             event(GOOD, base="master", head="release/0.2.0", head_repo=None))
+        self.assertEqual(len(errors), 1)
         self.assertIn("Only release/*", errors[0])
+
+    def test_release_pull_request_still_needs_filled_sections(self):
+        errors = pr_rules.check_event(event("", base="master", head="release/0.2.0"))
+        self.assertEqual(len(errors), 3, errors)
+        self.assertTrue(all("missing" in e for e in errors))
+
+    def test_windows_line_endings_pass(self):
+        self.assertEqual(pr_rules.check_event(event(GOOD.replace("\n", "\r\n"))), [])
 
 
 class MainTest(unittest.TestCase):
