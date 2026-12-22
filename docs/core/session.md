@@ -10,14 +10,16 @@ below. The {doc}`session manager design record
 <../adr/0016-session-manager>` explains the storage and compatibility
 choices.
 
-Sessions need the optional `session` extra:
+Saving a session, or converting an old one, needs the optional `session`
+extra:
 
 ```bash
-pip install rotifer[session]
+pip install 'rotifer[session]'
 ```
 
-Without it, saving a session stops with an error that names the extra, and
-nothing is written.
+Without it, both stop with an error that names the extra, and nothing is
+written. Loading a session works without it, except for the values saved with
+`cloudpickle`.
 
 ## Modules
 

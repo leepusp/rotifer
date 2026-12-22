@@ -10,6 +10,7 @@ import pandas as pd
 import pytest
 
 filelock = pytest.importorskip("filelock")
+pytest.importorskip("cloudpickle")
 
 from rotifer.core.session import Session, codecs, describe
 from rotifer.core.session._files import SessionLocked

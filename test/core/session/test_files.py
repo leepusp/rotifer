@@ -47,6 +47,8 @@ def test_text_mode(tmp_path):
 
 
 def test_lock_contention(tmp_path):
+    pytest.importorskip("filelock")
+    pytest.importorskip("cloudpickle")
     with session_lock(tmp_path, timeout=1):
         assert (tmp_path / ".lock").exists()
         with pytest.raises(SessionLocked):

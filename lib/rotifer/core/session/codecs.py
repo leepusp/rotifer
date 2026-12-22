@@ -30,6 +30,7 @@ from pathlib import Path
 from typing import Callable
 
 from rotifer.core.logger import get_logger
+from rotifer.core.session._files import atomic_writer, import_extra
 from rotifer.core.session._fingerprint import fingerprint as _fingerprint
 from rotifer.core.session._fingerprint import pickle_bytes_fingerprint
 
@@ -288,22 +289,15 @@ def _choose_fallback(obj) -> str:
 
 # ------------------------------------------------------------- file helpers
 
-def _atomic(path: Path, mode: str = "wb"):
-    from rotifer.core.session._files import atomic_writer
-    return atomic_writer(path, mode)
-
-
 def _path(prefix: Path, suffix: str) -> Path:
     return Path(str(prefix) + suffix)
 
 
 def _dump_pickle(obj, prefix: Path, suffix: str, dumps, compress, data=None) -> dict:
-    if compress not in (None, "gzip"):
-        raise ValueError("compress must be None or 'gzip', not %r" % (compress,))
     path = _path(prefix, suffix + (".gz" if compress else ""))
     if data is None:
         data = dumps(obj)
-    with _atomic(path, "wb") as f:
+    with atomic_writer(path, "wb") as f:
         if compress:
             with gzip.GzipFile(fileobj=f, mode="wb", mtime=0) as g:
                 g.write(data)
@@ -331,13 +325,8 @@ def _write_pickle(obj, prefix: Path, compress=None, _data=None) -> dict:
     return meta
 
 
-def _import_cloudpickle():
-    from rotifer.core.session._files import import_extra
-    return import_extra("cloudpickle")
-
-
 def _write_cloudpickle(obj, prefix: Path, compress=None, _data=None) -> dict:
-    cloudpickle = _import_cloudpickle()
+    cloudpickle = import_extra("cloudpickle")
     meta = _dump_pickle(obj, prefix, ".cloudpickle.pkl",
                         lambda o: cloudpickle.dumps(o, protocol=pickle.HIGHEST_PROTOCOL), compress)
     meta.update(protocol=pickle.HIGHEST_PROTOCOL, version_bound=True,
@@ -348,7 +337,7 @@ def _write_cloudpickle(obj, prefix: Path, compress=None, _data=None) -> dict:
 
 
 def _read_cloudpickle(prefix: Path, meta: dict):
-    _import_cloudpickle()       # the pickle refers to it
+    import_extra("cloudpickle")     # the pickle refers to it
     return _read_pickle(prefix, meta)
 
 
@@ -356,7 +345,7 @@ def _write_parquet(df, prefix: Path) -> dict:
     import pandas as pd
     path = _path(prefix, ".parquet")
     try:
-        with _atomic(path, "wb") as f:
+        with atomic_writer(path, "wb") as f:
             df.to_parquet(f, engine="pyarrow")
         back = pd.read_parquet(path, engine="pyarrow")
         if not (df.equals(back) and df.columns.equals(back.columns)
@@ -507,13 +496,14 @@ def encode(obj, prefix, *, compress=None) -> tuple[Codec, dict]:
     Raises
     ------
     ValueError
-        If `compress` is not None or "gzip" (for the pickle codecs), or if
-        a codec does not report its "files".
+        If `compress` is not None or "gzip", or if a codec does not report its "files".
 
     See Also
     --------
     decode : Read back a value written by encode().
     """
+    if compress not in (None, "gzip"):
+        raise ValueError("compress must be None or 'gzip', not %r" % (compress,))
     prefix = Path(prefix)
     codec = find_typed_codec(obj)
     std_data = None

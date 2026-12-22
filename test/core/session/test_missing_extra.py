@@ -17,7 +17,7 @@ import pytest
 from rotifer.core.functions import restore_session, save_session
 from rotifer.core.session import codecs
 
-EXTRA = r"pip install rotifer\[session\]"
+EXTRA = r"pip install 'rotifer\[session\]'"
 
 
 @pytest.fixture
@@ -32,11 +32,24 @@ def test_import_needs_no_extra():
     subprocess.run([sys.executable, "-c", code], check=True)
 
 
-def test_save_names_the_extra_and_writes_nothing(tmp_path, without):
-    without("filelock")
+@pytest.mark.parametrize("module", ["filelock", "cloudpickle"])
+def test_save_names_the_extra_and_writes_nothing(tmp_path, without, module):
+    without(module)
     with pytest.raises(ImportError, match=EXTRA):
         save_session(tmp_path / "s", namespace={"a": 1})
     assert list(tmp_path.iterdir()) == []
+
+
+@pytest.mark.parametrize("module", ["filelock", "cloudpickle"])
+def test_save_without_the_extra_keeps_the_saved_values(tmp_path, without, module):
+    pytest.importorskip("filelock")
+    pytest.importorskip("cloudpickle")
+    save_session(tmp_path / "s", namespace={"a": 1, "f": 2})
+    before = {p: p.read_bytes() for p in tmp_path.rglob("*") if p.is_file()}
+    without(module)
+    with pytest.raises(ImportError, match=EXTRA):
+        save_session(tmp_path / "s", namespace={"a": lambda: 1})
+    assert {p: p.read_bytes() for p in tmp_path.rglob("*") if p.is_file()} == before
 
 
 def test_restore_of_an_old_session_names_the_extra(tmp_path, without):
@@ -52,6 +65,7 @@ def test_restore_of_an_old_session_names_the_extra(tmp_path, without):
 
 def test_restore_of_a_new_session_needs_no_extra(tmp_path, monkeypatch):
     pytest.importorskip("filelock")
+    pytest.importorskip("cloudpickle")
     save_session(tmp_path / "s", namespace={"a": 1})
     monkeypatch.setitem(sys.modules, "filelock", None)
     ns = {}

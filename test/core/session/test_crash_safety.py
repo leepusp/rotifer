@@ -7,6 +7,7 @@ import pandas as pd
 import pytest
 
 pytest.importorskip("filelock")
+pytest.importorskip("cloudpickle")
 
 import rotifer.core.session._session as ss
 from rotifer.core.session import Session

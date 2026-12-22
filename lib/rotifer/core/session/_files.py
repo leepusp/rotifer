@@ -47,7 +47,7 @@ def import_extra(module):
     except ImportError as exc:
         raise ImportError(
             f"ROTIFER sessions need {module}, which is not installed; "
-            "install it with: pip install rotifer[session]"
+            "install it with: pip install 'rotifer[session]'"
         ) from exc
 
 
@@ -157,9 +157,11 @@ def session_lock(directory, timeout=10.0):
     SessionLocked
         If the lock is not obtained within `timeout` seconds.
     ImportError
-        If filelock is not installed. Nothing is created in that case.
+        If a package of the `session` extra is not installed. Nothing is
+        created or changed in that case.
     """
     filelock = import_extra("filelock")
+    import_extra("cloudpickle")     # a writer without it could drop saved values
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
     lock = filelock.FileLock(str(directory / LOCK_NAME))
