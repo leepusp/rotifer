@@ -4,6 +4,7 @@
 
 from collections import OrderedDict
 import itertools
+import warnings
 import numpy as np
 import pandas as pd
 import rotifer
@@ -901,7 +902,8 @@ class NeighborhoodDF(pd.DataFrame, rotifer.pipeline.Annotatable):
         # Return
         return copy
 
-    def jaccard(self, column='c80e3', *, min_members=3, min_jaccard=0.3, seed=0):
+    def jaccard(self, column=None, *, min_members=None, min_jaccard=0.3, seed=0,
+                min_c80e3=None):
         """
         Group neighbourhoods that share protein clusters.
 
@@ -913,10 +915,11 @@ class NeighborhoodDF(pd.DataFrame, rotifer.pipeline.Annotatable):
 
         Parameters
         ----------
-        column : str, default 'c80e3'
-            Column whose distinct values describe a block. Missing values
-            are ignored.
-        min_members : int, default 3
+        column : str, optional
+            Column whose distinct values describe a block, ``c80e3`` when
+            not given. Missing values are ignored.
+        min_members : int, optional
+            3 when not given.
             Blocks with fewer distinct values than this are kept in the
             output but left out of the graph, so their ``community`` and
             ``component`` are missing.
@@ -926,6 +929,12 @@ class NeighborhoodDF(pd.DataFrame, rotifer.pipeline.Annotatable):
         seed : int or None, default 0
             Random seed for Louvain, so a rerun gives the same communities.
             None gives an unseeded run.
+        min_c80e3 : int, optional
+            Old name of ``min_members``, also accepted as a number in the
+            first position.
+
+            .. deprecated:: 0.2.0
+                Use ``min_members``. Removed in 0.3.0.
 
         Returns
         -------
@@ -946,6 +955,14 @@ class NeighborhoodDF(pd.DataFrame, rotifer.pipeline.Annotatable):
             the graph: it has fewer than ``min_members`` values, or no other
             block reaches ``min_jaccard`` with it. ``self`` is not modified.
 
+            A call that gives neither ``column`` nor ``min_members`` also
+            returns the columns under their old names: ``vizi`` (the set
+            as text), ``vc``, ``nei_c`` and ``ncc``.
+
+            .. deprecated:: 0.2.0
+                The old columns are removed in 0.3.0. Give ``min_members``
+                or ``column`` to get only the new ones.
+
         Raises
         ------
         ImportError
@@ -953,9 +970,16 @@ class NeighborhoodDF(pd.DataFrame, rotifer.pipeline.Annotatable):
             the ``graph`` extra with ``pip install rotifer[graph]``.
         KeyError
             If ``block_id`` or ``column`` is missing.
+        TypeError
+            If both ``min_members`` and its old name are given.
         ValueError
             If ``min_members`` is lower than 1 or ``min_jaccard`` is not
             between 0 and 1.
+
+        Warns
+        -----
+        FutureWarning
+            If the old argument is used, or the old columns are returned.
 
         See Also
         --------
@@ -987,13 +1011,44 @@ class NeighborhoodDF(pd.DataFrame, rotifer.pipeline.Annotatable):
         >>> ndf = NeighborhoodDF(pd.DataFrame({
         ...     'block_id': ['b1'] * 3 + ['b2'] * 3 + ['b3'] * 3 + ['b4'],
         ...     'c80e3': ['A', 'B', 'C', 'A', 'B', 'D', 'X', 'Y', 'Z', 'A']}))
-        >>> ndf.jaccard()
+        >>> ndf.jaccard(min_members=3)
           block_id    members  n_members  community  component
         0       b1  (A, B, C)          3          0          0
         1       b2  (A, B, D)          3          0          0
         2       b3  (X, Y, Z)          3       <NA>       <NA>
         3       b4       (A,)          1       <NA>       <NA>
         """
+        if isinstance(column, (int, np.integer)):
+            if min_c80e3 is not None:
+                raise TypeError("jaccard got min_c80e3 twice")
+            column, min_c80e3 = None, column
+        if min_c80e3 is not None and min_members is not None:
+            raise TypeError("give min_members or min_c80e3, not both")
+
+        old_columns = column is None and min_members is None
+        if min_c80e3 is not None or old_columns:
+            warnings.warn(
+                "The min_c80e3 argument of NeighborhoodDF.jaccard, and its columns "
+                "vizi, vc, nei_c and ncc, are deprecated and will be removed in "
+                "ROTIFER 0.3.0; use min_members, and the columns members, n_members, "
+                "community and component, instead. Calling jaccard(min_members=3) "
+                "returns only the new columns "
+                "(https://github.com/leepusp/rotifer/issues/203).",
+                FutureWarning, stacklevel=2)
+
+        if min_members is None:
+            min_members = 3 if min_c80e3 is None else min_c80e3
+        out = self._jaccard('c80e3' if column is None else column,
+                            min_members, min_jaccard, seed)
+        if old_columns:
+            out['vizi'] = [str(set(m)) for m in out.members]
+            out['vc'] = out.n_members
+            out['nei_c'] = out.community.astype('float64')
+            out['ncc'] = out.component.astype('float64')
+        return out
+
+    def _jaccard(self, column, min_members, min_jaccard, seed):
+        """Compute the new columns of :meth:`jaccard`, with every argument set."""
         try:
             from rotifer.graph.network import overlap_edges
             import networkx as nx

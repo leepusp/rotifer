@@ -16,6 +16,8 @@ Fixture: seven blocks.
 Run under pytest: PYTHONPATH=lib pytest test/genome/test_neighborhood_jaccard.py
 """
 
+import warnings
+
 import pandas as pd
 import pytest
 
@@ -78,7 +80,7 @@ def by_block(res):
 
 def test_identical_sets_share_community_and_component():
     """Blocks with the same member set land together."""
-    r = by_block(fixture().jaccard())
+    r = by_block(fixture().jaccard(min_members=3))
     assert r.loc['g1', 'community'] == r.loc['g2', 'community']
     assert r.loc['g1', 'component'] == r.loc['g2', 'component']
     assert r.loc['g1', 'component'] == r.loc['g3', 'component']
@@ -86,7 +88,7 @@ def test_identical_sets_share_community_and_component():
 
 def test_small_and_unpartnered_blocks_are_na():
     """Blocks below min_members or without a partner get <NA>."""
-    r = by_block(fixture().jaccard())
+    r = by_block(fixture().jaccard(min_members=3))
     for b in ('s1', 'lone'):
         assert pd.isna(r.loc[b, 'community'])
         assert pd.isna(r.loc[b, 'component'])
@@ -95,20 +97,20 @@ def test_small_and_unpartnered_blocks_are_na():
 def test_threshold_is_inclusive():
     """A pair with Jaccard exactly equal to min_jaccard is joined."""
     ndf = make([('a', 'ABC'), ('b', 'BCD')])  # 2 shared / 4 = 0.5
-    r = ndf.jaccard(min_jaccard=0.5)
+    r = ndf.jaccard('c80e3', min_jaccard=0.5)
     assert r.component.notna().all()
-    r = ndf.jaccard(min_jaccard=0.51)
+    r = ndf.jaccard('c80e3', min_jaccard=0.51)
     assert r.component.isna().all()
 
 
 def test_same_seed_same_result():
     """Two runs with the same seed agree."""
-    pd.testing.assert_frame_equal(fixture().jaccard(seed=3), fixture().jaccard(seed=3))
+    pd.testing.assert_frame_equal(fixture().jaccard('c80e3', seed=3), fixture().jaccard('c80e3', seed=3))
 
 
 def test_groups_numbered_by_size():
     """Separate groups get different labels and the bigger one is 0."""
-    r = by_block(fixture().jaccard())
+    r = by_block(fixture().jaccard(min_members=3))
     assert r.loc[['g1', 'g2', 'g3'], 'community'].tolist() == [0, 0, 0]
     assert r.loc[['g1', 'g2', 'g3'], 'component'].tolist() == [0, 0, 0]
     assert r.loc[['h1', 'h2'], 'community'].tolist() == [1, 1]
@@ -137,7 +139,7 @@ def test_column_argument():
 
 def test_output_shape_and_dtypes():
     """Columns, order, index and dtypes are fixed."""
-    r = fixture().jaccard()
+    r = fixture().jaccard(min_members=3)
     assert list(r.columns) == ['block_id', 'members', 'n_members', 'community', 'component']
     assert isinstance(r.index, pd.RangeIndex)
     assert r.n_members.dtype == 'int64'
@@ -156,7 +158,7 @@ def test_rows_in_order_of_first_appearance():
 def test_empty_table():
     """An empty table gives an empty frame with the five columns."""
     ndf = NeighborhoodDF(pd.DataFrame({'block_id': [], 'c80e3': []}))
-    r = ndf.jaccard()
+    r = ndf.jaccard(min_members=3)
     assert r.empty
     assert list(r.columns) == ['block_id', 'members', 'n_members', 'community', 'component']
 
@@ -165,7 +167,7 @@ def test_missing_column_raises_keyerror():
     """A missing column is a KeyError that names it."""
     ndf = NeighborhoodDF(pd.DataFrame({'block_id': [1], 'pfam': ['A']}))
     with pytest.raises(KeyError, match='c80e3'):
-        ndf.jaccard()
+        ndf.jaccard(min_members=3)
 
 
 def test_bad_parameters_raise_valueerror():
@@ -173,19 +175,79 @@ def test_bad_parameters_raise_valueerror():
     with pytest.raises(ValueError):
         fixture().jaccard(min_members=0)
     with pytest.raises(ValueError):
-        fixture().jaccard(min_jaccard=1.5)
+        fixture().jaccard('c80e3', min_jaccard=1.5)
 
 
 def test_self_unchanged():
     """The table is not modified."""
     ndf = fixture()
     before = ndf.copy()
-    ndf.jaccard()
+    ndf.jaccard(min_members=3)
     pd.testing.assert_frame_equal(pd.DataFrame(ndf), pd.DataFrame(before))
 
 
 def test_identical_blocks_alone_are_joined():
     """Two identical blocks with no other partner still form a group."""
-    r = make([('a', 'ABC'), ('b', 'ABC'), ('c', 'XYZ')]).jaccard()
+    r = make([('a', 'ABC'), ('b', 'ABC'), ('c', 'XYZ')]).jaccard(min_members=3)
     assert r.community.tolist() == [0, 0, pd.NA]
     assert r.component.tolist() == [0, 0, pd.NA]
+
+
+# --- the old argument and columns, removed in 0.3.0 (#203) ---------------------
+
+@pytest.mark.parametrize('args, kwargs, min_members', [
+    ((), {}, 3),
+    ((2,), {}, 2),
+    ((), {'min_c80e3': 2}, 2),
+])
+def test_old_calls_warn_and_add_the_old_columns(args, kwargs, min_members):
+    """An old call returns the new columns plus the same values under the old names."""
+    ndf = make([('b', 'AB'), ('a', 'AB'), ('c', 'XYZ'), ('d', 'XYZ')])
+    with pytest.warns(FutureWarning, match='0.3.0.*issues/203') as caught:
+        old = ndf.jaccard(*args, **kwargs)
+    assert len(caught) == 1
+    assert caught[0].filename == __file__
+    new = ndf.jaccard(min_members=min_members)
+    pd.testing.assert_frame_equal(old[new.columns.tolist()], new)
+    assert old.columns.tolist() == new.columns.tolist() + ['vizi', 'vc', 'nei_c', 'ncc']
+    assert [eval(text) for text in old.vizi] == [set(m) for m in new.members]
+    assert old.vc.tolist() == new.n_members.tolist()
+    for old_name, new_name in (('nei_c', 'community'), ('ncc', 'component')):
+        assert old[old_name].dtype == 'float64'
+        pd.testing.assert_series_equal(
+            old[old_name], new[new_name].astype('float64'), check_names=False)
+
+
+def test_old_columns_of_an_empty_table():
+    """The old columns are there when the table is empty."""
+    ndf = NeighborhoodDF(pd.DataFrame({'block_id': [], 'c80e3': []}))
+    with pytest.warns(FutureWarning):
+        r = ndf.jaccard()
+    assert r.empty
+    assert {'vizi', 'vc', 'nei_c', 'ncc'} <= set(r.columns)
+
+
+def test_old_argument_with_a_column_warns():
+    """min_c80e3 still counts when a column is given; only new columns come back."""
+    with pytest.warns(FutureWarning):
+        r = fixture().jaccard('c80e3', min_c80e3=1)
+    pd.testing.assert_frame_equal(r, fixture().jaccard(min_members=1))
+
+
+def test_new_calls_do_not_warn():
+    """Giving column or min_members is enough to silence the warning."""
+    with warnings.catch_warnings():
+        warnings.simplefilter('error', FutureWarning)
+        fixture().jaccard('c80e3')
+        fixture().jaccard(min_members=3)
+
+
+@pytest.mark.parametrize('args, kwargs', [
+    ((3,), {'min_c80e3': 3}),
+    ((3,), {'min_members': 3}),
+    ((), {'min_c80e3': 3, 'min_members': 3}),
+])
+def test_old_and_new_argument_together_raise(args, kwargs):
+    """The threshold can be given only once."""
+    with pytest.raises(TypeError):
+        fixture().jaccard(*args, **kwargs)
