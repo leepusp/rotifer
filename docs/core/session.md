@@ -59,6 +59,10 @@ rcs.open("mysession")     # creates .rotifer/mysession if needed
 rcs.save()                # saves the namespace into the open session
 rcs.current()             # name, path, disk usage, variables, last update
 rcs.ls()                  # the variables saved in the open session
+rcs.info("df")            # how one of them was saved, without reading it
+rcs.get("df")             # its value, without changing the namespace
+rcs.diff()                # what differs between the namespace and the session
+rcs.remove("df")          # deletes it from the session, not from the namespace
 rcs.close()
 
 rcs.available()           # every session under .rotifer/ (alias: rcs.saved)
@@ -66,14 +70,16 @@ rcs.load("mysession")     # restores the variables and reopens the session
 rcs.save("copy")          # saves into a new session, which stays open
 rcs.close()
 rcs.load()                # reopens the session closed last
+
+rcs.convert("old")        # converts an old save_session file to .rotifer/old
 ```
 
 `save()` makes the session mirror the namespace: variables gone from the
 namespace are removed from the session. DataFrames that did not change since
 the last save are not written again. `open(name, replace=True)` empties an
 existing session. Sessions are kept in `.rotifer/` in the working directory;
-`open`, `load`, `ls` and `available` take `path=` to use another directory,
-such as `"."`. `close()` does not save, and warns if no session is open.
+`open`, `load`, `ls`, `available` and `convert` take `path=` to use another
+directory, such as `"."`. `close()` does not save, and warns if no session is open.
 
 Inside IPython or Jupyter, each `open()` or `load()` starts a new command log,
 `log.<N>.py`, using the same logger as `%logstart`, and the traceback of each
@@ -139,8 +145,10 @@ assert result.unchanged == ["x"]
 
 :::{tab-item} Convert an old session
 
-Pass the path of an old shelve session to `Session.convert()`. The conversion
-writes `<old>.session/` by default and leaves the old files untouched.
+`rcs.convert(old)` writes the new session to `.rotifer/`, named after the old
+file; pass `name=` for another name. To choose the directory yourself, pass the
+path of the old shelve session to `Session.convert()`, which writes
+`<old>.session/` by default. Both leave the old files untouched.
 
 ```python
 import os

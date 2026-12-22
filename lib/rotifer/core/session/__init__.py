@@ -27,11 +27,12 @@ from rotifer.core.session._context import default_namespace
 from rotifer.core.session._describe import describe
 from rotifer.core.session._manifest import manifest_schema
 from rotifer.core.session._session import DiffResult, Report, Session
-from rotifer.core.session._api import (available, close, current, load, ls, open,
-                                       save, saved)
+from rotifer.core.session._api import (available, close, convert, current, diff,
+                                       get, info, load, ls, open, remove, save,
+                                       saved)
 
 # `open` is left out of __all__ so that `from rotifer.core.session import *`
 # does not hide the builtin open().
-__all__ = ["DiffResult", "Report", "Session", "available", "close", "current",
-           "default_namespace", "describe", "load", "ls", "manifest_schema",
-           "save", "saved"]
+__all__ = ["DiffResult", "Report", "Session", "available", "close", "convert",
+           "current", "default_namespace", "describe", "diff", "get", "info",
+           "load", "ls", "manifest_schema", "remove", "save", "saved"]

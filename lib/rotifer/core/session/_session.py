@@ -500,7 +500,6 @@ class Session:
         directory is removed.
         """
         target = Path(target)
-        target.parent.mkdir(parents=True, exist_ok=True)
         if target.exists() and (not target.is_dir() or any(target.iterdir())):
             raise ValueError(f"{target} exists and is not a session directory")
         tmp = target.parent / f"{target.name}.tmp-{secrets.token_hex(4)}"

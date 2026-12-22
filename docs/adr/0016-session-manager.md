@@ -29,7 +29,7 @@ A session is a directory with a `manifest.json` and one or more files per variab
 
 ### Entry point
 
-Users work through module functions: `open`, `current`, `available` (alias `saved`), `ls`, `save`, `load` and `close`. Python has one global namespace, so each process has at most one open session, as R has one workspace saved by `save()` and restored by `load()`. The open session is held in the background by the module, and user code never handles the object. Sessions live in `.rotifer/<name>/` by default, so `ls .rotifer` in the shell shows their names. Each `open` or `load` starts a numbered command log, `log.<N>.py`, through IPython's `%logstart` logger, and failed cells go to `log.<N>.err`.
+Users work through module functions: `open`, `current`, `available` (alias `saved`), `ls`, `get`, `info`, `diff`, `save`, `load`, `remove`, `convert` and `close`. Python has one global namespace, so each process has at most one open session, as R has one workspace saved by `save()` and restored by `load()`. The open session is held in the background by the module, and user code never handles the object. Sessions live in `.rotifer/<name>/` by default, so `ls .rotifer` in the shell shows their names. Each `open` or `load` starts a numbered command log, `log.<N>.py`, through IPython's `%logstart` logger, and failed cells go to `log.<N>.err`.
 
 The background object is a `Session`, kept as a class rather than spread over module globals: the state of an open session (path, lock timeout, conversion, log) stays in one place, tests create sessions without global state, and later features such as tracking how variables derive from each other can attach to it. The functions are not thread-safe; one session is used from one thread.
 

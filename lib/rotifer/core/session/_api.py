@@ -320,6 +320,151 @@ def load(name=None, path=DEFAULT_PATH):
     return report
 
 
+def get(name):
+    """
+    Read one variable of the open session without loading it.
+
+    Parameters
+    ----------
+    name : str
+        Name of the variable.
+
+    Returns
+    -------
+    object
+        The saved value. The user namespace is not changed.
+
+    Raises
+    ------
+    RuntimeError
+        If no session is open.
+    KeyError
+        If the session has no variable `name`.
+    ValueError
+        If the saved files do not match their checksum.
+    """
+    return _require().session.get(name)
+
+
+def info(name):
+    """
+    Describe one variable of the open session.
+
+    Parameters
+    ----------
+    name : str
+        Name of the variable.
+
+    Returns
+    -------
+    dict
+        The manifest entry of the variable, as in `Session.info`. The value
+        itself is not read.
+
+    Raises
+    ------
+    RuntimeError
+        If no session is open.
+    KeyError
+        If the session has no variable `name`.
+    """
+    return _require().session.info(name)
+
+
+def remove(name):
+    """
+    Delete one variable from the open session.
+
+    The user namespace is not changed, so a variable that is still there is
+    saved again by the next `save()`.
+
+    Parameters
+    ----------
+    name : str
+        Name of the variable.
+
+    Returns
+    -------
+    Report
+        The report, with `name` in `removed`.
+
+    Raises
+    ------
+    RuntimeError
+        If no session is open.
+    KeyError
+        If the session has no variable `name`.
+    """
+    return _require().session.remove(name)
+
+
+def diff(level="names", max_bytes=None):
+    """
+    Compare the user namespace with the open session.
+
+    Parameters
+    ----------
+    level : {"names", "summary", "content"}, default "names"
+        How closely to compare variables, as in `Session.diff`.
+    max_bytes : int, optional
+        Largest value, in estimated bytes, that "content" compares. Default:
+        no limit.
+
+    Returns
+    -------
+    DiffResult
+        The names in `added`, `removed`, `changed`, `unchanged` and
+        `unknown`.
+
+    Raises
+    ------
+    RuntimeError
+        If no session is open.
+    ValueError
+        If `level` is not one of the three levels.
+    """
+    return _require().session.diff(ns=default_namespace(), level=level,
+                                   max_bytes=max_bytes)
+
+
+def convert(old, name=None, path=DEFAULT_PATH):
+    """
+    Convert an old shelve session into a new session.
+
+    The old files are read, never changed. The new session is not opened:
+    use `load(name)` for that.
+
+    Parameters
+    ----------
+    old : str or pathlib.Path
+        Path given to `save_session` when the old session was saved.
+    name : str, optional
+        Name of the new session. Default: the file name of `old`.
+    path : str or pathlib.Path, default ".rotifer"
+        Directory that holds the sessions.
+
+    Returns
+    -------
+    Report
+        What was converted; variables that could not be read are in `failed`.
+
+    Raises
+    ------
+    FileNotFoundError
+        If there is no old session at `old`.
+    ValueError
+        If `name` is not a plain name, if `path/name` already exists, or if
+        `old` is not a shelve session.
+
+    Warns
+    -----
+    FutureWarning
+        The reader of old sessions is temporary.
+    """
+    target = Path(path) / _check_name(Path(old).name if name is None else name)
+    return Session.convert(old, target).conversion_report
+
+
 def close():
     """
     Close the open session.

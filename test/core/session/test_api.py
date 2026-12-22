@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Tests for the module interface: rcs.open, save, load, close, ls, current, available."""
+"""Tests for the module functions of rotifer.core.session."""
 
+import shelve
 import sys
 
 import pandas as pd
@@ -85,8 +86,10 @@ def test_without_open_session(ns):
         rcs.close()
     with pytest.raises(RuntimeError, match="open"):
         rcs.save()
-    with pytest.raises(RuntimeError, match="open"):
-        rcs.ls()
+    for call in (rcs.ls, rcs.diff, lambda: rcs.get("x"), lambda: rcs.info("x"),
+                 lambda: rcs.remove("x")):
+        with pytest.raises(RuntimeError, match="open"):
+            call()
     assert rcs.current().empty
     assert list(rcs.current().columns) == _api.COLUMNS
 
@@ -161,6 +164,87 @@ def test_available_lists_sessions_and_skips_others(ns, tmp_path):
 
 def test_available_on_missing_directory_is_empty(ns):
     assert rcs.available("nowhere").empty
+
+
+def test_get_and_info_leave_the_namespace_alone(ns):
+    ns["x"] = [1, 2]
+    rcs.open("s")
+    rcs.save()
+    ns["x"] = "changed"
+    assert rcs.get("x") == [1, 2]
+    assert rcs.info("x")["type"] == "builtins.list"
+    assert ns == {"x": "changed"}
+    for call in (rcs.get, rcs.info, rcs.remove):
+        with pytest.raises(KeyError, match="missing"):
+            call("missing")
+
+
+def test_remove_deletes_from_the_session_only(ns):
+    ns.update(a=1, b=2)
+    rcs.open("s")
+    rcs.save()
+    assert rcs.remove("a").removed == ["a"]
+    assert rcs.ls()["name"].tolist() == ["b"]
+    assert ns == {"a": 1, "b": 2}
+    assert "a" in rcs.save().saved
+
+
+def test_diff_compares_the_namespace_with_the_open_session(ns):
+    ns.update(a=1, b=2, big="x" * 1000)
+    rcs.open("s")
+    rcs.save()
+    del ns["b"]
+    ns.update(a=5, c=3)
+    names = rcs.diff()
+    assert (names.added, names.removed, names.changed) == (["c"], ["b"], [])
+    assert rcs.diff(level="content").changed == ["a"]
+    assert rcs.diff("content", max_bytes=500).unknown == ["big"]
+    with pytest.raises(ValueError, match="level"):
+        rcs.diff("everything")
+
+
+@pytest.fixture
+def old_session(tmp_path):
+    """Path of a shelve session, the format `save_session` used to write."""
+    old = tmp_path / "data" / "old"
+    old.parent.mkdir()
+    with shelve.open(str(old)) as db:
+        db["n"] = 5
+    return old
+
+
+@pytest.mark.parametrize("options, folder", [
+    ({}, ".rotifer/old"),
+    ({"name": "new", "path": "sessions"}, "sessions/new"),
+])
+def test_convert_writes_a_session_and_does_not_open_it(
+        ns, tmp_path, old_session, options, folder):
+    before = {p: p.read_bytes() for p in old_session.parent.iterdir()}
+    with pytest.warns(FutureWarning):
+        report = rcs.convert(old_session, **options)
+    assert not report.failed
+    assert rcs.current().empty and ns == {}
+    assert {p: p.read_bytes() for p in old_session.parent.iterdir()} == before
+    assert (tmp_path / folder / "manifest.json").is_file()
+    rcs.load(options.get("name", "old"), path=options.get("path", ".rotifer"))
+    assert ns == {"n": 5}
+
+
+def test_convert_never_overwrites_a_session(ns, old_session):
+    ns["x"] = 1
+    rcs.open("old")
+    rcs.save()
+    with pytest.raises(ValueError, match="already a session"):
+        rcs.convert(old_session)
+    assert rcs.get("x") == 1
+
+
+def test_convert_missing_file_or_bad_name_creates_nothing(ns, tmp_path, old_session):
+    with pytest.raises(FileNotFoundError):
+        rcs.convert("missing")
+    with pytest.raises(ValueError, match="invalid session name"):
+        rcs.convert(old_session, name="a/b")
+    assert list(tmp_path.glob(".rotifer/*")) == []
 
 
 def test_star_import_keeps_builtin_open():
