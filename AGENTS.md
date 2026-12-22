@@ -16,7 +16,7 @@ as the roadmap's Rust core lands.
 
 | Path | What it holds |
 | --- | --- |
-| `lib/rotifer/` | The library. Each subpackage is one module (`core`, `db`, `genome`, `interval`, `io`, `pandas`, `seq`, `taxonomy`, `cluster`, `view`, `tools`, `cli`, `pipeline`). |
+| `lib/rotifer/` | The library. Each subpackage is one module (`core`, `db`, `genome`, `interval`, `io`, `pandas`, `seq`, `taxonomy`, `cluster`, `view`, `tools`, `cli`, `pipeline`, `rrsw`). |
 | `lib/rotifer/cli/` | Command line tools declared under `[project.scripts]` in `pyproject.toml`. |
 | `lib/rotifer/devel/` | Experimental code. Not part of the public API and not covered by these rules' guarantees. |
 | `bin/`, `sbin/`, `etc/`, `share/` | Legacy scripts, configuration and data files. |
@@ -34,6 +34,7 @@ python -m pytest test/path/test_x.py  # one file while you iterate
 pip install -r docs/requirements.txt
 sphinx-build -b html docs docs/_build/html      # docs
 sphinx-build -b doctest docs docs/_build/doctest
+python -m build && twine check --strict dist/*   # package (pip install build twine)
 ```
 
 Run what you changed while you work, and the full suite before you hand over.
@@ -87,8 +88,9 @@ that happens, stop and ask.
 - One PR, one purpose: it closes exactly one issue (`Closes #N`), stays in one
   module or area, and fills the template's sections: **Changed**,
   **Interface changes**, **Review focus**. The PR rules check enforces this.
-- Add a changelog fragment `changelog.d/<PR>.<type>.md` for any change a user
-  can observe, or write "No changelog: <reason>"
+- Open the PR first, then add a changelog fragment
+  `changelog.d/<PR>.<type>.md` for any change a user can observe, or write
+  "No changelog: <reason>" in the description
   ([rules](docs/contributing/changelog.md)).
 
 ## Definition of done
@@ -110,5 +112,5 @@ that happens, stop and ask.
   pipeline step and AI tool from that one definition.
 - Interop with major tools and formats is built in, not bolted on.
 - Servers are cloud machines: never assume a shared filesystem.
-- Compatibility: refactor incrementally, with deprecation periods (ADR 0001).
-  A deprecation shim names its removal issue.
+- Compatibility: refactor incrementally, with a deprecation period before
+  anything public is removed. A deprecation shim names its removal issue.

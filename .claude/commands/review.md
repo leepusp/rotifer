@@ -2,7 +2,8 @@
 description: Run the independent review of the current branch
 ---
 
-Start a fresh subagent for the review. Give it only:
+Commit your work first, so the diff includes new files. Then start a fresh
+subagent for the review. Give it only:
 
 - the output of `git diff "$(git merge-base HEAD origin/release/0.2.0)"`
   (use the open release branch if it is no longer 0.2.0);

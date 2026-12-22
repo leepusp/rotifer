@@ -15,8 +15,8 @@ not the author's reasoning.
 
 ## Necessary
 
-3. Could any added line, function, parameter or file be deleted with no loss?
-   (A **yes** here is a **no** for the PR.)
+3. Is every added line, function, parameter and file needed (none could be
+   deleted with no loss)?
 4. Is every new dependency, abstraction or configuration option required by
    the issue, not by a guess about the future?
 
