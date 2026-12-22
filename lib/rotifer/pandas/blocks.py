@@ -418,7 +418,7 @@ def default_block_rows(df, groupby, header=default_header, colsep=" : ",
     sortrows : dict, optional
         ``{column: ascending}`` ordering the rows.
     **kwargs
-        Passed to `header`; those that are options of :func:`rotifer.pandas.to_string`
+        Passed to `header`; those that are options of :func:`~rotifer.pandas.text.to_string`
         are passed to it as well.
 
     Returns
@@ -479,7 +479,7 @@ def to_blocks(df, groupby, *, columns=None, stats=None, sortrows=None,
 
     Each block starts with the header produced by `header` (by default
     :func:`default_header`: ``#`` and ``# <groupby>=<key>; <stat>=<value>``) and
-    continues with the block's rows, formatted by :func:`rotifer.pandas.to_string`.
+    continues with the block's rows, formatted by :func:`~rotifer.pandas.text.to_string`.
     Blocks are joined with `sep`.
 
     Parameters
@@ -521,7 +521,7 @@ def to_blocks(df, groupby, *, columns=None, stats=None, sortrows=None,
     random_state : int or numpy.random.Generator, optional
         Seed for `sample`. A fresh generator is used when None.
     **to_string_kwargs
-        Options of :func:`rotifer.pandas.to_string` applied to the rows: ``index``,
+        Options of :func:`~rotifer.pandas.text.to_string` applied to the rows: ``index``,
         ``na_rep``, ``float_format``, ``align`` and ``insert``.
 
     Returns

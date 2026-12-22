@@ -938,8 +938,8 @@ class NeighborhoodDF(pd.DataFrame, rotifer.pipeline.Annotatable):
         """
         Render the neighborhood as text blocks, one per c80e3 cluster.
 
-        Applies :data:`rotifer.genome.blocks.NEIGHBORHOOD_BLOCKS` to
-        :func:`rotifer.pandas.to_blocks`. The preset groups by ``c80e3``,
+        Applies ``rotifer.genome.blocks.NEIGHBORHOOD_BLOCKS`` to
+        :func:`~rotifer.pandas.blocks.to_blocks`. The preset groups by ``c80e3``,
         shows the columns ``pid``, ``c80i70``, ``c100i100``, ``plen``,
         ``pfam``, ``aravind``, ``product``, ``organism``, ``lineage`` and
         ``classification``, sorts the rows by ``lineage``,
@@ -950,7 +950,7 @@ class NeighborhoodDF(pd.DataFrame, rotifer.pipeline.Annotatable):
         Parameters
         ----------
         **kwargs
-            Any argument of :func:`rotifer.pandas.to_blocks`. A keyword
+            Any argument of :func:`~rotifer.pandas.blocks.to_blocks`. A keyword
             that is also a preset entry (``groupby``, ``columns``,
             ``stats``, ``sortrows``) replaces that entry.
 
@@ -962,7 +962,7 @@ class NeighborhoodDF(pd.DataFrame, rotifer.pipeline.Annotatable):
         See Also
         --------
         to_yaml : Same blocks as a YAML document of markdown tables.
-        rotifer.pandas.to_blocks : The function this method calls.
+        rotifer.pandas.blocks.to_blocks : The function this method calls.
         """
         import rotifer.pandas
         from rotifer.genome.blocks import NEIGHBORHOOD_BLOCKS
@@ -972,7 +972,7 @@ class NeighborhoodDF(pd.DataFrame, rotifer.pipeline.Annotatable):
         """
         Write the neighborhood as a YAML document of markdown tables.
 
-        Applies :data:`rotifer.genome.blocks.NEIGHBORHOOD_YAML` to
+        Applies ``rotifer.genome.blocks.NEIGHBORHOOD_YAML`` to
         :func:`rotifer.pandas.yaml_blocks.to_yaml`. The preset groups by
         ``c80e3`` and shows the same columns as :meth:`to_blocks`. It sorts
         rows by ``superkingdom``, ``phylum``, ``lineage``,

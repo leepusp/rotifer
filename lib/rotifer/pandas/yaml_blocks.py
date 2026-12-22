@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Block reports as hand-editable YAML documents holding markdown tables.
 
-:func:`to_yaml` writes the same blocks as :func:`rotifer.pandas.to_blocks`, which
+:func:`to_yaml` writes the same blocks as :func:`~rotifer.pandas.blocks.to_blocks`, which
 are planned by :func:`rotifer.pandas.blocks.plan_blocks`, but in a format that can
 be edited by hand and read back with :func:`read_yaml`. :func:`md_table` and
 :func:`read_md_table` convert a single DataFrame to and from one markdown table.
@@ -34,7 +34,7 @@ still parses. Writing formats the text directly, which keeps the comments, blank
 lines and column padding. Reading is a safe YAML load followed by a split on
 unescaped pipes.
 
-Writing does not go through :func:`rotifer.pandas.to_blocks`. Text is escaped and
+Writing does not go through :func:`~rotifer.pandas.blocks.to_blocks`. Text is escaped and
 converted once for the whole frame, aggregations are computed for all blocks in
 one pass and each block is cut out with an arrow ``take``, so no DataFrame is
 built per block. This needs pyarrow, which is imported when it is used.
@@ -162,7 +162,7 @@ def md_table(df, indent=None, index=False):
     See Also
     --------
     read_md_table : Parse such a table back into a DataFrame.
-    rotifer.pandas.to_string : Aligned plain text instead of markdown.
+    rotifer.pandas.text.to_string : Aligned plain text instead of markdown.
 
     Examples
     --------
@@ -324,7 +324,7 @@ def to_yaml(df, groupby, buf=None, columns=None, sortrows=None,
     See Also
     --------
     read_yaml : Read the document back.
-    rotifer.pandas.to_blocks : The same blocks as aligned plain text.
+    rotifer.pandas.blocks.to_blocks : The same blocks as aligned plain text.
     rotifer.pandas.blocks.plan_blocks : Ordering, sampling and aggregation rules.
 
     Notes

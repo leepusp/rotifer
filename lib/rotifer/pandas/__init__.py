@@ -7,19 +7,19 @@ objects and needs pyarrow, which it uses to pad and join columns of text.
 Submodules:
 
 :mod:`rotifer.pandas.text`
-    Text rendering and padding: :func:`to_string` writes a frame as aligned
-    plain text, :func:`pad` pads strings to a common width and
-    :func:`to_color` adds terminal colour codes to each character.
+    Text rendering and padding: :func:`~rotifer.pandas.text.to_string` writes a frame as aligned
+    plain text, :func:`~rotifer.pandas.text.pad` pads strings to a common width and
+    :func:`~rotifer.pandas.text.to_color` adds terminal colour codes to each character.
 :mod:`rotifer.pandas.blocks`
-    Block reports: :func:`to_blocks` splits a frame by group and writes each
-    group as a text block, using :func:`default_header` and
-    :func:`default_block_rows`.
+    Block reports: :func:`~rotifer.pandas.blocks.to_blocks` splits a frame by group and writes each
+    group as a text block, using :func:`~rotifer.pandas.blocks.default_header` and
+    :func:`~rotifer.pandas.blocks.default_block_rows`.
 :mod:`rotifer.pandas.yaml_blocks`
-    Tables in Markdown and YAML: :func:`md_table`, :func:`read_md_table`,
-    :func:`to_yaml` and :func:`read_yaml`.
+    Tables in Markdown and YAML: :func:`~rotifer.pandas.yaml_blocks.md_table`, :func:`~rotifer.pandas.yaml_blocks.read_md_table`,
+    :func:`~rotifer.pandas.yaml_blocks.to_yaml` and :func:`~rotifer.pandas.yaml_blocks.read_yaml`.
 :mod:`rotifer.pandas.display`
-    Memory and display helpers: :func:`optimize_memory_usage`,
-    :func:`print_everything` and :func:`show_display_options`.
+    Memory and display helpers: :func:`~rotifer.pandas.display.optimize_memory_usage`,
+    :func:`~rotifer.pandas.display.print_everything` and :func:`~rotifer.pandas.display.show_display_options`.
 :mod:`rotifer.pandas.functions`
     Re-exports some of the above for code that imports the old module name.
 
