@@ -293,11 +293,11 @@ The function does not sort, so put the rows in genome order first.
 ## Migrating
 
 The old module `rotifer.devel.alpha.net_functions` is deprecated and will
-be removed on 2026-11-30 (issue #153). Importing it emits a
+be removed in the next release (1.0.0, issue #153). Importing it emits a
 `FutureWarning`:
 
 ```
-FutureWarning: rotifer.devel.alpha.net_functions is deprecated and will be removed on 2026-11-30 (issue #153); import from rotifer.graph.network (analysis) and rotifer.view.network (network_dash) instead
+FutureWarning: rotifer.devel.alpha.net_functions is deprecated and will be removed in the next release (1.0.0, issue #153); import from rotifer.graph.network (analysis) and rotifer.view.network (network_dash) instead
 ```
 
 Replace imports as follows:

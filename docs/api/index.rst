@@ -47,7 +47,6 @@ Core infrastructure
    rotifer.core.cli
    rotifer.core.functions
    rotifer.core.io.ftp
-   rotifer.core.loadpath
    rotifer.core.log
    rotifer.core.logger
    rotifer.core.methods
@@ -62,9 +61,6 @@ Genomes and annotation
    rotifer.genome
    rotifer.genome.blocks
    rotifer.genome.data
-   rotifer.genome.database
-   rotifer.genome.db.clickhouse
-   rotifer.genome.db.postgres
    rotifer.genome.io
    rotifer.genome.utils
 
@@ -74,11 +70,32 @@ Sequence and interval utilities
 .. autosummary::
    :toctree: generated
 
+   rotifer.interval.architecture
    rotifer.interval.utils
+   rotifer.io
    rotifer.io.base
+   rotifer.io.blast
    rotifer.io.dali
+   rotifer.io.dalidat
    rotifer.io.fileinput
    rotifer.io.hhsuite
+   rotifer.io.hmmer
+   rotifer.io.phobius
+
+Command line tools
+------------------
+
+Each command in ``bin/`` is a thin wrapper (``rotifer.cli.<command>``)
+around a library function documented here or above.
+
+.. autosummary::
+   :toctree: generated
+
+   rotifer.cli
+   rotifer.tools.alignments
+   rotifer.tools.domains
+   rotifer.tools.rrsw
+   rotifer.tools.tables
 
 Graphs and networks
 -------------------
@@ -97,6 +114,8 @@ Data manipulation and taxonomy
 ------------------------------
 
 The :doc:`pandas section </pandas/index>` is the curated entry point for ``rotifer.pandas``.
+The :doc:`taxonomy section </taxonomy/index>` is the curated entry point
+for ``rotifer.taxonomy``.
 
 .. autosummary::
    :toctree: generated
@@ -116,9 +135,6 @@ Other subpackages
 .. autosummary::
    :toctree: generated
 
-   rotifer.alchemy
-   rotifer.alchemy.connect
-   rotifer.alchemy.db_classes
    rotifer.cluster
    rotifer.cluster.cluster
    rotifer.pipeline
