@@ -6,9 +6,21 @@ Contributors add changelog fragments as they work, as described in {doc}`changel
 
 ## When releases happen
 
-ROTIFER releases once a month, on the dates in the roadmap, as decided in {doc}`/adr/0002-branching-and-monthly-releases`. A release ships whatever is merged into its release branch by its release date; nothing waits for a feature, and a pull request that is not merged in time goes into the next release. A release is only delayed when the release branch fails the CI gate.
+ROTIFER releases once a month, on the dates listed in {doc}`/adr/0002-branching-and-monthly-releases`. A release ships whatever is merged into its release branch by its release candidate, three days before the release date; nothing waits for a feature, and a pull request that is not merged in time goes into the next release. A release is only delayed when the release branch fails the CI gate.
 
-Three days before the release date the release manager tags a release candidate, `vX.Y.Zrc1`, on the release branch. From then until the release only fixes merge.
+## Release candidate
+
+Three days before the release date:
+
+1. Set the version to `X.Y.Zrc1` in `pyproject.toml` and commit it on the release branch.
+2. Tag the commit and push the tag.
+
+   ```bash
+   git tag -a vX.Y.Zrc1 -m "ROTIFER X.Y.Z release candidate 1"
+   git push origin vX.Y.Zrc1
+   ```
+
+From then until the release only fixes merge. A fix that needs testing gets the next candidate, `rc2`, the same way.
 
 ## Version numbers and tags
 
@@ -22,7 +34,7 @@ The version is set in one place: the `version` field of `pyproject.toml`.
 
 Every change goes into a release branch before it reaches `master`. Each release has its own branch, `release/X.Y.Z`, created from `master` when work on that release begins. Pull requests for the release MUST target that branch, not `master`, and are merged into it as they are approved.
 
-`master` only receives release branches, so it always holds the latest release. Nobody pushes to it directly.
+`master` only receives release branches, so it always holds the latest release. The only other way a change reaches `master` is the administrators' emergency bypass, and such a change is then brought into the open release branch through a pull request.
 
 To open the branch for the next release:
 
@@ -37,7 +49,7 @@ A pull request opened before the branch existed, or against the wrong base, is m
 
 ## Release steps
 
-On the release date:
+On the release date the release manager makes the commits in steps 2 to 4 directly on the release branch; they are reviewed in the release pull request (step 6).
 
 1. Update the release branch.
 
@@ -63,7 +75,7 @@ On the release date:
 
 5. Check the deprecations, as described in the next section.
 
-6. Open the release pull request, from `release/X.Y.Z` into `master`. The advisor reviews it. The reviewer checks that every `breaking`, `results` and `deprecated` entry says what to do, and that items deprecated in the previous release are removed or have a recorded extension.
+6. Open the release pull request, from `release/X.Y.Z` into `master`. It needs one approval, from the project's advisor. The reviewer checks that every `breaking`, `results` and `deprecated` entry says what to do, and that items deprecated in the previous release are removed or have a recorded extension.
 
    ```bash
    gh pr create --base master --head release/X.Y.Z --title "Release X.Y.Z"
@@ -95,7 +107,7 @@ On the release date:
 
 ## PATCH releases
 
-An urgent fix to a published release does not wait for the next monthly release. Create `release/X.Y.(Z+1)` from the `vX.Y.Z` tag, merge the fix into it through a pull request, and follow the release steps above. Then bring the fix into the open release branch with another pull request. PATCH releases never deprecate or remove anything.
+An urgent fix to the latest release does not wait for the next monthly release. Create `release/X.Y.(Z+1)` from the `vX.Y.Z` tag, merge the fix into it through a pull request, and follow the release steps above. Then bring the fix into the open release branch with another pull request. PATCH releases never deprecate or remove anything, and older releases get none.
 
 ## Removing deprecations due in this release
 

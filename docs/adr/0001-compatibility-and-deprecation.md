@@ -4,7 +4,7 @@ Status: Proposed
 
 Date: 2026-12-22
 
-Deciders: Robson F. de Souza, Vinicius Castelli
+Deciders: (filled in on approval)
 
 Issue: #55
 
@@ -28,7 +28,12 @@ for how long a shim lives or what its warning says. Today there are three:
 No release has been published since v0.0.1, so no user has yet received
 any of these warnings through a release. From v0.2.0 on, releases are
 monthly (ADR 0002), which makes "one release" a short and predictable
-period. Version 1.0.0, on 2027-08-31, freezes the API.
+period. Version 1.0.0, on 2027-08-31, freezes the public API until
+2.0.0, on 2027-12-15.
+
+The contribution policy proposed in #167 includes a compatibility page
+with a first version of these rules. This ADR records the decision; that
+page restates it (see Consequences).
 
 ## Decision
 
@@ -44,8 +49,9 @@ period. Version 1.0.0, on 2027-08-31, freezes the API.
    releases. Its first release is the first published release that
    contains the warning, whenever the code merged. Warnings and
    documentation name the removal version, never a calendar date.
-3. **Length.** Before 1.0, an item deprecated in 0.Y.0 is removed in
-   0.(Y+1).0, not earlier. From 1.0.0 on, removals happen only in MAJOR
+3. **Length.** Before 1.0, an item deprecated in a 0.Y.0 release is
+   removed in the next MINOR or MAJOR release (normally 0.(Y+1).0), not
+   earlier. From 1.0.0 on, removals happen only in MAJOR
    releases: an item deprecated in any 1.x release is removed in 2.0.0 at
    the earliest. PATCH releases never deprecate or remove anything.
 4. **Extensions.** Maintainers MAY keep an item longer when its removal
@@ -66,22 +72,29 @@ period. Version 1.0.0, on 2027-08-31, freezes the API.
 
    A moved module keeps a small module at the old path that imports from
    the new one and warns on import. A reader for an old persistent format
-   converts and warns, and is removed like any other shim.
+   converts and warns, and is removed like any other shim. A deprecated
+   command line tool or option keeps working and prints the same message
+   on standard error. A removed tool's name MAY point to a placeholder
+   that prints what to use instead and exits with an error; the
+   placeholder is the removal notice, not a deprecation, and is deleted
+   one release later.
 6. **What every deprecation carries.** A tracking issue, a sub-issue of
    #104, that lists the removal steps; a `deprecated` changelog fragment
    that names the replacement and the removal version; and a test that
-   the warning is raised. The removal pull request deletes the shim and
+   the warning (or, for a command line tool, the message) is emitted. The removal pull request deletes the shim and
    its test, adds a `removed` fragment and closes the tracking issue.
 7. **Changed results are not deprecations.** A fix that changes the
    numbers a function returns ships when it is ready, with a `results`
    changelog fragment, as described in {doc}`/contributing/changelog`.
 8. **Settling the current shims.** Every deprecation merged into
-   `release/0.2.0` or opened in a wave 1 pull request before v0.2.0 is
-   cut has v0.2.0 (2027-01-15) as its first release and is removed in
-   v0.3.0 (2027-02-28). This covers #153, #157, #160, #173, #175, the
-   removed `bin/` tool names and the deprecations in the 0.2.0 changelog
-   fragments. Their warning texts and tracking issues are changed from
-   "2026-11-30" and "1.0.0" to "0.3.0" before v0.2.0 is cut.
+   `release/0.2.0` before v0.2.0 is cut has v0.2.0 (2027-01-15) as its
+   first release and is removed in v0.3.0 (2027-02-28). This covers the
+   wave 1 shims tracked in #153, #157, #160, #173 and #175 if their pull
+   requests merge in time, and the deprecations already in the 0.2.0
+   changelog fragments. A wave 1 pull request that merges later follows
+   points 2 and 3. The placeholders for the removed `bin/` tool names
+   are deleted in v0.3.0. The texts that still say "2026-11-30", "1.0.0"
+   or "the next release" are changed to name 0.3.0 before v0.2.0 is cut.
 
 ## Alternatives considered
 
@@ -99,9 +112,11 @@ period. Version 1.0.0, on 2027-08-31, freezes the API.
   a library that freezes its API eight months from now.
 - **`DeprecationWarning` for library calls and `FutureWarning` for user
   facing changes**, as the Python documentation suggests. ROTIFER's users
-  call it from scripts and notebooks, where a `DeprecationWarning` raised
-  inside another module is hidden by default. Every current shim already
-  uses `FutureWarning`, and one category is simpler to review.
+  call it from scripts and notebooks, and also through their own helper
+  modules and pipelines; a `DeprecationWarning` is shown only when the
+  calling line is in `__main__`, so calls from those modules hide it.
+  Every current shim already uses `FutureWarning`, and one category is
+  simpler to review. This replaces the split rule in #167's draft.
 - **No deprecation before 1.0, only breaking changes with notes.** Allowed
   by Semantic Versioning, but it breaks the lab's working scripts every
   month without warning.
@@ -113,12 +128,20 @@ period. Version 1.0.0, on 2027-08-31, freezes the API.
 - The release checklist checks removals by version: every item listed in
   the previous release's Deprecated section is removed or extended with
   a recorded reason.
-- Follow-up in #104, before v0.2.0 is cut: change the removal text in the
-  shims and trackers listed in point 8 to 0.3.0, and add one private
+- Follow-up in #104, before v0.2.0 is cut: change the removal text to
+  0.3.0 in the wave 1 shims and trackers, `rotifer.taxonomy.utils`,
+  `bin/_rotifer_removed`, `docs/taxonomy/index.md`, `docs/cli/index.md`
+  and the `deprecated` fragments 138, 147 and 169; and add one private
   helper that builds the warning message so the format stays the same
   everywhere.
-- {doc}`/contributing/releasing` follows this ADR. No user-visible change
-  comes from the ADR itself, so it needs no changelog fragment.
+- {doc}`/contributing/releasing` and {doc}`/contributing/changelog`
+  follow this ADR in the same pull request. The compatibility page of
+  #167 is changed to follow it too, whichever of the two pull requests
+  merges second: one warning category, the message naming the removal
+  version, removals only in MAJOR releases from 1.0, and the two
+  extension criteria.
+- No user-visible change comes from the ADR itself, so it needs no
+  changelog fragment.
 - How versions and deprecations work after 2.0 is left to a later ADR.
 
 ## References

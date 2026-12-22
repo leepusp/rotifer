@@ -4,7 +4,7 @@ Status: Proposed
 
 Date: 2026-12-22
 
-Deciders: Robson F. de Souza, Vinicius Castelli
+Deciders: (filled in on approval)
 
 Issue: #55
 
@@ -31,9 +31,10 @@ at the end of each month, v1.0.0 on 2027-08-31 and v2.0.0 on 2027-12-15.
 ## Decision
 
 1. **`master` holds the latest release.** It only receives release
-   branches, through a release pull request, so every commit on
-   `master` is part of a published release. Nobody pushes to it
-   directly.
+   branches, through a release pull request. The one exception is the
+   administrators' emergency bypass of the contribution policy (#167); a
+   change made that way is brought into the open release branch through
+   a pull request right after.
 2. **One open release branch.** Work for the next release goes into
    `release/X.Y.Z`. There is one such branch at a time, except while a
    PATCH release is being prepared (point 7).
@@ -43,21 +44,29 @@ at the end of each month, v1.0.0 on 2027-08-31 and v2.0.0 on 2027-12-15.
    request targets that release branch, closes one issue, and is merged
    by squash, so each pull request becomes one commit. The branch is
    deleted after the merge.
-4. **A monthly train.** Releases happen on the dates in the roadmap,
-   whatever is ready. A release ships everything merged into its branch
-   by its release date, and nothing waits for a feature: a pull request
-   that is not merged in time goes into the next release. Roadmap
+4. **A monthly train.** Releases happen on fixed dates, whatever is
+   ready: 2027-01-15 (0.2.0), 2027-02-28 (0.3.0), then the last day of
+   each month from March to November (0.4.0 to 0.8.0, 1.0.0 on
+   2027-08-31, 1.1.0 to 1.3.0), and 2027-12-15 (2.0.0). Dates for 2028
+   are set by a later ADR. A release ships everything merged into its
+   branch by its release candidate (point 5), and nothing waits for a
+   feature: a pull request that is not merged in time goes into the next
+   release. Roadmap
    headlines are targets, not promises. A release is only delayed when
    the release branch fails the CI gate (#53); then it is cut as soon as
    the gate is green again.
 5. **Release candidate.** Three days before the release date the
-   release manager tags `vX.Y.ZrcN` on the release branch; once release
-   automation exists (#102) it is published as a pre-release. Between
-   the candidate and the release only fixes merge.
+   release manager sets the version to `X.Y.Zrc1` in `pyproject.toml`
+   and tags `vX.Y.Zrc1` on the release branch; once release automation
+   exists (#102) it is published as a pre-release. The candidate is the
+   feature cut-off: after it only fixes merge, and each fix that needs
+   testing gets the next candidate (`rc2`, ...).
 6. **Cutting the release.** The release manager sets the version in
-   `pyproject.toml`, builds the changelog with towncrier, and opens the
-   release pull request from `release/X.Y.Z` into `master`. The advisor
-   reviews it. It is merged by rebase, so each pull request keeps its own
+   `pyproject.toml` and builds the changelog with towncrier, committing
+   both directly on the release branch (the only direct commits it
+   receives), and opens the release pull request from `release/X.Y.Z`
+   into `master`. It needs one approval, from the project's advisor,
+   Robson F. de Souza. It is merged by rebase, so each pull request keeps its own
    commit on `master` and the history stays linear. The merge result on
    `master` is tagged `vX.Y.Z`.
 7. **The next branch.** Right after the release, `release/X.Y+1.0` (or
@@ -65,9 +74,10 @@ at the end of each month, v1.0.0 on 2027-08-31 and v2.0.0 on 2027-12-15.
    pull request is retargeted to it *before* the old release branch is
    deleted, because GitHub closes pull requests whose base branch is
    deleted.
-8. **PATCH releases.** An urgent fix to a published release goes into a
+8. **PATCH releases.** An urgent fix to the latest release goes into a
    `release/X.Y.(Z+1)` branch created from the `vX.Y.Z` tag, and is
-   released the same way, on no fixed date. The fix is then brought into
+   released the same way, on no fixed date. Older releases get no PATCH
+   releases. The fix is then brought into
    the open release branch by a pull request.
 9. **Versions.** Before 1.0, each monthly release is a MINOR release
    (0.2.0, 0.3.0, ...). From 1.0 on, versions follow Semantic Versioning
