@@ -82,8 +82,16 @@ Follow the "Full toolset" instructions in the [README](README.md) to create the
 (`pip install -e .[all]`), so your edits take effect immediately, without
 reinstalling. Install the test runner with `pip install -e .[test]`.
 
-Before opening a pull request, please run the tests in `test/` and make sure the
-tools you touched still run.
+Install the commit guardrails once per clone with
+`pip install pre-commit && pre-commit install`. They reject secrets, large
+files, merge-conflict markers and AI co-author trailers before each commit,
+and CI runs the same checks on every pull request
+(`.pre-commit-config.yaml`).
+
+Before opening a pull request, run the test suite with `python -m pytest` from
+the repository root and make sure the tools you touched still run. Where tests
+go, how to write them and what CI checks are in the testing rules,
+[docs/contributing/testing.md](docs/contributing/testing.md).
 
 ### Branches
 

@@ -1,0 +1,38 @@
+# Code owners (#190). A pull request that touches these paths needs an
+# approving review from one of their owners once the rulesets require code
+# owner review. Everything else needs the usual approving review.
+
+# CI, PR rules, templates and this file
+/.github/                 @castlelli
+
+# Packaging, dependencies and release tooling
+/pyproject.toml           @castlelli
+/docs/requirements.txt    @castlelli
+/MANIFEST.in              @castlelli
+/towncrier.toml           @castlelli
+/environment.yml          @castlelli
+
+# Agent configuration and guardrails
+/AGENTS.md                @castlelli
+/CLAUDE.md                @castlelli
+/.claude/                 @castlelli
+/.pre-commit-config.yaml  @castlelli
+/.gitignore               @castlelli
+/test/conftest.py         @castlelli
+/test/test_layout.py      @castlelli
+/test/test_imports.py     @castlelli
+
+# Contribution rules
+/CONTRIBUTING.md          @castlelli
+/docs/contributing/       @castlelli
+
+# ADRs are reviewed by @EdwardNSeven first and then by the advisor
+# (GOVERNANCE.md). Only the first reviewer is listed here: GitHub requests
+# every owner as soon as a pull request opens, so the maintainer requests
+# the advisor once the first reviewer's comments are handled, and merges
+# only with the advisor's approval (docs/contributing/adr.md).
+/docs/adr/                @EdwardNSeven
+
+# Governance: the advisor approves it; the maintainer's approval comes with
+# the merge.
+/GOVERNANCE.md            @leepbioinfo

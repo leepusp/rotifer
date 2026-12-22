@@ -1,0 +1,35 @@
+# Guardrails that run before each commit (#190). CI runs the same hooks on
+# the files every pull request changes, so skipping them locally does not
+# get a change past review. Setup: pip install pre-commit && pre-commit install
+default_install_hook_types: [pre-commit, commit-msg]
+minimum_pre_commit_version: '4.0.0'
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c  # frozen: v6.0.0
+    hooks:
+      - id: check-added-large-files
+        # --enforce-all: also check files that are not newly staged (CI)
+        args: [--maxkb=500, --enforce-all]
+        exclude: ^test/data/
+      - id: check-case-conflict
+      - id: check-merge-conflict
+        # Look for conflict markers outside a merge too (CI)
+        args: [--assume-in-merge]
+      - id: check-toml
+      - id: check-yaml
+        args: [--allow-multiple-documents]
+      - id: detect-private-key
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: 83d9cd684c87d95d656c1458ef04895a7f1cbd8e  # frozen: v8.30.1
+    hooks:
+      - id: gitleaks
+
+  - repo: local
+    hooks:
+      - id: no-ai-coauthor
+        name: no AI co-author trailers
+        entry: python .github/scripts/commit_rules.py --message-file
+        language: python
+        stages: [commit-msg]

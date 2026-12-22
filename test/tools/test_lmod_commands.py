@@ -15,7 +15,7 @@ import shutil
 
 import pytest
 
-import golden
+import _golden as golden
 from rotifer.cli import write_padded
 from rotifer.tools import alignments, domains, tables
 
