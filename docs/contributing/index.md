@@ -30,7 +30,7 @@ you have code there, read {doc}`personal-codebases` now.
 - {doc}`reviewing` is the checklist for anyone approving pull
   requests.
 - {doc}`compatibility` covers deprecations and version numbers.
-- {doc}`governance` lists the maintainers and how decisions are made.
+- {ghsrc}`GOVERNANCE.md` says who decides what and how decisions are made.
 - {doc}`repository-settings` shows how the rules are enforced on
   GitHub, for admins.
 - {doc}`sources` links each rule to the open-source projects and
@@ -53,7 +53,6 @@ code-standards
 personal-codebases
 reviewing
 compatibility
-governance
 repository-settings
 sources
 documentation/index

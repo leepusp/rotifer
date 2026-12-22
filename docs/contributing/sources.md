@@ -6,11 +6,11 @@ The rules are adapted from other projects and from ROTIFER's own history.
 | Rule | Precedent |
 |---|---|
 | MUST, SHOULD and MAY vocabulary, see {doc}`policy` | [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) (IETF), also used in Python PEPs |
-| Roles, lazy consensus, project lead breaks ties, see {doc}`governance` | Apache Software Foundation lazy consensus; scikit-learn and NumPy governance documents |
+| Roles, lazy consensus, project lead breaks ties, see {ghsrc}`GOVERNANCE.md` | Apache Software Foundation lazy consensus; scikit-learn and NumPy governance documents |
 | Changes reach `master` only through pull requests, see {doc}`policy` | CPython devguide (core developers also use pull requests); GitHub Flow |
 | Every change goes into a release branch before `master`, see {doc}`policy` | git-flow release branches ([Vincent Driessen, "A successful Git branching model"](https://nvie.com/posts/a-successful-git-branching-model/), 2010) |
 | Every change reviewed by someone other than the author, one approval, see {doc}`reviewing` | [Google Engineering Practices code review guide](https://google.github.io/eng-practices/review/); one approval is the usual size for small teams such as SciPy and NumPy |
-| Code owners, see {doc}`governance` | Kubernetes OWNERS files; GitHub CODEOWNERS |
+| Code owners, see {ghsrc}`GOVERNANCE.md` | Kubernetes OWNERS files; GitHub CODEOWNERS |
 | `master` always passes tests (planned required checks), see {doc}`policy` | Graydon Hoare's "not rocket science rule" (Rust) |
 | One squashed commit per pull request, linear history on release branches, see {doc}`workflow` | pandas and scikit-learn squash merges; NumPy and Rust linear history (bisect, clean reverts) |
 | Discuss in an issue before large changes, see {doc}`workflow` | pandas and scikit-learn contributing guides |

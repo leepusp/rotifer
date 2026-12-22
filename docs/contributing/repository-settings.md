@@ -110,7 +110,7 @@ gh api repos/leepusp/rotifer/private-vulnerability-reporting
 
 The JSON files are the source of truth. To change a rule, open a pull
 request that edits the file, get it approved as described in
-{doc}`governance`, and after merging apply it to the existing ruleset
+{ghsrc}`GOVERNANCE.md`, and after merging apply it to the existing ruleset
 by its ID:
 
 ```bash

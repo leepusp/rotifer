@@ -51,7 +51,7 @@ continues, and contributors SHOULD start following it now.
     central dependencies or project infrastructure need an accepted
     architecture decision record before they merge. See [Architecture decision records](https://leepusp.github.io/rotifer/contributing/adr.html).
 
-Roles and decision making are in {doc}`governance`, and the
+Roles and decision making are in {ghsrc}`GOVERNANCE.md`, and the
 precedent behind each rule is in {doc}`sources`.
 
 ## Release branches and master
@@ -135,4 +135,4 @@ and the reporting process are in {ghsrc}`CODE_OF_CONDUCT.md`.
 A change to the policy is a pull request against the policy pages
 in `docs/contributing/`. It MUST be approved by two maintainers
 and announced to the lab. The objection window for policy changes
-is described in {doc}`governance`.
+is described in {ghsrc}`GOVERNANCE.md`.
