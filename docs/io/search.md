@@ -8,6 +8,14 @@ table) the way blast2table does. A native layout is the table a tool or older
 parser writes; after conversion, tables from different tools can be
 concatenated. `rotifer.devel.beta.blast.psiblast` uses this table.
 
+:::{warning}
+The standard table is provisional in v0.2.0. Its column names and types may
+change in a later release, without a deprecation period, to match the core
+data models planned in ADR 0011
+([#105](https://github.com/leepusp/rotifer/issues/105)). The layouts that the
+search functions return do not depend on it.
+:::
+
 ## Modules
 
 ::::{grid} 1 2 2 3

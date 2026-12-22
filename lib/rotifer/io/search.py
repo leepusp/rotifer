@@ -8,6 +8,11 @@ coordinate fields and scores. The search functions keep returning their own
 layouts; this module converts between those layouts and one standard table,
 so downstream code can handle all of them in the same way.
 
+The standard table is provisional. Its column names and types may change in
+a later release, without a deprecation period, to match the core data models
+of ADR 0011 (https://github.com/leepusp/rotifer/issues/105). The layouts that
+the search functions return do not depend on it.
+
 The standard table
 ------------------
 One row per matched region. The columns follow ``bin/hmmer2table``:
