@@ -355,10 +355,10 @@ def complement(df, include=True, exclude=False, add=False, reference='ID', start
         0..n-1 index; ``start`` and ``end`` are int64. Sequences with no
         gap have no row. Empty when there are no gaps.
 
-    See Also
-    --------
-    rotifer.devel.alpha.sequence.complete.complete : adds these gaps to
-        the regions.
+    Notes
+    -----
+    ``rotifer.devel.alpha.sequence.complete.complete`` adds these gaps to
+    the regions.
 
     Examples
     --------
