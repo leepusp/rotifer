@@ -38,13 +38,18 @@ jobs:
           PR_BODY: ${{ github.event.pull_request.body }}
         run: python .github/scripts/quality_gate.py "$BASE" "$HEAD"
 
+      # The coverage steps run even when the gate above fails, so one run
+      # reports every finding.
       - name: Run the test suite with coverage
+        if: ${{ !cancelled() }}
         run: coverage run --branch --source=lib/rotifer -m pytest
 
       - name: Build the coverage XML
+        if: ${{ !cancelled() }}
         run: coverage xml
 
       - name: Compare the coverage with the base branch
+        if: ${{ !cancelled() }}
         env:
           BASE_REF: ${{ github.event.pull_request.base.ref }}
         run: diff-cover coverage.xml --compare-branch="origin/$BASE_REF" --fail-under=90
