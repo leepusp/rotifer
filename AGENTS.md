@@ -88,6 +88,10 @@ that happens, stop and ask.
 - One PR, one purpose: it closes exactly one issue (`Closes #N`), stays in one
   module or area, and fills the template's sections: **Changed**,
   **Interface changes**, **Review focus**. The PR rules check enforces this.
+- An ADR pull request is reviewed like any other, in a fixed order:
+  @EdwardNSeven reviews first, and @leepbioinfo (the advisor) is requested
+  only after that review. It merges only with the advisor's approval.
+  Do not request the advisor yourself.
 - Open the PR first, then add a changelog fragment
   `changelog.d/<PR>.<type>.md` for any change a user can observe, or write
   "No changelog: <reason>" in the description
