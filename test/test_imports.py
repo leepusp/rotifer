@@ -27,7 +27,9 @@ KNOWN_FAILURES = {
 def library_modules():
     """
     Names of the modules of the installed package, found without importing
-    them: every .py file whose directories all have an __init__.py.
+    them: every .py file whose directories all have an __init__.py. In an
+    editable install this is lib/rotifer, so a stray .py file there is
+    imported too; in the wheel it is exactly what was packaged.
     """
     root = pathlib.Path(rotifer.__file__).parent
     names = []

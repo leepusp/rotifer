@@ -6,8 +6,9 @@ Shared pytest setup for the whole suite. Rules: docs/contributing/testing.md
 * Isolates the suite from the developer's machine: HOME and the ROTIFER_*
   user and cache directories point to a throw-away directory for the
   whole run, so no test reads or writes ``~/.rotifer`` or ``~/.cache``.
-* Blocks connections to other hosts. A test that needs the internet is
-  marked ``network`` and only runs with ``--run-network``.
+* Makes a test fail when it connects to another host from the test
+  process. A test that needs the internet is marked ``network`` and only
+  runs with ``--run-network``.
 * Skips a test marked ``requires_program("name")`` when ``name`` is not
   on PATH.
 """
@@ -28,8 +29,10 @@ if TEST not in sys.path:
 # Variables that make rotifer, or a library it uses, read the developer's
 # own files. They are cleared for the run; tests that need one set it with
 # monkeypatch.
-_LEAKY = ("ROTIFER_BASE", "ROTIFER_USER", "ROTIFER_CACHE", "XDG_CACHE_HOME", "XDG_CONFIG_HOME")
+_LEAKY = ("ROTIFER_BASE", "ROTIFER_DATA", "ROTIFER_USER", "ROTIFER_CACHE", "XDG_CACHE_HOME", "XDG_CONFIG_HOME")
 _HOME = None
+# The developer's own HOME, for tools that need their configuration (git).
+REAL_HOME = os.environ.get("HOME", "")
 
 
 def pytest_addoption(parser):
@@ -53,13 +56,15 @@ def pytest_unconfigure(config):
         shutil.rmtree(_HOME, ignore_errors=True)
 
 
-def pytest_runtest_setup(item):
-    if item.get_closest_marker("network") and not item.config.getoption("--run-network"):
-        pytest.skip("reaches other hosts; run with --run-network")
-    for marker in item.iter_markers("requires_program"):
-        for program in marker.args:
-            if shutil.which(program) is None:
-                pytest.skip(f"needs the {program} program on PATH")
+def pytest_collection_modifyitems(config, items):
+    run_network = config.getoption("--run-network")
+    for item in items:
+        if item.get_closest_marker("network") and not run_network:
+            item.add_marker(pytest.mark.skip(reason="reaches other hosts; run with --run-network"))
+        for marker in item.iter_markers("requires_program"):
+            for program in marker.args:
+                if shutil.which(program) is None:
+                    item.add_marker(pytest.mark.skip(reason=f"needs the {program} program on PATH"))
 
 
 class NetworkBlocked(RuntimeError):

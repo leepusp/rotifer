@@ -48,22 +48,30 @@ test/
 ```
 
 - A test for `lib/rotifer/<path>/<module>.py` MUST go in `test/<path>/test_<module>.py`. Tests for code in `rotifer.devel` go in `test/devel/`.
-- Test modules MUST be named `test_*.py`. Helper modules MUST start with an underscore (`_golden.py`, `_reference_utils.py`) and MUST be imported by at least one test. Fixtures shared by several modules go in a `conftest.py`.
+- Test modules MUST be named `test_*.py`. Helper modules MUST start with an underscore (`_golden.py`, `_compact_reference.py`) and MUST be imported by at least one test. Fixtures shared by several modules go in a `conftest.py`.
 - Every file that is not Python MUST be in a `data/` directory, either next to the tests that use it (`test/io/data/`) or under `test/data/<area>/` when several areas share it. `README.md` files are allowed anywhere.
 - A file in `test/` MUST NOT be larger than 1 MiB. Cut the sample down, compress it, or generate it in a fixture.
-- `test/` MUST NOT hold scratch files: one-off scripts, notebooks, exploratory outputs, logs, dumps. Scratch work goes in a temporary directory outside the repository, or in an ignored path.
+- `test/` MUST NOT hold scratch files: one-off scripts, notebooks (anywhere, `data/` included), exploratory outputs, logs, dumps. Scratch work goes in a temporary directory outside the repository, or in an ignored path.
 
-{ghsrc}`test/test_layout.py` fails the suite when one of the layout rules above is broken, including for new files that are not committed yet.
+{ghsrc}`test/test_layout.py` checks the files git would commit (new files included, ignored ones not) and fails the suite when:
+
+- a Python file outside `data/` is not `test_*.py`, `conftest.py` or `_*.py`;
+- an underscore helper is not imported by any other file in `test/`;
+- a file that is not Python is outside a `data/` directory (except `README.md`);
+- there is a notebook anywhere in `test/`;
+- a file is larger than 1 MiB.
+
+Placing a test in the directory that mirrors its module is checked in review.
 
 ## Writing a test
 
 - Name a test after the behaviour it pins: `test_start_is_1_based`, not `test_fix_142` or `test_1`.
 - A test MUST be deterministic: fixed inputs, fixed random seeds, no dependence on the time of day or the order tests run in.
 - A test MUST write only to pytest's `tmp_path` (or `tmp_path_factory`) and MUST NOT change files in the repository.
-- A test MUST NOT depend on the developer's machine. During a run, `HOME` points to a throw-away directory and the `ROTIFER_BASE`, `ROTIFER_USER`, `ROTIFER_CACHE`, `XDG_CACHE_HOME` and `XDG_CONFIG_HOME` variables are cleared. A test that needs one of them sets it with `monkeypatch.setenv`.
+- A test MUST NOT depend on the developer's machine. During a run, `HOME` points to a throw-away directory and the `ROTIFER_BASE`, `ROTIFER_DATA`, `ROTIFER_USER`, `ROTIFER_CACHE`, `XDG_CACHE_HOME` and `XDG_CONFIG_HOME` variables are cleared. A test that needs one of them sets it with `monkeypatch.setenv`.
 - New behaviour MUST come with a test that fails without the change. A refactor MUST be preceded by tests that pin the current behaviour.
 - A test SHOULD check one behaviour and run in well under a second. Use `pytest.mark.parametrize` for many cases of the same behaviour.
-- When a rewrite must keep the old results, freeze a copy of the old code in a `_reference_*.py` or `_legacy_*.py` helper and compare both on the same inputs. Its header MUST say when it can be deleted.
+- When a rewrite must keep the old results, freeze a copy of the old code in an underscore helper such as `_compact_reference.py` or `_legacy_utils.py` and compare both on the same inputs. Its header MUST say when it can be deleted.
 
 ## Markers
 
@@ -73,7 +81,7 @@ Markers are declared in `pyproject.toml`. An undeclared marker is an error.
 : The test takes more than 5 seconds. CI runs it; developers can skip it with `-m 'not slow'`.
 
 `network`
-: The test reaches another host (NCBI, UniProt, any web API). It is skipped unless pytest runs with `--run-network`, so CI does not depend on outside services. Every other test that opens a connection to a host other than this machine fails with `NetworkBlocked`. Prefer a recorded response in `data/` and a fake over a `network` test.
+: The test reaches another host (NCBI, UniProt, any web API). It is skipped unless pytest runs with `--run-network`, so CI does not depend on outside services. Any other test that connects to a host other than this machine from the test process fails with `NetworkBlocked`. The guard does not cover subprocesses, DNS lookups or module- and session-scoped fixtures, so do not rely on it to find every network call. Prefer a recorded response in `data/` and a fake over a `network` test.
 
 `requires_program("name", ...)`
 : The test runs an external program, such as `famsa` or `hmmsearch`. It is skipped when the program is not on `PATH`.

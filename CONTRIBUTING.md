@@ -84,9 +84,8 @@ reinstalling. Install the test runner with `pip install -e .[test]`.
 
 Before opening a pull request, run the test suite with `python -m pytest` from
 the repository root and make sure the tools you touched still run. Where tests
-go, how to write them and what CI checks are in the
-[testing rules](https://leepusp.github.io/rotifer/contributing/testing.html)
-(`docs/contributing/testing.md`).
+go, how to write them and what CI checks are in the testing rules,
+[docs/contributing/testing.md](docs/contributing/testing.md).
 
 ### Branches
 
