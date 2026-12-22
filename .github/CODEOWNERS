@@ -26,7 +26,13 @@
 /CONTRIBUTING.md          @castlelli
 /docs/contributing/       @castlelli
 
-# Architecture decisions and governance: the advisor approves them
-# (GOVERNANCE.md); the maintainer's approval comes with the merge.
-/docs/adr/                @leepbioinfo
+# ADRs are reviewed by @EdwardNSeven first and then by the advisor
+# (GOVERNANCE.md). Only the first reviewer is listed here: GitHub requests
+# every owner as soon as a pull request opens, so the maintainer requests
+# the advisor once the first review is in, and merges only with the
+# advisor's approval.
+/docs/adr/                @EdwardNSeven
+
+# Governance: the advisor approves it; the maintainer's approval comes with
+# the merge.
 /GOVERNANCE.md            @leepbioinfo
