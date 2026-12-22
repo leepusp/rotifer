@@ -37,7 +37,7 @@ unescaped pipes.
 Writing does not go through :func:`rotifer.pandas.to_blocks`. Text is escaped and
 converted once for the whole frame, aggregations are computed for all blocks in
 one pass and each block is cut out with an arrow ``take``, so no DataFrame is
-built per block. This needs pyarrow.
+built per block. This needs pyarrow, which is imported when it is used.
 
 Reading combines the tables by the name they are stored under: the rows of a table
 of the same name are concatenated across blocks, and the resulting tables are
@@ -50,8 +50,6 @@ from collections.abc import Mapping
 import yaml
 import numpy as np
 import pandas as pd
-import pyarrow as pa
-import pyarrow.compute as pc
 
 from ._labels import _py, _as_list
 from .blocks import plan_blocks, MERGED, RESERVED
@@ -105,6 +103,9 @@ def _escape_columns(df):
     This happens before padding, so column widths include the escape characters,
     and once for the whole frame, so blocks can be cut from the result.
     """
+    import pyarrow as pa
+    import pyarrow.compute as pc
+
     out = []
     for c in df.columns:
         arr = pa.Array.from_pandas(df[c].astype('string').fillna(''), type=pa.string())
@@ -118,6 +119,9 @@ def _md_arrow(cols, names, indent=None):
 
     `indent` is a string; None takes the width from the ``indent`` setting.
     """
+    import pyarrow as pa
+    import pyarrow.compute as pc
+
     if indent is None:
         indent = ' ' * config['indent']
     names = [_escape_text(n) for n in names]
@@ -375,6 +379,8 @@ def to_yaml(df, groupby, buf=None, columns=None, sortrows=None,
         | p3 | 30 |
     <BLANKLINE>
     """
+    import pyarrow as pa
+
     plan = plan_blocks(df, groupby, sortrows=sortrows, sortblocks=sortblocks,
                        sample=sample, tables=tables, rng=np.random.default_rng(random_state))
     head = f'- parameters:\n    groupby: {_flow(plan.groupby)}'
@@ -456,6 +462,8 @@ def _header_cells(line):
 
 def _flush(table):
     """Pack the cells buffered for each stored column into arrow arrays."""
+    import pyarrow as pa
+
     for buf, chunks in zip(table.buffer, table.chunks):
         if buf:
             chunks.append(pa.array(buf, type=pa.string()))
@@ -540,6 +548,9 @@ def _collect_rows(doc, groupcols, dropped):
 
 def _numeric(column):
     """Convert an arrow string column to a Series, numeric only if every present value parses."""
+    import pyarrow as pa
+    import pyarrow.compute as pc
+
     # cast() alone would also take hexadecimal such as 0x10
     if pc.all(pc.match_substring_regex(column, r'^[+-]?[0-9]+$')).as_py():
         try:
@@ -555,6 +566,9 @@ def _numeric(column):
 
 def _text_column(table, j):
     """Stored column `j` of a table as a Series, with pipes unescaped and numbers converted where possible."""
+    import pyarrow as pa
+    import pyarrow.compute as pc
+
     _flush(table)
     if not table.nrows:
         return pd.Series([], dtype='int64')     # what to_numeric made of an empty column

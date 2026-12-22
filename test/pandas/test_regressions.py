@@ -1,4 +1,7 @@
 """Regression tests for bugs fixed in rotifer.pandas; each test names the bug it pins."""
+import subprocess
+import sys
+
 import pandas as pd
 import pytest
 import yaml
@@ -126,3 +129,11 @@ def test_to_blocks_buf_path_round_trips_non_ascii_as_utf8(tmp_path):
     expected = rp.to_blocks(df, **kwargs)
     assert target.read_bytes() == expected.encode('utf-8')
     assert _read_source(str(target)) == expected
+
+
+def test_import_does_not_need_pyarrow():
+    # Bug: yaml_blocks imported pyarrow at the top, and rotifer.pandas imports
+    # yaml_blocks, so without the db extra rotifer.pandas could not be imported.
+    code = "import sys; sys.modules['pyarrow'] = None; import rotifer.pandas"
+    result = subprocess.run([sys.executable, '-c', code], capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
