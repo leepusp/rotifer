@@ -12,6 +12,8 @@ contributors sending patches.
 - {doc}`releasing` is the release checklist for maintainers.
 - {doc}`adr` says which changes need an architecture decision record
   and what it must contain.
+- {doc}`repository-settings` shows how the rules are enforced on GitHub,
+  for admins.
 
 ```{toctree}
 :hidden:
@@ -20,4 +22,5 @@ documentation/index
 changelog
 releasing
 adr
+repository-settings
 ```
