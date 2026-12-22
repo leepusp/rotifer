@@ -59,12 +59,16 @@ pull requests that do it, #132 and #166, can merge.
    `jaccard(column='c80e3', *, min_members=3, min_jaccard=0.3, seed=0)`,
    and it returns `block_id`, `members`, `n_members`, `community` and
    `component`.
-6. **`rotifer.cluster` is removed.** It never produced a result.
-7. **Exceptions to ADR 0001.** That ADR, still proposed, gives every
+6. **The old `jaccard` calls work for one release.** v0.0.1 has this
+   method, so in v0.2.0 it still accepts `min_c80e3`, by name or as the
+   first argument. A call that gives neither `column` nor `min_members`
+   returns the old columns next to the new ones. Both raise a
+   `FutureWarning`. They are removed in v0.3.0, tracked in #203.
+7. **`rotifer.cluster` is removed.** It never produced a result.
+8. **Exceptions to ADR 0001.** That ADR, still proposed, gives every
    public item one release of warning and has no rule for a shorter
    period. This ADR asks for these exceptions:
-   - `jaccard`, whose old arguments and columns are in v0.0.1;
-   - `rotifer.cluster`, also in v0.0.1, because it never worked;
+   - `rotifer.cluster`, which is in v0.0.1, because it never worked;
    - the old calls of `get_relations`, `subgraph_stats` and
      `clique_jaccard_community`. They were never in a published release,
      but functions of `rotifer.devel` that have users also get a warning
@@ -80,15 +84,15 @@ pull requests that do it, #132 and #166, can merge.
 | Column `Total` in that table | `Not theme`, which is what it held. `Unannotated` is new |
 | Community labels `Leiden_<i>` in the `Leidein_2` partition | `LeidenCPM_<i>` |
 | `resolution_parameter=` | `cpm_resolution=`. The old name works, with a warning |
-| `ndf.jaccard(min_c80e3=3)` or `ndf.jaccard(3)` | `ndf.jaccard(min_members=3)` |
-| Columns `vizi`, `vc`, `nei_c`, `ncc` of `jaccard` | `members`, `n_members`, `community`, `component`. `members` is a sorted tuple, not the text of a set |
+| `ndf.jaccard(min_c80e3=3)` or `ndf.jaccard(3)` | `ndf.jaccard(min_members=3)`. The old call works until v0.3.0, with a warning |
+| Columns `vizi`, `vc`, `nei_c`, `ncc` of `jaccard` | `members`, `n_members`, `community`, `component`. `members` is a sorted tuple, not the text of a set. The old columns are kept until v0.3.0, with a warning |
 | `rotifer.cluster` | `NeighborhoodDF.jaccard` or `overlap_edges` |
 
 These functions need the `graph` extra (`pip install rotifer[graph]`),
 and the viewer needs `view`.
 
-A call without the new required arguments, or code that reads a renamed
-column, stops with an error.
+A call to `get_relations` without the new required arguments, or code
+that reads the old `Total` column, stops with an error.
 
 **Results that change without an error.** Other calls still run and can
 give different results, so saved networks, communities and p-values
@@ -114,14 +118,11 @@ should be computed again:
 
 - **Do nothing.** The wrong edge types and random communities would stay,
   and library code would keep depending on `rotifer.devel`.
-- **Keep the old calls for one release, with warnings.** For
-  `get_relations` this would keep returning wrong edge types. For
-  `jaccard` it is possible: accept `min_c80e3` and return both sets of
-  column names for one release. That would respect ADR 0001 at the cost
-  of a second set of columns to maintain and test. It was not chosen
-  because the communities under the old names would still differ from
-  earlier runs, and nothing in the repository calls the method. If
-  reviewers prefer it, only #166 changes.
+- **Keep the old network calls for one release too.** `get_relations`
+  would keep returning wrong edge types, and `subgraph_stats` would keep
+  printing its result and returning only the table.
+- **Change `jaccard` at once.** Simpler code, but it breaks scripts
+  written for v0.0.1 without notice.
 - **Put the functions in `rotifer.genome`.** The network functions work on
   any table of domains or groups, and their dependencies are not needed to
   read genomes.
@@ -132,8 +133,8 @@ should be computed again:
 
 - Easier: one documented place for networks, the same result in every run,
   and comparisons of 20,000 blocks in seconds.
-- Harder: scripts that call `get_relations`, `subgraph_stats` or
-  `jaccard` need the edits in the table.
+- Harder: scripts that call `get_relations` or `subgraph_stats` need the
+  edits in the table now, and those that call `jaccard` before v0.3.0.
 - ADR 0011 (#187) plans to replace `NeighborhoodDF` with plain tables and
   functions at 1.0.0. `overlap_edges` already works that way; `jaccard`
   moves with the other methods.
@@ -149,5 +150,7 @@ should be computed again:
   `jaccard` equal those of the old code on random tables of 1,000 to 4,000
   blocks, apart from the identical blocks described above. There is no
   test for this, because the old code is removed.
+- Tests check that the old `jaccard` calls warn and return the new values
+  under the old names.
 - A test runs the clique communities in separate processes and requires
   the same output.
