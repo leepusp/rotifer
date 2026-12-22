@@ -637,13 +637,13 @@ def psiblast(acc,
             blast_r = f.read()
 
         # Blast2table
-        cmd = f'blast2table {out} > {out.replace(".out",".tsv")}'
-        Popen(cmd, stdout=PIPE, shell=True).communicate()
-        t = pd.read_csv(out.replace(".out",".tsv"), sep='\t', names=cols)
+        from rotifer.io.blast import read_blast
+        t = read_blast(out)
+        t.columns = cols
 
         # Cleanup
         if delete:
-            for temp in [out,out.replace(".out",".tsv")]:
+            for temp in [out]:
                 if os.path.exists(temp):
                     os.unlink(temp)
     return (t, blast_r) 
@@ -783,8 +783,8 @@ def padding_df(df):
     """
     Pad every column of a DataFrame to a common width, names included.
 
-    .. deprecated::
-       Will be removed on 2026-11-30. Use :func:`rotifer.pandas.pad` instead.
+    .. deprecated:: 0.2.0
+       Will be removed in the next release (1.0.0). Use :func:`rotifer.pandas.pad` instead.
 
     Parameters
     ----------
@@ -811,7 +811,7 @@ def padding_df(df):
     from rotifer.pandas import pad
 
     warnings.warn(
-        "rotifer.devel.alpha.rodolfo.padding_df is deprecated and will be removed on 2026-11-30 (issue #160); "
+        "rotifer.devel.alpha.rodolfo.padding_df is deprecated and will be removed in the next release (1.0.0, issue #160); "
         "use rotifer.pandas.pad(df, side='left', header=True) instead",
         FutureWarning,
         stacklevel=2,
@@ -863,15 +863,28 @@ def extract_envelope(df, start='estart', end='eend', expand=10, local_database_p
     Using a hmm model to split your sequence object to match only the model region.
     If more than one match in one protein, it will split the match in two sequence.
 
-    
+    .. deprecated::
+       Use :func:`rotifer.devel.beta.blast.extract_envelope` instead.
+       This copy is no longer maintained and keeps coordinate errors
+       fixed there (issue #142): the start is widened by expand - 1,
+       envelopes closer than expand to residue 1 come back empty or
+       wrong, and the id shows the envelope instead of the region cut.
     '''
 
     import os
+    import warnings
     import pandas as pd
     import tempfile
     import subprocess
     from subprocess import Popen, PIPE, STDOUT
     from rotifer.devel.beta import sequence as rdbs
+
+    warnings.warn(
+        'rotifer.devel.alpha.rodolfo.extract_envelope is deprecated and returns wrong '
+        'coordinates (issue #142); use rotifer.devel.beta.blast.extract_envelope instead',
+        FutureWarning,
+        stacklevel=2,
+    )
     
     myDF = df.drop_duplicates()
 

@@ -61,17 +61,26 @@ def extract_envelope(df, seqobj=None, start='estart', end='eend', expand=10, loc
     else:
         seqobj = seqobj.copy()
 
-    seqobj.df = seqobj.df.merge(df.rename({'sequence':'id'},axis=1), how='left')
+    # Only proteins with a hit: the others have no envelope to extract
+    nohit = ~seqobj.df.id.isin(df.sequence)
+    if nohit.any():
+        dropped = seqobj.df.id[nohit].drop_duplicates().astype(str)
+        logger.warning(f'{len(dropped)} protein(s) had no hit and were dropped: ' + ', '.join(dropped))
+        seqobj.df = seqobj.df[~nohit]
+    seqobj.df = seqobj.df.merge(df.rename({'sequence':'id'},axis=1), how='inner')
     seqobj.df['end'] = seqobj.df[end].fillna(seqobj.df.length).astype(int)
     seqobj.df['start'] = seqobj.df[start].fillna(1).astype(int)
 
+    # Coordinates are 1-based and inclusive: expand both sides by the
+    # same margin, within the protein
     if expand:
-        seqobj.df['start'] = np.where(seqobj.df.start<=expand,1,seqobj.df.start-expand+1)
-        seqobj.df['end'] = np.where(seqobj.df.end+expand > seqobj.df.length, seqobj.df.length, seqobj.df.end+expand)
+        seqobj.df['start'] = (seqobj.df.start - expand).clip(lower=1)
+        seqobj.df['end'] = (seqobj.df.end + expand).clip(upper=seqobj.df.length)
 
     seqobj.df.sequence = seqobj.df.apply(lambda row: row['sequence'][row['start'] - 1:row['end']], axis=1)
+    # The id names the region actually cut, margin included
     seqobj.df['pid'] = seqobj.df['id']
-    seqobj.df['id'] = seqobj.df['id'] + '/' + seqobj.df[start].astype(str) + '-' + seqobj.df[end].astype(str)
+    seqobj.df['id'] = seqobj.df['id'] + '/' + seqobj.df['start'].astype(str) + '-' + seqobj.df['end'].astype(str)
     seqobj._reset()
 
     return seqobj
@@ -80,8 +89,8 @@ def to_network(df, target=['pfam'], ftype=['CDS'], interaction=True, ignore = []
     """
     List the edges between adjacent features of a neighborhood table.
 
-    .. deprecated::
-       Will be removed on 2026-11-30. Use
+    .. deprecated:: 0.2.0
+       Will be removed in the next release (1.0.0). Use
        :meth:`rotifer.genome.data.NeighborhoodDF.to_network` instead.
 
     Parameters
@@ -122,7 +131,7 @@ def to_network(df, target=['pfam'], ftype=['CDS'], interaction=True, ignore = []
     from rotifer.genome.data import NeighborhoodDF
 
     warnings.warn(
-        "rotifer.devel.alpha.epsoares.to_network is deprecated and will be removed on 2026-11-30 (issue #160); "
+        "rotifer.devel.alpha.epsoares.to_network is deprecated and will be removed in the next release (1.0.0, issue #160); "
         "use NeighborhoodDF.to_network instead",
         FutureWarning,
         stacklevel=2,

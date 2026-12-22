@@ -269,7 +269,7 @@ alone.
 ## Migrating
 
 These names still work but warn with a `FutureWarning`. They will be removed
-on 2026-11-30 (issue #160).
+in the next release (1.0.0, issue #160).
 
 ```{list-table}
 :header-rows: 1

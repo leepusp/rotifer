@@ -17,7 +17,11 @@ install
 db/index
 graph/index
 pandas/index
+cli/index
+taxonomy/index
 api/index
+changelog
+adr/index
 contributing/index
 licensing/index
 ```

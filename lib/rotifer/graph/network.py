@@ -368,7 +368,7 @@ def _cpm_resolution(cpm_resolution, resolution_parameter):
     """
     if resolution_parameter is None:
         return cpm_resolution
-    warnings.warn("resolution_parameter is deprecated, use cpm_resolution "
+    warnings.warn("resolution_parameter is deprecated and will be removed in the next release (1.0.0); use cpm_resolution "
                   "(it only sets the CPM resolution of the Leidein_2 partition)",
                   DeprecationWarning, stacklevel=3)
     return resolution_parameter
