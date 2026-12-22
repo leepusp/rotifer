@@ -133,3 +133,5 @@ max-statements = 50
 "test/**" = ["S101", "D", "ANN", "PLR2004"]
 "lib/rotifer/cli/**" = ["T20"]
 ".github/scripts/**" = ["T20", "S603", "S607"]
+# unittest-style tests, like the other scripts' tests
+".github/scripts/test_*.py" = ["PT009", "PT027"]

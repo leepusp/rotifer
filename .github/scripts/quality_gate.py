@@ -24,6 +24,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
+
 _HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 
 _STRAY_PATTERNS = ("Untitled*", "scratch*", "tmp*", "*.orig", "*.rej", "*.bak", "*~")
@@ -144,14 +146,13 @@ def new_files(name_status: str) -> set[str]:
 
 
 def filter_findings(
-    findings: list[dict], changed: dict[str, set[int]], new: set[str]
+    findings: list[dict], changed: dict[str, set[int]], new: set[str], root: str
 ) -> list[dict]:
     """Return the findings in new files or on changed lines.
 
-    Ruff reports absolute file names; they are made relative to the
-    repository root.
+    Ruff reports absolute file names; they are made relative to ``root``,
+    the repository root.
     """
-    root = _repo_root()
     kept: list[dict] = []
     for finding in findings:
         path = finding["filename"]
@@ -171,14 +172,17 @@ def _excluded_path(path: str) -> bool:
     if top in {"test", "docs", "changelog.d"}:
         return True
     name = path.rsplit("/", 1)[-1]
+    if name.startswith("test_") or name == "conftest.py":
+        return True
     return name.endswith(".md") or name.endswith(".lock")
 
 
 def diff_size(numstat: str) -> int:
     """Return the number of added and deleted lines.
 
-    Paths under ``test/``, ``docs/``, ``changelog.d/`` and files ending
-    in ``.md`` or ``.lock`` are excluded. Binary entries count 0.
+    Paths under ``test/``, ``docs/``, ``changelog.d/``, test files
+    (``test_*`` and ``conftest.py``) anywhere, and files ending in ``.md``
+    or ``.lock`` are excluded. Binary entries count 0.
     """
     total = 0
     for line in numstat.split("\n"):
@@ -195,8 +199,11 @@ def diff_size(numstat: str) -> int:
 
 
 def _has_size_exception(pr_body: str) -> bool:
-    """Return whether ``pr_body`` has a non-empty size exception section."""
-    lines = pr_body.split("\n")
+    """Return whether ``pr_body`` has a non-empty size exception section.
+
+    HTML comments (template hints) do not count as text.
+    """
+    lines = _COMMENT.sub("", pr_body.replace("\r\n", "\n")).split("\n")
     for index, line in enumerate(lines):
         if line.rstrip() != "## Size exception":
             continue
@@ -311,7 +318,7 @@ def _print_finding(finding: dict) -> None:
     _annotate("error", message, finding["filename"], finding["location"]["row"])
 
 
-def _check_python_files(changed: dict[str, set[int]], new: set[str]) -> bool:
+def _check_python_files(changed: dict[str, set[int]], new: set[str], root: str) -> bool:
     """Run ruff on the changed and new Python files.
 
     Return whether a check failed.
@@ -321,13 +328,13 @@ def _check_python_files(changed: dict[str, set[int]], new: set[str]) -> bool:
     py_files = sorted(path for path in changed.keys() | new if path.endswith(".py"))
     if py_files:
         findings = _ruff_findings(["check"], py_files)
-        for finding in filter_findings(findings, changed, new):
+        for finding in filter_findings(findings, changed, new, root):
             _print_finding(finding)
             failed = True
     new_py = sorted(path for path in new if path.endswith(".py"))
     if new_py:
         findings = _ruff_findings(["format", "--check"], new_py)
-        for finding in filter_findings(findings, changed, new):
+        for finding in filter_findings(findings, changed, new, root):
             _print_finding(finding)
             failed = True
     return failed
@@ -340,7 +347,7 @@ def main(argv: list[str]) -> int:
         return 2
     base, head = argv
     try:
-        _repo_root()
+        root = _repo_root()
         diff = _git("diff", "-U0", "--no-renames", f"{base}...{head}")
         name_status = _git("diff", "--name-status", "--no-renames", f"{base}...{head}")
         numstat = _git("diff", "--numstat", "--no-renames", f"{base}...{head}")
@@ -365,7 +372,7 @@ def main(argv: list[str]) -> int:
     for path, line, marker in escapes(diff):
         _annotate("notice", f"suppression comment: {marker}", path, line)
     try:
-        if _check_python_files(changed, new):
+        if _check_python_files(changed, new, root):
             failed = True
     except (OSError, RuntimeError) as exc:
         _annotate("error", str(exc))

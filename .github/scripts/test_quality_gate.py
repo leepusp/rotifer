@@ -1,4 +1,3 @@
-# ruff: noqa: PT009, PT027
 """Tests for quality_gate.py.
 
 Run: python -m unittest discover -s .github/scripts
@@ -221,29 +220,25 @@ class FilterFindingsTest(unittest.TestCase):
         """A finding on a changed line is kept and relativized."""
         changed = {"lib/a.py": {1}}
         finding = make_finding("lib/a.py", 1)
-        with mock.patch.object(quality_gate, "_repo_root", return_value="/repo"):
-            kept = filter_findings([finding], changed, set())
+        kept = filter_findings([finding], changed, set(), "/repo")
         self.assertEqual(kept[0]["filename"], "lib/a.py")
 
     def test_new_file_is_kept(self) -> None:
         """A finding in a new file is kept."""
         finding = make_finding("new.py", 1)
-        with mock.patch.object(quality_gate, "_repo_root", return_value="/repo"):
-            kept = filter_findings([finding], {}, {"new.py"})
+        kept = filter_findings([finding], {}, {"new.py"}, "/repo")
         self.assertEqual(kept[0]["filename"], "new.py")
 
     def test_unchanged_line_is_dropped(self) -> None:
         """A finding on a line that did not change is dropped."""
         finding = make_finding("lib/a.py", 9)
-        with mock.patch.object(quality_gate, "_repo_root", return_value="/repo"):
-            kept = filter_findings([finding], {"lib/a.py": {1}}, set())
+        kept = filter_findings([finding], {"lib/a.py": {1}}, set(), "/repo")
         self.assertEqual(kept, [])
 
     def test_unknown_file_is_dropped(self) -> None:
         """A finding in a file that did not change is dropped."""
         finding = make_finding("other.py", 1)
-        with mock.patch.object(quality_gate, "_repo_root", return_value="/repo"):
-            kept = filter_findings([finding], {}, set())
+        kept = filter_findings([finding], {}, set(), "/repo")
         self.assertEqual(kept, [])
 
 
@@ -265,6 +260,13 @@ class DiffSizeTest(unittest.TestCase):
     def test_empty_input(self) -> None:
         """An empty input has size 0."""
         self.assertEqual(diff_size(""), 0)
+
+    def test_test_files_anywhere_are_not_counted(self) -> None:
+        """Test files outside test/ are not counted."""
+        numstat = (
+            "50\t0\t.github/scripts/test_x.py\n5\t0\tlib/conftest.py\n2\t0\tx.py\n"
+        )
+        self.assertEqual(diff_size(numstat), 2)
 
 
 class SizeVerdictTest(unittest.TestCase):
@@ -291,6 +293,11 @@ class SizeVerdictTest(unittest.TestCase):
         """A heading that only starts with the text is not the section."""
         verdict, _ = size_verdict(900, "## Size exception extra\n- too big\n")
         self.assertEqual(verdict, "error")
+
+    def test_html_comment_is_not_a_justification(self) -> None:
+        """A template hint alone leaves the section empty."""
+        body = "## Size exception\n<!-- Explain why this PR\ncannot be split. -->\n"
+        self.assertEqual(size_verdict(900, body)[0], "error")
 
     def test_crlf_and_trailing_space(self) -> None:
         """CRLF line ends and trailing spaces still match the heading."""
