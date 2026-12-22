@@ -59,12 +59,26 @@ network = [
     "networkx",
     "python-louvain",
 ]
+# Domain networks, layouts, communities and statistics: rotifer.graph.network
+graph = [
+    "networkx",
+    "scipy",
+    "igraph",
+    "leidenalg",
+    "seaborn",
+]
+# The network_dash viewer: rotifer.view.network
+view = [
+    "rotifer[graph]",
+    "dash",
+    "dash-cytoscape",
+]
 # Command line tools in bin/
 cli = [
     "argcomplete",
     "prettytable",
 ]
-all = ["rotifer[seq,db,viz,network,cli]"]
+all = ["rotifer[seq,db,viz,network,graph,view,cli]"]
 test = ["pytest"]
 
 # The commands ported from Perl (#138); bin/ links to the same modules

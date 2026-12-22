@@ -96,6 +96,19 @@ around a library function documented here or above.
    rotifer.tools.rrsw
    rotifer.tools.tables
 
+Graphs and networks
+-------------------
+
+The :doc:`graphs section </graph/index>` is the curated entry point for
+``rotifer.graph`` and ``rotifer.view.network``.
+
+.. autosummary::
+   :toctree: generated
+
+   rotifer.graph
+   rotifer.graph.network
+   rotifer.view.network
+
 Data manipulation and taxonomy
 ------------------------------
 
