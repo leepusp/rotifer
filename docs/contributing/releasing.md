@@ -24,7 +24,7 @@ From then until the release only fixes merge. A fix that needs testing gets the 
 
 ## Version numbers and tags
 
-Versions follow [SemVer](https://semver.org) and are written as [PEP 440](https://peps.python.org/pep-0440/) versions. What counts as a breaking change, and how long a deprecation lasts, is set out in {doc}`/adr/0001-compatibility-and-deprecation`.
+Versions have the form MAJOR.MINOR.PATCH, written as [PEP 440](https://peps.python.org/pep-0440/) versions: each monthly release is a MINOR release, MAJOR releases mark roadmap milestones such as 1.0.0 and 2.0.0, and PATCH releases only fix bugs. ROTIFER does not follow strict [SemVer](https://semver.org): from 1.0, a deprecated item can be removed in a MINOR release once its six months have passed. What counts as a breaking change, and how long a deprecation lasts, is set out in {doc}`/adr/0001-compatibility-and-deprecation`.
 
 Tags are `vMAJOR.MINOR.PATCH`, and pre-releases are `vX.Y.ZrcN`. The old tag style `v.0.1.0.a` is not used again.
 
@@ -111,13 +111,13 @@ An urgent fix to the latest release does not wait for the next monthly release. 
 
 ## Removing deprecations due in this release
 
-A deprecated item spends one release deprecated, counted from the first published release that contains its warning, and is removed in the next MINOR release. From 1.0 on, removals happen only in MAJOR releases. Each warning names the release that removes it. The full rule is {doc}`/adr/0001-compatibility-and-deprecation`. Before the release, find what is due:
+A deprecated item spends one release deprecated, counted from the first published release that contains its warning, and is removed in the next release. From 1.0 on, it is removed no earlier than the first release dated at least six months after the release that introduced its warning. Each warning names the release that removes it. The full rule is {doc}`/adr/0001-compatibility-and-deprecation`. Before the release, find what is due:
 
 ```bash
 grep -rn "removed in ROTIFER X.Y.Z" lib bin
 ```
 
-Compare the result with the Deprecated section of the previous release in `CHANGELOG.md`. Every item listed there MUST be removed in this release, and each removal gets a `removed` fragment and closes its tracking issue.
+Compare the result with the Deprecated sections of earlier releases in `CHANGELOG.md`. Every item whose removal version is this release MUST be removed in it, and each removal gets a `removed` fragment and closes its tracking issue.
 
 Maintainers MAY keep an item longer only when its removal would break a published pipeline with no replacement, or is blocked by work outside the deprecation. The reason and the new removal version MUST be recorded in the Deprecated section of the release that keeps it.
 

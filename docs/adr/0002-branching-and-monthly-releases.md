@@ -80,9 +80,11 @@ at the end of each month, v1.0.0 on 2027-08-31 and v2.0.0 on 2027-12-15.
    released the same way, on no fixed date. Older releases get no PATCH
    releases. The fix is then brought into
    the open release branch by a pull request.
-9. **Versions.** Before 1.0, each monthly release is a MINOR release
-   (0.2.0, 0.3.0, ...). From 1.0 on, versions follow Semantic Versioning
-   as set out in ADR 0001. Versions are written as PEP 440 versions and
+9. **Versions.** Each monthly release is a MINOR release (0.2.0, 0.3.0,
+   ..., 1.1.0, ...), except the roadmap's milestones 1.0.0 and 2.0.0. The
+   numbers keep the MAJOR.MINOR.PATCH form without promising strict
+   Semantic Versioning: what may be removed in which release is set by
+   ADR 0001. Versions are written as PEP 440 versions and
    tagged `vMAJOR.MINOR.PATCH`; the old tag style `v.0.1.0.a` is not used
    again. `pyproject.toml` is the only place the version is written.
 
