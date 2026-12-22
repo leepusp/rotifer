@@ -87,14 +87,16 @@ tools you touched still run.
 
 ### Branches
 
-Work on a branch in your fork rather than on `master`. Some suggestions that
-tend to make review easier (treat them as guidance, not as rules):
+Work on a branch rather than on `master`: in this repository if you have
+write access, otherwise in your fork. The naming rules are
+in [GOVERNANCE.md](GOVERNANCE.md#branches-and-merging). Some suggestions
+that make review easier:
 
 - Keep a branch focused on one thing. A branch that fixes a parsing bug *and*
   refactors the logging setup is harder to review, and harder to revert if
   something turns out to be wrong.
-- Give the branch a descriptive name, for example `fix/ipg-cursor-batch-size` or
-  `doc/install-instructions`.
+- Give the branch a descriptive name, for example
+  `fix/123-ipg-cursor-batch-size` or `docs/124-install-instructions`.
 - Rebase or merge the open release branch (`release/X.Y.Z`, see below) into
   your branch before opening the pull request, so that the diff reflects only
   your changes.
@@ -125,7 +127,12 @@ split your work into clean commits, please do. It genuinely speeds up review.
   maintainers merge the release branch into `master` when they release (see
   the [releasing guide](https://leepusp.github.io/rotifer/contributing/releasing.html)).
   If you are not sure which release branch is open, ask in the issue.
-- Fill in the pull request template, including the checklist.
+- Follow the rule of one pull request, one purpose in
+  [GOVERNANCE.md](GOVERNANCE.md): close exactly one issue with a `Closes #N`
+  line and stay inside one module or area.
+- Fill in the pull request template: the Changed, Interface changes and
+  Review focus sections, and the checklist. The **PR rules** check fails
+  while the `Closes #N` line or any of those sections is empty.
 - Describe what the change does and how you tested it. If it changes behaviour
   that users depend on, say so explicitly.
 - Be ready for review comments. Questions about a change are not a judgement of
@@ -158,9 +165,9 @@ So, before you open the pull request:
   an exception.
 - Remove code that was generated "just in case" and is not needed.
 
-Please mention in the pull request description if a substantial part of the
-change was AI-assisted. This is not held against you; it simply tells reviewers
-where to look more carefully. Pull requests that appear to be unreviewed
+If any part of the change was AI-assisted, end the pull request description
+with the line `Assisted by <agent names>`. This is not held against you; it
+simply tells reviewers where to look more carefully. Pull requests that appear to be unreviewed
 generated output may be closed without detailed review.
 
 ## If you have a personal codebase

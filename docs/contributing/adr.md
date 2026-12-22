@@ -19,8 +19,7 @@ when it does any of the following.
    for example removing `rotifer.cluster` or `rotifer.alchemy`.
 2. Defines or changes a persistent format that other code or users
    depend on: on-disk layouts, database schemas and standard output
-   schemas, for example session storage or the search output schema
-   of #141.
+   schemas, for example session storage.
 3. Sets a convention used across modules: coordinate systems and
    indexing, identifier handling, logging, configuration, error
    reporting or command-line conventions.
@@ -99,7 +98,8 @@ large changes it SHOULD come first, as its own pull request.
 * - Proposed
   - The pull request adding the ADR is open.
 * - Accepted
-  - The pull request was approved by two maintainers and merged.
+  - The advisor approved the pull request, which already carries this
+    status, and it merged.
 * - Rejected
   - The proposal was declined. The file is still merged, with the
     reason.
@@ -109,9 +109,20 @@ large changes it SHOULD come first, as its own pull request.
   - A newer ADR replaces the decision.
 ```
 
-An ADR becomes Accepted when its pull request is approved by two
-maintainers. Implementation MUST NOT merge before that approval. The
-approving maintainers are listed in the Deciders line.
+An ADR pull request is reviewed in a fixed order (see
+{ghsrc}`GOVERNANCE.md`):
+
+1. [@EdwardNSeven](https://github.com/EdwardNSeven) reviews first, and the
+   author handles all of his comments.
+2. The author then changes the status line to `Accepted` and fills in the
+   Deciders line, as the last change before the advisor's review, so that
+   the advisor approves the final text and no later push dismisses that
+   approval.
+3. The maintainer requests the advisor's review, and merges only with the
+   advisor's approval. If the advisor declines, the status becomes
+   `Rejected` with the reason.
+
+Implementation MUST NOT merge before the advisor approves the ADR.
 
 Accepted ADRs are immutable except for the status line, links and
 typos. To change a decision, write a new ADR that supersedes the old

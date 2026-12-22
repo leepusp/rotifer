@@ -1,0 +1,37 @@
+# Enforces the PR rule (GOVERNANCE.md): one closed issue, filled template
+# sections, and only release/* branches into master. The logic and its
+# tests live in .github/scripts/; this workflow only runs them.
+name: PR rules
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-rules-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # Standard library only, so no install step. The checker and its
+      # tests come from the pull request itself, so a change to them must
+      # be caught in review; the tests only show the checker still works.
+      - name: Test the checker
+        run: python -m unittest discover -s .github/scripts
+
+      - name: Check the pull request
+        run: python .github/scripts/pr_rules.py

@@ -1,0 +1,82 @@
+# module:* labels for pull requests, applied by .github/workflows/labeler.yml.
+# A pull request gets one label per library module it touches, through
+# the module's code or its tests. More than one module label is a sign
+# that the pull request should be split (one PR, one purpose).
+
+module:cli:
+  - changed-files:
+      - any-glob-to-any-file:
+          - lib/rotifer/cli/**
+
+module:cluster:
+  - changed-files:
+      - any-glob-to-any-file:
+          - lib/rotifer/cluster/**
+
+module:core:
+  - changed-files:
+      - any-glob-to-any-file:
+          - lib/rotifer/core/**
+          - test/core/**
+
+module:db:
+  - changed-files:
+      - any-glob-to-any-file:
+          - lib/rotifer/db/**
+          - test/db/**
+
+module:genome:
+  - changed-files:
+      - any-glob-to-any-file:
+          - lib/rotifer/genome/**
+          - test/genome/**
+
+module:interval:
+  - changed-files:
+      - any-glob-to-any-file:
+          - lib/rotifer/interval/**
+          - test/interval/**
+
+module:io:
+  - changed-files:
+      - any-glob-to-any-file:
+          - lib/rotifer/io/**
+          - test/io/**
+
+module:pandas:
+  - changed-files:
+      - any-glob-to-any-file:
+          - lib/rotifer/pandas/**
+          - test/pandas/**
+
+module:pipeline:
+  - changed-files:
+      - any-glob-to-any-file:
+          - lib/rotifer/pipeline/**
+
+module:rrsw:
+  - changed-files:
+      - any-glob-to-any-file:
+          - lib/rotifer/rrsw/**
+
+module:seq:
+  - changed-files:
+      - any-glob-to-any-file:
+          - lib/rotifer/seq/**
+
+module:taxonomy:
+  - changed-files:
+      - any-glob-to-any-file:
+          - lib/rotifer/taxonomy/**
+          - test/taxonomy/**
+
+module:tools:
+  - changed-files:
+      - any-glob-to-any-file:
+          - lib/rotifer/tools/**
+          - test/tools/**
+
+module:view:
+  - changed-files:
+      - any-glob-to-any-file:
+          - lib/rotifer/view/**
