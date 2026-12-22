@@ -37,6 +37,8 @@ Run under pytest: PYTHONPATH=lib pytest test/graph/test_graph_network.py
 """
 
 import os
+import subprocess
+import sys
 import warnings
 
 import pytest
@@ -239,6 +241,22 @@ def test_clique_threshold_and_empty_input():
         gn.clique_jaccard_community(chain_of_cliques(), 0, 0.5, 6)
     empty = gn.clique_jaccard_community(nx.path_graph(5), 0.2, 0.5, 6)
     assert empty.empty and 'Jaccard_index' in empty.columns
+
+
+def test_clique_communities_do_not_depend_on_string_hashing():
+    # find_cliques walks sets, so with string nodes its order changes in every process.
+    code = (
+        'import networkx as nx, rotifer.graph.network as gn\n'
+        'G = nx.relabel_nodes(nx.gnm_random_graph(60, 700, seed=1), lambda n: f"d{n}")\n'
+        't = gn.clique_jaccard_community(G, 0.3, 0.5, 4)\n'
+        'print(t[["source", "target", "cliques_x", "source_leidein", "source_louvain"]].to_csv())'
+    )
+    outputs = {
+        subprocess.run([sys.executable, '-c', code], env={**os.environ, 'PYTHONHASHSEED': seed},
+                       capture_output=True, text=True, check=True).stdout
+        for seed in ('0', '1', '2')
+    }
+    assert len(outputs) == 1
 
 
 # subgraph_stats
