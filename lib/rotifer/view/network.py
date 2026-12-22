@@ -686,8 +686,9 @@ def network_dash(G,pos_dict, xx, function, color_schemes, **run_kwargs):
                 edge[2]['edge_color'] = 'gray'
 
         # Size from the degree in the displayed subgraph; colour always from the stored group
+        degree = dict(net_functions._simple_graph(subgraph).degree())
         for node, attrs in subgraph.nodes(data=True):
-            attrs['size'] = np.sqrt(net_functions._simple_graph(subgraph).degree(node)) * node_scale
+            attrs['size'] = np.sqrt(degree[node]) * node_scale
             attrs['node_color'] = func_color_dict[function_data[node]]
 
         new_elements = convert_to_cytoscape(
