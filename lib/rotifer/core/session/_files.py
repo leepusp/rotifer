@@ -5,11 +5,10 @@ content and never a partial file. Only writers take the lock; readers do not.
 """
 
 import contextlib
+import importlib
 import os
 import tempfile
 from pathlib import Path
-
-import filelock
 
 LOCK_NAME = ".lock"
 
@@ -22,6 +21,34 @@ class SessionLocked(RuntimeError):
     --------
     session_lock : Hold the exclusive lock of a session.
     """
+
+
+def import_extra(module):
+    """
+    Import a package of the optional `session` extra.
+
+    Parameters
+    ----------
+    module : str
+        Name of the package to import.
+
+    Returns
+    -------
+    module
+        The imported package.
+
+    Raises
+    ------
+    ImportError
+        If it is not installed. The message names the extra to install.
+    """
+    try:
+        return importlib.import_module(module)
+    except ImportError as exc:
+        raise ImportError(
+            f"ROTIFER sessions need {module}, which is not installed; "
+            "install it with: pip install rotifer[session]"
+        ) from exc
 
 
 @contextlib.contextmanager
@@ -129,7 +156,10 @@ def session_lock(directory, timeout=10.0):
     ------
     SessionLocked
         If the lock is not obtained within `timeout` seconds.
+    ImportError
+        If filelock is not installed. Nothing is created in that case.
     """
+    filelock = import_extra("filelock")
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
     lock = filelock.FileLock(str(directory / LOCK_NAME))

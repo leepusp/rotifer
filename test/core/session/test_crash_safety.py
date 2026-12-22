@@ -6,6 +6,8 @@ import warnings
 import pandas as pd
 import pytest
 
+pytest.importorskip("filelock")
+
 import rotifer.core.session._session as ss
 from rotifer.core.session import Session
 

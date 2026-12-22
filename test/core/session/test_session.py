@@ -6,9 +6,10 @@ import json
 import shutil
 import sys
 
-import filelock
 import pandas as pd
 import pytest
+
+filelock = pytest.importorskip("filelock")
 
 from rotifer.core.session import Session, codecs, describe
 from rotifer.core.session._files import SessionLocked

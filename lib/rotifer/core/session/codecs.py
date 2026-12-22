@@ -331,12 +331,13 @@ def _write_pickle(obj, prefix: Path, compress=None, _data=None) -> dict:
     return meta
 
 
+def _import_cloudpickle():
+    from rotifer.core.session._files import import_extra
+    return import_extra("cloudpickle")
+
+
 def _write_cloudpickle(obj, prefix: Path, compress=None, _data=None) -> dict:
-    try:
-        import cloudpickle
-    except ImportError as exc:
-        raise ImportError("cloudpickle is needed to save values defined in __main__; "
-                          "install it with 'pip install cloudpickle'") from exc
+    cloudpickle = _import_cloudpickle()
     meta = _dump_pickle(obj, prefix, ".cloudpickle.pkl",
                         lambda o: cloudpickle.dumps(o, protocol=pickle.HIGHEST_PROTOCOL), compress)
     meta.update(protocol=pickle.HIGHEST_PROTOCOL, version_bound=True,
@@ -344,6 +345,11 @@ def _write_cloudpickle(obj, prefix: Path, compress=None, _data=None) -> dict:
     if _data is not None:       # stdlib pickle of the same object, already made
         meta["fingerprint"] = pickle_bytes_fingerprint(_data)
     return meta
+
+
+def _read_cloudpickle(prefix: Path, meta: dict):
+    _import_cloudpickle()       # the pickle refers to it
+    return _read_pickle(prefix, meta)
 
 
 def _write_parquet(df, prefix: Path) -> dict:
@@ -378,7 +384,7 @@ def _read_parquet(prefix: Path, meta: dict):
 
 def _builtin_codecs():
     yield Codec("pickle", 1, (), _write_pickle, _read_pickle)
-    yield Codec("cloudpickle", 1, (), _write_cloudpickle, _read_pickle)
+    yield Codec("cloudpickle", 1, (), _write_cloudpickle, _read_cloudpickle)
     try:
         import pandas as pd
         import pyarrow  # noqa: F401

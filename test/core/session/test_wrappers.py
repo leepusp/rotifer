@@ -19,6 +19,8 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
+pytest.importorskip("filelock")
+
 from rotifer.core.functions import restore_session, save_session
 from rotifer.core.session import Session
 

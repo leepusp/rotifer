@@ -28,8 +28,6 @@ dependencies = [
     "pyyaml",     # rotifer.core.functions.loadConfig, at import
     "tqdm",       # rotifer.core.logger, at import
     "termcolor",  # rotifer.core.cli
-    "filelock",     # rotifer.core.session (session lock)
-    "cloudpickle",  # rotifer.core.session (functions and classes defined in __main__)
 ]
 
 [project.optional-dependencies]
@@ -61,12 +59,17 @@ network = [
     "networkx",
     "python-louvain",
 ]
+# Saved sessions: rotifer.core.session, save_session, restore_session
+session = [
+    "filelock",     # the session lock
+    "cloudpickle",  # functions and classes defined in __main__
+]
 # Command line tools in bin/
 cli = [
     "argcomplete",
     "prettytable",
 ]
-all = ["rotifer[seq,db,viz,network,cli]"]
+all = ["rotifer[seq,db,viz,network,session,cli]"]
 test = ["pytest"]
 
 # The commands ported from Perl (#138); bin/ links to the same modules

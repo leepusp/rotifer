@@ -10,6 +10,15 @@ below. The {doc}`session manager design record
 <../adr/0016-session-manager>` explains the storage and compatibility
 choices.
 
+Sessions need the optional `session` extra:
+
+```bash
+pip install rotifer[session]
+```
+
+Without it, saving a session stops with an error that names the extra, and
+nothing is written.
+
 ## Modules
 
 ::::{grid} 1 2 2 3

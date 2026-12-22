@@ -7,6 +7,8 @@ import textwrap
 import pandas as pd
 import pytest
 
+pytest.importorskip("filelock")
+
 pytest.importorskip("pyarrow")
 from rotifer.core.session import codecs, describe
 from rotifer.devel.beta.sequence import sequence

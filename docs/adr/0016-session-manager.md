@@ -93,7 +93,7 @@ What it costs:
 - Parquet cannot hold every DataFrame (mixed-type object columns, for example). Those fall back to pickle, so two DataFrames in one session can use different formats.
 - The manifest schema and the codec contract are now public contracts. Both are versioned from v1, and changes need an upgrade path.
 - The sequence class is expected to move out of `rotifer.devel` (#150). Pickles written before the move name the old module path, so the old-path shim has to stay until aliases for the new path are registered in the pickle codec.
-- `filelock` and `cloudpickle` become required dependencies.
+- Saving and restoring sessions needs `filelock` and `cloudpickle`, which come with the optional `session` extra. Without them, `save_session` stops with an error that names the extra, although the old shelve version needed no extra package.
 - The legacy reader is temporary code with a fixed removal date.
 
 ## Appendix: Manifest v1

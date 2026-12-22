@@ -6,6 +6,8 @@ import sys
 import pandas as pd
 import pytest
 
+pytest.importorskip("filelock")
+
 from rotifer.core import session as rcs
 from rotifer.core.session import _api
 
