@@ -22,6 +22,11 @@ in [CONTRIBUTING.md](CONTRIBUTING.md).
   interface change needs an ADR approved by the advisor before the code that
   depends on it is merged. The ADR process is in the
   [ADR guide](https://leepusp.github.io/rotifer/contributing/adr.html).
+- An ADR pull request follows the same rules as any other pull request and
+  is reviewed in a fixed order: first by
+  [@EdwardNSeven](https://github.com/EdwardNSeven), then by the advisor.
+  The maintainer requests the advisor's review only after the first review
+  is in, and merges only with the advisor's approval.
 - Performance work changes the implementation, not the interface, and needs
   no ADR unless it changes behavior.
 
