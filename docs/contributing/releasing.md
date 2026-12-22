@@ -10,7 +10,7 @@ Releases happen when ready, with no fixed schedule. Any maintainer MAY propose o
 
 ## Version numbers and tags
 
-Versions have the form MAJOR.MINOR.PATCH, written as [PEP 440](https://peps.python.org/pep-0440/) versions, without strict [SemVer](https://semver.org) (see the compatibility page). What counts as a breaking change, and how long a deprecation lasts, is set out in [Compatibility and deprecation](https://leepusp.github.io/rotifer/contributing/compatibility.html).
+Versions follow [SemVer](https://semver.org) and are written as [PEP 440](https://peps.python.org/pep-0440/) versions. What counts as a breaking change, and how long a deprecation lasts, is set out in [Compatibility and deprecation](https://leepusp.github.io/rotifer/contributing/compatibility.html).
 
 Tags are `vMAJOR.MINOR.PATCH`, and pre-releases are `vX.Y.ZrcN`. The old tag style `v.0.1.0.a` is not used again.
 
@@ -20,7 +20,7 @@ The version is set in one place: `setup.py` today, and `pyproject.toml` once pac
 
 Every change goes into a release branch before it reaches `master`. Each release has its own branch, `release/X.Y.Z`, created from `master` when work on that release begins. Pull requests for the release MUST target that branch, not `master`, and are merged into it as they are approved.
 
-`master` only receives release branches, so it always holds the latest release. The only other way a change reaches `master` is the emergency bypass in the [contribution policy](https://leepusp.github.io/rotifer/contributing/policy.html), and such a change is then cherry-picked into the open release branch through a pull request.
+`master` only receives release branches, so it always holds the latest release. Maintainers MAY commit small changes to the contribution docs directly to `master`; when they do, they merge `master` into the open release branch.
 
 To open the branch for the next release:
 
@@ -35,7 +35,7 @@ A pull request opened before the branch existed, or against the wrong base, is m
 
 ## Release steps
 
-When everything planned for the release is merged into `release/X.Y.Z`, the release manager makes the commits in steps 2 to 4 directly on the release branch. The rulesets allow this for the maintain and admin roles, and the commits are reviewed in the release pull request (step 6).
+When everything planned for the release is merged into `release/X.Y.Z`:
 
 1. Update the release branch.
 
@@ -67,7 +67,7 @@ When everything planned for the release is merged into `release/X.Y.Z`, the rele
    gh pr create --base master --head release/X.Y.Z --title "Release X.Y.Z"
    ```
 
-   Merge it with a merge commit, not by squash or rebase, so that the release branch's commits and their release candidate tags reach `master` unchanged, each pull request still one commit.
+   Merge it without squashing (a merge commit or a rebase), so that every pull request keeps its own commit on `master`.
 
 7. After the merge, tag the merge result on `master` and push the tag.
 
@@ -88,15 +88,15 @@ When everything planned for the release is merged into `release/X.Y.Z`, the rele
 
 ## Removing deprecations due in this release
 
-Each warning names the release that removes its item: the next release before 1.0, and the first release at least six months later from 1.0. Before the release, find what is due:
+A deprecated item spends exactly one release deprecated and is removed in the next one. Before the release, find what is due:
 
 ```bash
-grep -rn "removed in ROTIFER X.Y.Z" lib bin
+grep -rn "DeprecationWarning" lib bin
 ```
 
-Compare the result with the Deprecated sections of earlier releases in `CHANGELOG.md`. Every item whose removal release is this one MUST be removed, and each removal gets a `removed` fragment.
+Compare the result with the Deprecated section of the previous release in `CHANGELOG.md`. Every item listed there MUST be removed in this release, and each removal gets a `removed` fragment.
 
-Maintainers MAY keep an item longer only when its removal would break a published pipeline with no replacement, or is blocked by work outside the deprecation. The reason and the new removal release MUST be recorded in the Deprecated section of the release that keeps it.
+Only in extraordinary circumstances MAY maintainers keep an item longer. The reason MUST be recorded in the Deprecated section of the release that keeps it.
 
 ## Yanking a release
 
