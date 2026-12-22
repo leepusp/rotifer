@@ -145,8 +145,8 @@ jobs:
 
   # Agent guardrails (#190): the pre-commit hooks on the files this pull
   # request changes, and the commit rules in .github/scripts/commit_rules.py.
-  # The agent identity, its commit address and the maintainer-only paths are
-  # repository variables, so they are not spelled out here.
+  # The agent identity and its commit address are repository variables; the
+  # maintainer-only paths are a repository secret, so the logs mask them.
   guardrails:
     name: Guardrails
     if: github.event_name == 'pull_request'
@@ -162,8 +162,10 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Test the commit rules
-        run: python -m unittest discover -s .github/scripts -p 'test_commit_rules.py'
+      - name: Test the commit rules and the Claude Code Stop hook
+        run: |
+          python -m unittest discover -s .github/scripts -p 'test_commit_rules.py'
+          python -m unittest discover -s .claude/hooks
 
       - name: Check the commits and the paths they change
         env:
@@ -172,7 +174,7 @@ jobs:
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
           AGENT_LOGIN: ${{ vars.AGENT_LOGIN }}
           AGENT_COMMIT_EMAIL: ${{ vars.AGENT_COMMIT_EMAIL }}
-          PROTECTED_PATHS: ${{ vars.PROTECTED_PATHS }}
+          PROTECTED_PATHS: ${{ secrets.PROTECTED_PATHS }}
         run: python .github/scripts/commit_rules.py "$BASE" "$HEAD"
 
       - name: Run the pre-commit hooks on the changed files

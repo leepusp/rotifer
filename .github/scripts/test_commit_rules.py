@@ -1,10 +1,12 @@
 """Tests for commit_rules.py. Run: python -m unittest discover -s .github/scripts"""
 
 import os
+import subprocess
 import tempfile
 import unittest
+from pathlib import Path
 
-from commit_rules import ai_coauthors, check, main, protected_changes
+from commit_rules import ai_coauthors, changed_paths, check, main, protected_changes
 
 AGENT = {"pr_author": "rotifer-agent[bot]", "agent_login": "rotifer-agent[bot]",
          "agent_email": "maintainer@example.org"}
@@ -20,8 +22,14 @@ class AiCoauthors(unittest.TestCase):
 
     def test_ignores_human_coauthors_and_body_text(self):
         message = ("Explain how claude.md works\n\n"
-                   "Co-Authored-By: Ana Silva <ana@example.org>\n")
+                   "Co-Authored-By: Ana Silva <ana@example.org>\n"
+                   "Co-Authored-By: Devin Smith <devin@example.org>\n")
         self.assertEqual(ai_coauthors(message), [])
+
+    def test_finds_indented_trailers_and_bot_accounts(self):
+        message = ("x\n\n  Co-authored-by: jules <google-labs-jules[bot]@users.noreply.github.com>\n"
+                   "Co-authored-by: Aider <noreply@aider.chat>\n")
+        self.assertEqual(len(ai_coauthors(message)), 2)
 
 
 class ProtectedChanges(unittest.TestCase):
@@ -62,6 +70,33 @@ class Check(unittest.TestCase):
         errors = check([], ["bin/tool"], protected=["bin"])
         self.assertEqual(errors, ["bin/tool is a maintainer-only path. "
                                   "Ask the maintainer before changing it."])
+
+
+class ChangedPaths(unittest.TestCase):
+    def git(self, *args):
+        subprocess.run(["git", "-C", self.repo, *args], check=True, capture_output=True)
+
+    def test_renames_and_non_ascii_names_are_seen(self):
+        with tempfile.TemporaryDirectory() as self.repo:
+            self.git("init", "-q", "-b", "main")
+            self.git("config", "user.email", "t@example.org")
+            self.git("config", "user.name", "t")
+            (Path(self.repo) / "guarded").mkdir()
+            (Path(self.repo) / "guarded" / "a.txt").write_text("a\n")
+            self.git("add", ".")
+            self.git("commit", "-q", "-m", "base")
+            self.git("mv", "guarded/a.txt", "moved.txt")
+            (Path(self.repo) / "guarded" / "é.txt").write_text("b\n")
+            self.git("add", ".")
+            self.git("commit", "-q", "-m", "head")
+            cwd = os.getcwd()
+            os.chdir(self.repo)
+            try:
+                paths = changed_paths("HEAD~1", "HEAD")
+            finally:
+                os.chdir(cwd)
+        self.assertEqual(protected_changes(paths, ["guarded"]),
+                         ["guarded/a.txt", "guarded/é.txt"])
 
 
 class MessageFile(unittest.TestCase):

@@ -7,6 +7,7 @@
 
 # Packaging, dependencies and release tooling
 /pyproject.toml           @castlelli
+/docs/requirements.txt    @castlelli
 /MANIFEST.in              @castlelli
 /towncrier.toml           @castlelli
 /environment.yml          @castlelli
@@ -18,7 +19,14 @@
 /.pre-commit-config.yaml  @castlelli
 /.gitignore               @castlelli
 /test/conftest.py         @castlelli
+/test/test_layout.py      @castlelli
+/test/test_imports.py     @castlelli
 
-# Architecture decisions and governance
-/docs/adr/                @castlelli @leepbioinfo
-/GOVERNANCE.md            @castlelli @leepbioinfo
+# Contribution rules
+/CONTRIBUTING.md          @castlelli
+/docs/contributing/       @castlelli
+
+# Architecture decisions and governance: the advisor approves them
+# (GOVERNANCE.md); the maintainer's approval comes with the merge.
+/docs/adr/                @leepbioinfo
+/GOVERNANCE.md            @leepbioinfo

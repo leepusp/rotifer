@@ -8,11 +8,12 @@ A pull request fails when:
 - the pull request comes from the agent identity (repository variable
   ``AGENT_LOGIN``) and a commit is not authored by the maintainer address
   (repository variable ``AGENT_COMMIT_EMAIL``);
-- it changes a maintainer-only path (repository variable
-  ``PROTECTED_PATHS``, one path prefix per line).
+- it changes a maintainer-only path (repository secret
+  ``PROTECTED_PATHS``, one path prefix per line; a secret, so that the
+  list is masked in the public logs).
 
 The variables live in the repository settings, not in this file. A check
-whose variable is unset is skipped.
+whose setting is unset is skipped with a notice.
 
 Usage:
 
@@ -33,10 +34,12 @@ import re
 import subprocess
 import sys
 
-# A co-author trailer whose name or address points to an AI assistant.
+# A co-author trailer whose name or address points to an AI assistant: a
+# vendor, a product name or a bot account. A human co-author named Claude
+# is rejected too; that rare case can be reworded.
 _AI_COAUTHOR = re.compile(
-    r"^co-authored-by:.*\b(?:claude|anthropic|openai|chatgpt|gpt|copilot|"
-    r"gemini|cursor|codex|devin|kiro|amazon\s*q|ai\s*assistant)\b.*$",
+    r"^[ \t]*co-authored-by:.*(?:\b(?:claude|anthropic|openai|chatgpt|copilot|"
+    r"gemini|codex|kiro|jules|aider|cursoragent|devin-ai)\b|\[bot\]).*$",
     re.IGNORECASE | re.MULTILINE,
 )
 
@@ -109,8 +112,13 @@ def read_commits(base: str, head: str) -> list[tuple[str, str, str]]:
 
 
 def changed_paths(base: str, head: str) -> list[str]:
-    """Return the paths changed between the merge base of base and head."""
-    return [p for p in _git("diff", "--name-only", f"{base}...{head}").splitlines() if p]
+    """Return the paths changed since the merge base of base and head.
+
+    Renames count as a deletion plus an addition, so moving a file out of a
+    path also counts as changing that path, and names are read unquoted.
+    """
+    out = _git("diff", "--name-only", "--no-renames", "-z", f"{base}...{head}")
+    return [path for path in out.split("\0") if path]
 
 
 def main(argv: list[str]) -> int:
@@ -121,6 +129,9 @@ def main(argv: list[str]) -> int:
     elif len(argv) == 2:
         base, head = argv
         env = os.environ
+        for name in ("AGENT_LOGIN", "AGENT_COMMIT_EMAIL", "PROTECTED_PATHS"):
+            if not env.get(name):
+                print(f"::notice::{name} is not set; its check is skipped.")
         errors = check(
             read_commits(base, head),
             changed_paths(base, head),
