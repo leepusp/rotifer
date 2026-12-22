@@ -99,8 +99,7 @@ large changes it SHOULD come first, as its own pull request.
 * - Proposed
   - The pull request adding the ADR is open.
 * - Accepted
-  - The pull request was approved by the first reviewer and by the
-    advisor, and merged.
+  - The pull request was approved by two maintainers and merged.
 * - Rejected
   - The proposal was declined. The file is still merged, with the
     reason.
@@ -110,14 +109,9 @@ large changes it SHOULD come first, as its own pull request.
   - A newer ADR replaces the decision.
 ```
 
-An ADR pull request is reviewed like any other pull request, in two
-steps. First a maintainer reviews it (today EdwardNSeven). Once that
-review is in and its comments are handled, the advisor, Robson F. de
-Souza (leepbioinfo), reviews it; the advisor is not asked before then.
-An ADR becomes Accepted when both have approved its pull request.
-Implementation MUST NOT merge before that approval. The approvers are
-listed in the Deciders line, and the status is changed to Accepted
-before the merge.
+An ADR becomes Accepted when its pull request is approved by two
+maintainers. Implementation MUST NOT merge before that approval. The
+approving maintainers are listed in the Deciders line.
 
 Accepted ADRs are immutable except for the status line, links and
 typos. To change a decision, write a new ADR that supersedes the old
