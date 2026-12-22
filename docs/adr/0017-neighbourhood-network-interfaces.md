@@ -93,7 +93,7 @@ pull requests that do it, #132 and #166, can merge.
 | Columns `vizi`, `vc`, `nei_c`, `ncc` of `jaccard` | `members`, `n_members`, `community`, `component`. `members` is a sorted tuple, not the text of a set. The old columns are kept until v0.3.0, with a warning |
 | `rotifer.cluster` | `NeighborhoodDF.jaccard` or `overlap_edges` |
 
-These functions need the `graph` extra (`pip install rotifer[graph]`),
+These functions need the `graph` extra (`pip install 'rotifer[graph]'`),
 and the viewer needs `view`.
 
 A call to `get_relations` without the new required arguments, or code
