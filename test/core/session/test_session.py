@@ -260,7 +260,7 @@ def _snapshot(directory, stem):
 @pytest.mark.parametrize("backend", ["dbm.dumb", "dbm.gnu"])
 def test_legacy_conversion(tmp_path, backend):
     pytest.importorskip("rotifer.core.session._legacy")
-    pytest.importorskip(backend)
+    pytest.importorskip(backend, exc_type=ImportError)
     old = tmp_path / "old"
     _make_shelve(old, backend)
     before = _snapshot(tmp_path, "old")
