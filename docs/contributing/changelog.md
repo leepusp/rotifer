@@ -36,9 +36,9 @@ The types are listed in the order they appear in a release.
 | --- | --- | --- |
 | `breaking` | Upgrade notes | Can break existing code or scripts. MUST say what to do instead. |
 | `results` | Changed results | Same input, different output. MUST name the function or tool and how results differ. |
-| `added` | Added | New features. |
+| `added` | Added | New features. A provisional item says so and names the ADR that will settle it (see {doc}`/adr/0001-compatibility-and-deprecation`). |
 | `changed` | Changed | Non-breaking behaviour changes. |
-| `deprecated` | Deprecated | MUST name the replacement and say it will be removed in the next release. |
+| `deprecated` | Deprecated | MUST name the replacement and the release that removes it (see {doc}`/adr/0001-compatibility-and-deprecation`). |
 | `removed` | Removed | Things removed after their deprecation release. |
 | `fixed` | Fixed | Bug fixes that do not change results. |
 | `security` | Security | Vulnerability fixes. |
