@@ -3,7 +3,7 @@
 This directory freezes the output of ROTIFER's Perl command line tools
 (`bin/*`, `perl/lib`) on fixed inputs, recorded **before** they were
 replaced by Python. The Python replacements must reproduce these files
-byte for byte; see `test/golden.py` for the test helper.
+byte for byte; see `test/_golden.py` for the test helper.
 
 ## Layout
 

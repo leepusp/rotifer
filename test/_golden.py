@@ -14,12 +14,8 @@ import subprocess
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
-LIB = os.path.join(REPO, "lib")
 GOLDEN = os.path.join(REPO, "test", "data", "golden")
 INPUTS = os.path.join(GOLDEN, "inputs")
-
-if LIB not in sys.path:
-    sys.path.insert(0, LIB)
 
 def cases(command):
     """

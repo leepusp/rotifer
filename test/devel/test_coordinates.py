@@ -178,12 +178,14 @@ class TestAddCoordinates:
 
 
 class TestExtendAln:
+    @pytest.mark.requires_program('famsa')
     def test_extends_by_exactly_the_requested_residues(self, aligned):
         aln, full = aligned
         e = ungapped(rdag.extend_aln(aln, n_terminal=3, c_terminal=3, full_length_seqobj=full))
         assert e['p1'] == FULL[11 - 3 - 1:20 + 3]   # HIJ ... TUVW
         assert e['p2'] == FULL[0:10 + 3]            # capped at residue 1
 
+    @pytest.mark.requires_program('famsa')
     def test_sequences_not_extended_keep_their_start(self, aligned):
         aln, full = aligned
         e = ungapped(rdag.extend_aln(aln, n_terminal=3, c_terminal=0, n_term_list=['p1'], full_length_seqobj=full))
@@ -210,6 +212,7 @@ class TestExtendAln:
         assert e.df.id.tolist() == ['p1']
         assert 'missing the coordinates  p2' in caplog.text
 
+    @pytest.mark.requires_program('famsa')
     def test_two_fragments_of_one_protein_are_both_kept(self):
         full = seqobj(['p1'], [FULL])
         aln = seqobj(['p1', 'p1'], ['KLMNOPQRST', 'efghijklmn'])
@@ -222,28 +225,37 @@ class TestExtendAln:
 class FakeHmmer:
     """Stand-in for the HMMER commands split_by_model runs through Popen.
 
-    hmmsearch and the hmmer2table pipeline aren't needed to test the slicing:
-    the pipeline's output file gets a fixed domain table instead. Any other
-    command (the alignment that follows) runs for real.
+    HMMER isn't needed to test the slicing: the hmmsearch report that
+    split_by_model reads with rotifer.io.hmmer.read_hmmer gets a minimal
+    report with one domain of p1, on residues 11-20. Any other command (the
+    alignment that follows) runs for real.
     """
-    table = 'ID\tdomain\tstart\tend\tevalue\np1\tmodel\t11\t20\t1e-10\n'
+    report = (
+        '# hmmsearch :: search profile(s) against a sequence database\n'
+        'Query:       model  [M=10]\n'
+        'Domain annotation for each sequence (and alignments):\n'
+        '>> p1\n'
+        '   1 !   30.0   0.1   1e-10   1e-10    1   10 []   11   20 ..   11   20 .. 0.95\n'
+        '//\n'
+    )
     real_popen = subprocess.Popen
 
     def __new__(cls, command, *args, **kwargs):
-        if not (isinstance(command, str) and re.match(r'(hmmsearch|hmmbuild|\S*hmmer2table) ', command)):
+        if not (isinstance(command, str) and re.match(r'(hmmsearch|hmmbuild) ', command)):
             return cls.real_popen(command, *args, **kwargs)
         return super().__new__(cls)
 
     def __init__(self, command, *args, **kwargs):
-        target = re.search(r'> (\S*hhsearch_table)', command)
+        target = re.search(r'> (\S*hhsearch_r)\b', command)
         if target:
             with open(target.group(1), 'w') as out:
-                out.write(self.table)
+                out.write(self.report)
 
     def communicate(self, *args, **kwargs):
         return (b'', b'')
 
 
+@pytest.mark.requires_program('famsa')
 def test_split_by_model_keeps_the_first_residue(monkeypatch):
     monkeypatch.setattr(subprocess, 'Popen', FakeHmmer)
     domains = rdag.split_by_model(seqobj(['p1'], [FULL]), 'model.hmm')

@@ -7,6 +7,8 @@ contributors sending patches.
 - {doc}`documentation/index` covers writing docstrings, building the
   site locally, the design system that keeps it consistent, and a
   FAQ on which file controls which part of the site.
+- {doc}`testing` says where tests go, how to write them and what CI
+  checks before a pull request can merge.
 - {doc}`changelog` says when a pull request needs a changelog entry
   and how to write one.
 - {doc}`releasing` is the release checklist for maintainers.
@@ -17,6 +19,7 @@ contributors sending patches.
 :hidden:
 
 documentation/index
+testing
 changelog
 releasing
 adr

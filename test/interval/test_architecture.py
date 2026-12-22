@@ -10,7 +10,7 @@ import os
 
 import pytest
 
-import golden
+import _golden as golden
 from rotifer.interval import architecture as arch
 from rotifer.io.hmmer import read_hmmer
 from rotifer.io.phobius import read_phobius
