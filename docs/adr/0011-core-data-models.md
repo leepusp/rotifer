@@ -28,146 +28,279 @@ for every point below.
   its letters). Tables are joined by accession strings stored under
   seven different column names.
 - **No schema.** Column lists are scattered constants, copied in
-  places, mostly without types, and never checked.
+  places, mostly without types, and never checked. Some columns change
+  meaning silently: `plen` is a protein length for CDS rows and a
+  nucleotide length for the rest; `origin` means one thing per feature
+  and another per block.
 - **Models do too much.** `sequence` has 52 methods and opens two NCBI
   connections each time it is created; `NeighborhoodDF` mixes data,
   analyses, text output and annotation.
 - **Subclassing pandas leaks.** Every slice, merge or concat of a
   `NeighborhoodDF` still says it is one, even when its required columns
-  are gone: it inherits behaviour that does not fit it. `add_features`
-  already broke under pandas 3.
+  are gone. `add_features` already broke under pandas 3.
 - **Wrong dependency direction.** Library modules import unstable
   `devel/beta` code, and the model layer imports personal `devel/alpha`
   code.
-- **No columnar layout**, and no model for structures, embeddings or
-  protein families.
+- **No columnar layout**, and no model for structures, embeddings,
+  families or trees.
 
 ROTIFER's principles add constraints: instant operations, data that Rust
-can read without copying, zero-effort interop, and each operation
-defined once.
+can read without copying, zero-effort interop, each operation defined
+once, and existing scripts and notebooks must keep working through the
+change.
 
 ## Decision
 
 The design follows the GoF principle *favor object composition over
-class inheritance*: data stays plain, and behaviour comes from outside
-it.
+class inheritance*: data stays in plain tables, and behaviour comes from
+functions outside them.
 
-1. **New models are plain pandas DataFrames with a declared schema**
-   (option C in #105). New code defines no DataFrame subclasses and no
-   classes that wrap a DataFrame.
+### Shape and storage
+
+1. **Models are plain pandas DataFrames with a declared schema**
+   (option C in #105). New code defines no class that subclasses a
+   DataFrame or forwards pandas operations. One exception: a simple
+   container that keeps related tables together and cannot be changed
+   after it is made. `Alignment(sequences, column_annotations)` is one:
+   `aln[rows, 40:180]` slices both tables together, `len(aln)` counts
+   sequences, and it shows itself in notebooks.
 2. **Schemas are declared once**, in a new package `rotifer.models`, as
-   Arrow schemas: each column's name, type, and whether it is required
-   and may be empty. `rotifer.models.validate(df, kind)` raises
-   `SchemaError` listing every problem. Cursors and parsers call it on
-   the tables they return, and tests call it on every model they build;
-   ordinary operations do not, so checking adds no cost to them.
-3. **Every column uses an Arrow-backed pandas type**
-   (`pd.ArrowDtype`, as produced by `dtype_backend="pyarrow"`), never
-   Python objects. Tables then convert to Arrow, Parquet, Polars,
-   DuckDB, R and Rust without copying or conversion code.
-4. **Every sequence has a fingerprint**, in a column `fingerprint`:
-   the GA4GH refget digest `sha512t24u` (SHA-512 cut to 24 bytes, in
-   URL-safe base64), written as `SQ.` plus the digest, as GA4GH VRS does
-   in its `ga4gh:SQ.…` identifiers. Before hashing, ROTIFER applies its
-   own normalisation: upper case, gaps (`-`, `.`) removed and a final
-   `*` removed. A3M input is normalised from its aligned form, so its
-   lower-case insert marks do not change the fingerprint. Accessions
-   stay in their own column. `rotifer.models.fingerprint` computes it.
-5. **Four model kinds come first**: `features` (genome features:
-   today's `NeighborhoodDF` columns plus `fingerprint`), `sequences`
-   (one row per sequence, aligned or not), `column_annotations`
-   (per-position annotations of an alignment, in their own table
-   instead of mixed in with sequences) and `hits` (search results, with
-   one set of names for query, target, coordinates, E-value and score).
-   `structures`, `embeddings` and `families` follow the same rules and
-   join through `fingerprint`; large data such as structure files is
-   stored by location and loaded on demand. Each schema's exact columns
-   are reviewed in the pull request that adds it.
-6. **Behaviour lives in functions** in the domain modules, for example
-   `rotifer.genome.neighbors(features, ...)`, which take and return model
-   tables. One pandas accessor, `df.rotifer`, offers the same functions
-   as methods and holds no logic of its own, so each operation is
-   defined once.
-7. **Models depend on nothing else in ROTIFER.** `rotifer.models`
-   imports only pandas and pyarrow, never cursors, pipelines or `devel`
-   code, and touches no files when imported. This requires #150, since
-   importing `rotifer` creates `~/.rotifer` today. Cursors and parsers
-   produce models; models never fetch data.
-8. **Annotation is a function**, `annotate`, that picks its method from
-   a declared table of annotators (GoF *Strategy*) instead of looking up
-   a name in `devel` code. Its interface is settled in #181.
-9. **Conversions to other libraries are adapters** (GoF *Adapter*):
-   one module per library under `rotifer.interop`, importing that
-   library only when called, each with a round-trip test (#116).
-10. **Old models keep working for one deprecation period**, as set by
-    ADR 0001 (in preparation under #55). `NeighborhoodDF` stays a
-    DataFrame subclass and `sequence` stays a wrapper, so existing code
-    and `isinstance` checks still work; their methods call the new
-    functions and warn, naming their deprecation issue. Cursors keep
-    returning `NeighborhoodDF` until #110 switches them to `features`.
-    `MSA` is deprecated, and its conservation scores become functions on
-    `sequences`.
+   Arrow schemas: each column's name, type, meaning, whether it is
+   required and whether it may be empty, plus the coordinate convention
+   as metadata. Schemas are *open*: extra columns (a `pfam` or `cluster`
+   column) pass through every function untouched.
+3. **In memory, tables are ordinary pandas tables. When data is
+   saved, checked or passed to another tool, it must match the declared
+   Arrow format.** A prototype on a 1-million-row genome
+   table showed that Arrow types in memory change results silently
+   (`df[df.taxid != 562]` drops rows with a missing `taxid`), break
+   common idioms (`if row.plen > 100`, `.values`, `np.histogram`) and
+   crash `neighbors`, for little gain: pandas 3 already keeps text in
+   Arrow, so memory fell only from 138 to 119 MiB, while sorting was 2×
+   slower. Converting to Arrow when a table is saved, checked or handed
+   to Polars, DuckDB, R or Rust costs about 10 ms per million rows.
+   Functions also accept Arrow-typed input.
+4. **pyarrow becomes a required dependency**, because schemas, Parquet
+   and the conversion above all need it (this needs approval, see
+   Consequences).
 
-As Fowler's *Refactoring* asks, each migration starts with tests that
-fix today's behaviour and proceeds in small steps that keep them
-passing.
+### Identity
+
+5. **Every sequence has a fingerprint**: a short code computed from
+   its letters with the GA4GH refget standard, so the same letters
+   always give the same code. Technically it is the `sha512t24u` digest
+   (SHA-512 cut to 24 bytes, in URL-safe base64) of the *normalised*
+   sequence, written as `SQ.` plus the digest, as GA4GH VRS does. ROTIFER's normalisation: upper case, gaps (`-`, `.`) removed,
+   a final `*` removed; tests cover sequences with and without `*`.
+   `rotifer.models.fingerprint` computes it (about 1.5 µs per protein).
+   MD5 and CRC64, which UniParc and UniProt use, are computed by
+   adapters when needed, with the normalisation those databases expect
+   (the existing UniProt lookup in `db/methods.py` uses upper case
+   only).
+6. **Columns are named by role**: `fingerprint` is the key of
+   `sequences`; `protein_fingerprint` in `features` is the encoded
+   protein (empty when there is none) and is computed when the genome is
+   parsed, from the translation; `nucleotide_fingerprint` (optional) is
+   the contig. When a GenBank record has no `translation`, the parser
+   already translates the CDS and uses that; rows that carry no
+   sequence (SQLite cursor rows, GFF without FASTA) leave it empty until
+   a sequence cursor fills it. `query_fingerprint` and `target_fingerprint` are optional
+   in `hits`. A fragment (a trimmed region or a domain) carries
+   `source_fingerprint`, `start` and `end`, so it still joins to its
+   protein.
+7. **`molecule` is required and never empty** in `sequences`
+   (`protein`, `dna`, `rna`). It is not part of the digest, so refget
+   stays compatible; the key is the pair (`fingerprint`, `molecule`),
+   because a protein `ACGT` and a DNA `ACGT` share a digest. Joins on
+   fingerprints go through `rotifer.models.join`, which matches both.
+
+### Model kinds
+
+8. **`features`**: one row per genome feature, with today's
+   `NeighborhoodDF` columns in today's order and new columns appended.
+   As today, a spliced or joined feature is one row from its first to
+   its last base, and only a feature that runs across the origin of a
+   circular contig is split into two rows, each with start ≤ end and
+   linked by (`assembly`, `nucleotide`, `internal_id`);
+   `wraps_origin(features)` finds them. Coordinates are 1-based and
+   closed (as in GenBank); `strand` is 1, -1 or 0 (unknown), and
+   adapters convert to other conventions. In the schema, `query` (the
+   anchor flag) keeps its name and is boolean, as is `is_fragment`;
+   cursors keep writing them as 0 and 1 (Decision 19), and `conform`
+   converts. `plen` keeps its current meaning, documented in the schema
+   (protein length for CDS, summed length of the parts otherwise);
+   `protein_length()` and `span_length()` (first to last base) give the
+   two meanings separately.
+9. **`neighborhoods`** extends `features` with the block columns:
+   `block_id` (an integer), `is_fragment` (boolean) and `block_origin`
+   (0: the block does not cross the origin; 1: it crosses it; 2: it
+   covers the whole contig). `block_origin` is today's `origin` as
+   `neighbors()` rewrites it per block; the per-feature `origin` the
+   parser writes is replaced by `wraps_origin()`. There is no separate neighborhood
+   class: a neighborhood is a features table with block columns.
+10. **`sequences`** (one row per sequence: `id`, `fingerprint`,
+    `molecule`, `sequence`, `description`, plus any extra columns) and
+    **`column_annotations`** (per-position annotations of an
+    alignment, such as a consensus or secondary structure).
+11. **`hits`** (search results) use the names of the widely used m8
+    table: `query_id`, `target_id`, `query_start`, `query_end`,
+    `target_start`, `target_end`, plus `program` and `protein_side`,
+    which the reader sets (hmmscan: the query is the protein; hmmsearch:
+    the target is). Domain and full-sequence E-values stay in separate
+    columns; envelope coordinates and probabilities are kept.
+   `join(hits, features)` matches the protein side (`query_id` or
+   `target_id`, chosen by `protein_side`) to `features.pid`, or uses the
+   fingerprints when both tables have them; it raises if `protein_side`
+   is missing. Today's parsers keep their current column names during
+   the deprecation period; the new names come through `rotifer.io.read`,
+   and each rename is a row of the migration table (Decision 20).
+12. **Later kinds, same rules**: `structures` (stored by file location,
+    loaded on demand), `embeddings` (an identifier table plus a numeric
+    array in memory, a fixed-size list in Parquet), `families`,
+    `trees` (`tree_id`, `newick`, `rooted`, `source`) and `tree_leaves`
+    (`tree_id`, `leaf_label`, accession, fingerprint); an edge table
+    for Rust and R waits until something needs it. Each schema's
+    exact columns are reviewed in the pull request that adds it.
+
+### Behaviour
+
+13. **Functions are the API.** For example
+    `rotifer.genome.neighbors(features, ...)`,
+    `rotifer.genome.compact(neighborhoods, annotation=...)`,
+    `rotifer.seq.align(sequences) -> Alignment` and
+    `rotifer.models.join(hits, features)` take and return tables.
+    Each function checks on entry that the columns it needs are there.
+    Functions return data and never display it: showing a result is a
+    separate function, and display never writes into a model table.
+14. **One registry lists every operation.** The accessor `df.rotifer`
+    (so `ndf.rotifer.neighbors()` works in notebooks), the command line
+    and later the app and AI tools are all generated from it, so each
+    operation is defined once. A table's kind is never inferred from
+    `df.attrs`, which pandas drops in some operations.
+15. **`rotifer.models` depends on nothing else in ROTIFER** and touches
+    no files when imported (this requires #150). Cursors and parsers
+    produce models; models never fetch data.
+16. **Annotation is a function**, `annotate`, which looks up the
+    method you ask for in a fixed list of available annotation methods
+    (GoF *Strategy*). Its interface
+    is settled in #181.
+17. **Checking**: `conform(df, kind)` converts a table to its schema
+    (filling missing flags with False) or raises `SchemaError` listing
+    every problem. In tests, a shared fixture applied automatically
+    validates every model a test builds; there is no runtime "strict"
+    switch.
+18. **Reading, writing and other tools**: `rotifer.io.read(path,
+    format)` and `write(table, path, format)`, with the format always
+    given. `write_tables(dir, **tables)` and `read_tables(dir)` save a
+    set of tables as Parquet files plus a manifest of schema versions
+    and coordinate convention; reading checks the versions and never
+    guesses. The session system (#139) uses this format. Conversions to
+    other libraries are adapters (GoF *Adapter*) under
+    `rotifer.interop`, one module per library, each with a round-trip
+    test (#116).
+
+### Transition
+
+19. **Nothing a user calls today breaks during the deprecation period**
+    set by ADR 0001 (in preparation under #55):
+    - cursors keep returning `NeighborhoodDF` and `SeqRecord`, with the
+      old column order and types; new columns are only appended;
+    - `NeighborhoodDF` and `sequence` keep their methods, which call the
+      new functions, return the old type and types, and issue one
+      `FutureWarning` per method per session that points at the user's
+      own line and gives the replacement in full;
+    - `NeighborhoodDF.from_features(t)` turns a new table back into the
+      old class with its old types, and is removed with the class;
+    - old methods that display something today, such as
+      `compact_neighborhood` in Jupyter, keep doing so, by calling the
+      new function and then the separate display function;
+    - `MSA` is deprecated; its conservation scores become functions.
+20. **Migration is proven, not promised.** Before a method is rewired,
+    an equivalence test on golden data shows the new function gives the
+    same table. The migration guide is a table of old and new snippets,
+    and every row is run in CI.
 
 ## Alternatives considered
 
-- **A: subclass DataFrame everywhere.** Familiar, with methods on the
-  table. Rejected: results keep the type after losing required
-  columns, pandas upgrades break the subclass hooks, and Rust or Polars
-  cannot use the subclass.
-- **B: wrap a DataFrame in a class.** Keeps rules inside one object.
-  Rejected: every pandas operation must be forwarded, or users reach
-  into `.df`, and every boundary needs a conversion.
-- **Arrow tables or Polars as the main type.** Fastest and closest to
-  Rust, but lab users and existing code work in pandas. Decision 3 keeps
-  the data one step from them.
-- **A schema library such as pandera.** Richer checks, but a new
-  dependency without Arrow types; Arrow schemas already say what is
-  needed.
-- **Do nothing.** Every new model keeps needing its own conversion
-  code, and the cursors, engine and Atlas build on shapes known to
-  break.
+- **A: subclass DataFrame everywhere.** Rejected: a table still claims
+  to be a neighborhood after losing needed columns, pandas updates can
+  break it, and Rust or Polars cannot use it.
+- **B: wrap a DataFrame in a class.** Rejected: every pandas operation
+  must be forwarded, or users reach into `.df`.
+- **Arrow types in memory everywhere.** Rejected after the prototype in
+  Decision 3.
+- **pyarrow optional.** Rejected: without it there is no Parquet and no
+  single schema object, so schemas would be declared twice.
+- **Polars as the main type.** Fast and close to Rust, but lab code is
+  pandas; Decision 3 keeps the data one conversion away.
+- **A schema library such as pandera.** A further dependency, without
+  Arrow types.
+- **A switch for new output** (`model=True` or a setting). Rejected:
+  `conform(ndf, 'features')` already turns any `NeighborhoodDF` into a
+  valid `features` table, so there is nothing to opt into, and a setting would make one script behave
+  differently on two machines.
+- **Do nothing.** The cursors, engine and Atlas would build on shapes
+  known to break.
 
 ## Consequences
 
+What users write, before and after:
+
+| Task | Today | Proposed |
+|---|---|---|
+| Neighborhoods | `ndf.neighbors(before=3, after=3).compact_neighborhood(annotation='pfam')` | `compact(neighbors(ndf, before=3, after=3), annotation='pfam')`, or `ndf.rotifer.neighbors(...)`; the old call still works, with a warning |
+| Family | `aln = sequence(accs); aln.align(); aln.slice(...)` | `aln = align(read('fam.fa', 'fasta')); aln[:, 40:180]` |
+| Hits in context | `ndf.merge(read_hmmer(f), left_on='pid', right_on='sequence')` | `join(read(f, 'hmmer'), ndf)` |
+
+Functions are shown without their module (`rotifer.io.read`,
+`rotifer.genome.neighbors`, `rotifer.genome.compact`, `rotifer.seq.align`,
+`rotifer.models.join`).
+| Save and reload | pickle, or Parquet that loses the class | `write_tables('run1/', features=ndf, hits=h)`; `read_tables('run1/')` returns plain tables |
+
 - Easier: one way to build, check, save and convert every model; joins
-  across tables through `fingerprint`; other tools read the data as it
-  is; pandas upgrades no longer break the models.
-- Harder: model rules are checked when tables are validated, not on
-  every operation; `ndf.neighbors()` becomes
-  `rotifer.genome.neighbors(ndf)` or `ndf.rotifer.neighbors()`.
-- New dependency: pyarrow moves from an optional extra to a required
-  dependency, which needs maintainer approval.
-- Compatibility and changelog: `added` for `rotifer.models` and the
-  new functions, `deprecated` for the old classes, `breaking` only when
-  they are removed, each removal under its own issue in #104.
-- Follow-up: one pull request per schema and its migration; `sequence`
-  moves into the library (#105); cursors return models (#110); adapters
-  (#116); annotation (#181).
+  across tables by fingerprint; Parquet, Polars, DuckDB, R and Rust read
+  saved data as it is.
+- Harder: rules are checked by `conform` and tests, not on every
+  operation.
+- Interop, expected: full with Arrow, Parquet, Polars, DuckDB and R
+  (`arrow` package); good with Biopython, which needs `molecule`;
+  limited for GFF3 and GenBank *writing*, which lose the gene–mRNA
+  hierarchy and qualifiers that `features` does not keep (adapters say
+  so); refget/VRS for contigs, MD5/CRC64 for protein databases; trees
+  through the ete3, Biopython, DendroPy and ape adapters.
+- New dependency: pyarrow moves from an optional extra to required.
+- Changelog: `added` for new modules and functions, `deprecated` for
+  the old classes, `breaking` only at removal, each removal under its
+  own issue in #104. At removal, two stored columns replace `plen` in one step:
+  `protein_length` and `feature_length` (summed length of the parts,
+  computed by the parser, which is not the same as `span_length()` for
+  spliced features). Release notes
+  say that `to_csv` of cursor output gains columns at the end.
+- Tests: a shared fixture validates every model a test builds, and
+  gives each public function and method that takes a table, legacy
+  methods included, one test with Arrow-typed input; an idiom suite pins
+  everyday pandas behaviour.
 
 ## Validation
 
 This decision can change scientific results.
 
 1. **Before acceptance: prototypes** (#105). Options A, B and C are
-   built for `features` and `sequences` and measured on the same two
-   inputs, a few genomes saved as golden data (`test/` has none yet)
-   and a sample of 1,000 genomes: time
-   to build from `SeqRecord`s, `neighbors`, `compact_neighborhood`,
-   filter, merge, concat, and Parquet write and read; peak memory;
-   conversion to Biopython and Polars; and behaviour on the next pandas
-   pre-release. Each timing is the median of at least five runs. The ADR
-   stands if option C is within 10% of option A in time and memory;
-   otherwise it is revised before acceptance. `fingerprint` must match
-   the published refget test digests.
+   built for `features` and `sequences` and measured on a few genomes
+   saved as golden data (`test/` has none yet) and on a sample of 1,000
+   genomes: build from `SeqRecord`s, `neighbors`, `compact`, filter,
+   merge, concat, Parquet write and read, peak memory, conversion to
+   Biopython and Polars, and the next pandas pre-release. Option C is
+   also run with Arrow types in memory, to confirm Decision 3. Timings are
+   the median of at least five runs. The ADR stands if option C is
+   within 10% of option A in time and memory. The idiom suite (missing
+   values in filters, negated masks, counting genes once across
+   `internal_id`) passes. Fingerprints match the published refget test
+   digests.
 2. **In every migration pull request: equivalence.** The new function
-   returns the same table as the old method on golden data.
-   `compact_neighborhood` and the lineage column already have such
-   tests; `neighbors`, `vicinity` and `sequence` file reading and
-   writing get them first.
+   returns the same table as the old method on golden data that
+   includes an origin-spanning feature, spliced and joined locations,
+   pseudogenes, a frameshift, a plasmid and a GFF without FASTA.
 
 ## References
 
@@ -179,4 +312,4 @@ This decision can change scientific results.
   [GA4GH VRS computed identifiers](https://vrs.ga4gh.org/en/latest/conventions/computed_identifiers.html).
 - [pandas: extending pandas](https://pandas.pydata.org/docs/development/extending.html);
   [Apache Arrow](https://arrow.apache.org/).
-- Issues #55, #96, #104, #105, #110, #116, #150, #181.
+- Issues #55, #96, #104, #105, #110, #116, #139, #150, #181.

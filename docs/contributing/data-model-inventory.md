@@ -101,7 +101,7 @@ ROTIFER already uses all three: A for `NeighborhoodDF` and `MSA`, B for
 
 The main findings, explained in the sections below:
 
-- No sequence has a fingerprint. Tables are joined by accession
+- No model stores a per-sequence fingerprint. Tables are joined by accession
   strings, and the column holding them has a different name in almost
   every table.
 - No schema is written down in one place, and nothing checks one.
@@ -238,6 +238,9 @@ No test covers reading or writing files.
    filter on it (`__len__` does).
 4. *Identity covers the whole set, not each sequence.* `checksum` is an
    MD5 of all sequences together. There is no per-sequence fingerprint.
+   The only per-sequence checksum in the library is the CRC64 that
+   `db/methods.py:544` computes to look a sequence up in UniProt; it is
+   not stored in any model.
 5. *Small bugs found while reading.* A sequence given as a text string
    is named `<_io.StringIO object at …>`, because the name is taken after
    the string is wrapped. `__setitem__` sets object attributes instead
@@ -439,7 +442,7 @@ YAML blocks and block headers.
 | Format | Read | Write | Notes |
 |---|---|---|---|
 | FASTA | yes: `SeqIO` through `genome.io`, `MSA`, cursors; devel: `sequence` | partial: `tools/domains.py:39`, `io.dalidat.dat2fasta`; devel: `sequence.to_file` | |
-| GenBank | yes: `genome.io.parse` → `NeighborhoodDF` | no | Assembly taken from `DBLINK` or the file name. |
+| GenBank | yes: `genome.io.parse` → `SeqRecord`, then `seqrecords_to_dataframe` → `NeighborhoodDF` | no | Assembly taken from `DBLINK` or the file name. |
 | EMBL | partial: any `SeqIO` format passes through `genome.io.parse`; untested | no | |
 | GFF3 | partial: `genome.io.gff` (BCBio) needs a `##FASTA` section and fails with `IndexError` without one | no | |
 | Stockholm, Clustal | devel, untested: format name passed to `SeqIO` by `sequence` | devel: same | |
