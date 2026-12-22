@@ -89,9 +89,11 @@ that happens, stop and ask.
   module or area, and fills the template's sections: **Changed**,
   **Interface changes**, **Review focus**. The PR rules check enforces this.
 - An ADR pull request is reviewed like any other, in a fixed order:
-  @EdwardNSeven reviews first, and @leepbioinfo (the advisor) is requested
-  only after that review. It merges only with the advisor's approval.
-  Do not request the advisor yourself.
+  @EdwardNSeven reviews first. Once his comments are handled, set the
+  ADR's status line to `Accepted` as the last change; the maintainer then
+  requests @leepbioinfo (the advisor), and it merges only with the
+  advisor's approval. Do not request the advisor yourself
+  ([ADR guide](docs/contributing/adr.md)).
 - Open the PR first, then add a changelog fragment
   `changelog.d/<PR>.<type>.md` for any change a user can observe, or write
   "No changelog: <reason>" in the description
