@@ -6,21 +6,23 @@ Contributors add changelog fragments as they work, as described in {doc}`changel
 
 ## When releases happen
 
-Releases happen when ready, with no fixed schedule. Any maintainer MAY propose one by opening an issue titled "Release X.Y.Z".
+ROTIFER releases once a month, on the dates in the roadmap, as decided in {doc}`/adr/0002-branching-and-monthly-releases`. A release ships whatever is merged into its release branch by its release date; nothing waits for a feature, and a pull request that is not merged in time goes into the next release. A release is only delayed when the release branch fails the CI gate.
+
+Three days before the release date the release manager tags a release candidate, `vX.Y.Zrc1`, on the release branch. From then until the release only fixes merge.
 
 ## Version numbers and tags
 
-Versions follow [SemVer](https://semver.org) and are written as [PEP 440](https://peps.python.org/pep-0440/) versions. What counts as a breaking change, and how long a deprecation lasts, is set out in [Compatibility and deprecation](https://leepusp.github.io/rotifer/contributing/compatibility.html).
+Versions follow [SemVer](https://semver.org) and are written as [PEP 440](https://peps.python.org/pep-0440/) versions. What counts as a breaking change, and how long a deprecation lasts, is set out in {doc}`/adr/0001-compatibility-and-deprecation`.
 
 Tags are `vMAJOR.MINOR.PATCH`, and pre-releases are `vX.Y.ZrcN`. The old tag style `v.0.1.0.a` is not used again.
 
-The version is set in one place: `setup.py` today, and `pyproject.toml` once packaging moves there.
+The version is set in one place: the `version` field of `pyproject.toml`.
 
 ## The release branch
 
 Every change goes into a release branch before it reaches `master`. Each release has its own branch, `release/X.Y.Z`, created from `master` when work on that release begins. Pull requests for the release MUST target that branch, not `master`, and are merged into it as they are approved.
 
-`master` only receives release branches, so it always holds the latest release. Maintainers MAY commit small changes to the contribution docs directly to `master`; when they do, they merge `master` into the open release branch.
+`master` only receives release branches, so it always holds the latest release. Nobody pushes to it directly.
 
 To open the branch for the next release:
 
@@ -35,7 +37,7 @@ A pull request opened before the branch existed, or against the wrong base, is m
 
 ## Release steps
 
-When everything planned for the release is merged into `release/X.Y.Z`:
+On the release date:
 
 1. Update the release branch.
 
@@ -44,7 +46,7 @@ When everything planned for the release is merged into `release/X.Y.Z`:
    git pull
    ```
 
-2. Set the new version in `setup.py`.
+2. Set the new version in `pyproject.toml`.
 
 3. Build the changelog section. This writes `CHANGELOG.md` and deletes the fragments. Preview it first with `--draft`.
 
@@ -61,13 +63,13 @@ When everything planned for the release is merged into `release/X.Y.Z`:
 
 5. Check the deprecations, as described in the next section.
 
-6. Open the release pull request, from `release/X.Y.Z` into `master`. It needs one maintainer approval. The reviewer checks that every `breaking`, `results` and `deprecated` entry says what to do, and that items deprecated in the previous release are removed or have a recorded extension.
+6. Open the release pull request, from `release/X.Y.Z` into `master`. The advisor reviews it. The reviewer checks that every `breaking`, `results` and `deprecated` entry says what to do, and that items deprecated in the previous release are removed or have a recorded extension.
 
    ```bash
    gh pr create --base master --head release/X.Y.Z --title "Release X.Y.Z"
    ```
 
-   Merge it without squashing (a merge commit or a rebase), so that every pull request keeps its own commit on `master`.
+   Merge it by rebase, not squash, so that every pull request keeps its own commit on `master`. Merge commits are not allowed, because `master` keeps a linear history.
 
 7. After the merge, tag the merge result on `master` and push the tag.
 
@@ -84,19 +86,28 @@ When everything planned for the release is merged into `release/X.Y.Z`:
    gh release create vX.Y.Z --title "ROTIFER X.Y.Z" --notes-file <section>
    ```
 
-9. Open the branch for the next release, as described under "The release branch" above, and delete `release/X.Y.Z`.
+9. Open the branch for the next release, as described under "The release branch" above. Retarget every open pull request from `release/X.Y.Z` to the new branch, and only then delete `release/X.Y.Z`: GitHub closes pull requests whose base branch is deleted.
+
+   ```bash
+   gh pr list --base release/X.Y.Z --json number --jq '.[].number' |
+     xargs -I{} gh pr edit {} --base release/X.Y+1.0
+   ```
+
+## PATCH releases
+
+An urgent fix to a published release does not wait for the next monthly release. Create `release/X.Y.(Z+1)` from the `vX.Y.Z` tag, merge the fix into it through a pull request, and follow the release steps above. Then bring the fix into the open release branch with another pull request. PATCH releases never deprecate or remove anything.
 
 ## Removing deprecations due in this release
 
-A deprecated item spends exactly one release deprecated and is removed in the next one. Before the release, find what is due:
+A deprecated item spends one release deprecated, counted from the first published release that contains its warning, and is removed in the next MINOR release. From 1.0 on, removals happen only in MAJOR releases. Each warning names the release that removes it. The full rule is {doc}`/adr/0001-compatibility-and-deprecation`. Before the release, find what is due:
 
 ```bash
-grep -rn "DeprecationWarning" lib bin
+grep -rn "removed in ROTIFER X.Y.Z" lib bin
 ```
 
-Compare the result with the Deprecated section of the previous release in `CHANGELOG.md`. Every item listed there MUST be removed in this release, and each removal gets a `removed` fragment.
+Compare the result with the Deprecated section of the previous release in `CHANGELOG.md`. Every item listed there MUST be removed in this release, and each removal gets a `removed` fragment and closes its tracking issue.
 
-Only in extraordinary circumstances MAY maintainers keep an item longer. The reason MUST be recorded in the Deprecated section of the release that keeps it.
+Maintainers MAY keep an item longer only when its removal would break a published pipeline with no replacement, or is blocked by work outside the deprecation. The reason and the new removal version MUST be recorded in the Deprecated section of the release that keeps it.
 
 ## Yanking a release
 
