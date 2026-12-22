@@ -58,7 +58,7 @@ pick only the groups you need instead (e.g. `rotifer[seq,db]`):
 
 | extra | for |
 |-------|-----|
-| `seq` | `rotifer.seq`, `rotifer.genome` |
+| `seq` | `rotifer.seq`, `rotifer.genome`, `rotifer.pandas` |
 | `db` | `rotifer.db`, `rotifer.alchemy` |
 | `viz` | `rotifer.cluster` and plots |
 | `network` | neighborhood graphs in `rotifer.genome` |

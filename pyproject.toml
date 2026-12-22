@@ -31,9 +31,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# rotifer.seq, rotifer.genome
+# rotifer.seq, rotifer.genome, rotifer.pandas
 seq = [
     "biopython",
+    "pyarrow",     # rotifer.pandas (padding and block reports)
     "bcbio-gff",   # rotifer.genome.io (GFF)
     "matplotlib",  # rotifer.seq.alignment, at import
     "seaborn",     # rotifer.seq.alignment, at import
@@ -42,7 +43,7 @@ seq = [
 db = [
     "biopython",           # rotifer.db.ncbi, rotifer.db.local, rotifer.db.uniprot.webapi
     "requests",            # rotifer.db.uniprot.webapi
-    "pyarrow",             # rotifer.db.uniprot.mirror, rotifer.pandas.yaml_blocks
+    "pyarrow",             # rotifer.db.uniprot.mirror
     "clickhouse-connect",  # rotifer.db.sql.clickhouse
     "ete3",                # rotifer.db.local.ete3 (NCBI taxonomy)
     "sqlalchemy<2",        # bin/acc2operon, merge_acc2operon, feed_clickhouse, info_genomes_clickhouse
