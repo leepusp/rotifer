@@ -37,6 +37,7 @@ in ``docs/genome/index.md``.
 """
 
 from collections import OrderedDict
+import numbers
 import warnings
 import numpy as np
 import pandas as pd
@@ -1487,7 +1488,7 @@ class NeighborhoodDF(pd.DataFrame, rotifer.pipeline.Annotatable):
         2       b3  (X, Y, Z)          3       <NA>       <NA>
         3       b4       (A,)          1       <NA>       <NA>
         """
-        if isinstance(column, (int, np.integer)):
+        if isinstance(column, numbers.Real):
             if min_c80e3 is not None:
                 raise TypeError("jaccard got min_c80e3 twice")
             column, min_c80e3 = None, column
@@ -1506,14 +1507,14 @@ class NeighborhoodDF(pd.DataFrame, rotifer.pipeline.Annotatable):
                 FutureWarning, stacklevel=2)
 
         if min_members is None:
-            min_members = 3 if min_c80e3 is None else min_c80e3
+            min_members = 3 if min_c80e3 is None else max(1, min_c80e3)
         out = self._jaccard('c80e3' if column is None else column,
                             min_members, min_jaccard, seed)
         if old_columns:
             out['vizi'] = [str(set(m)) for m in out.members]
             out['vc'] = out.n_members
-            out['nei_c'] = out.community.astype('float64')
-            out['ncc'] = out.component.astype('float64')
+            for old, new in (('nei_c', 'community'), ('ncc', 'component')):
+                out[old] = out[new].astype('float64' if out[new].hasnans else 'int64')
         return out
 
     def _jaccard(self, column, min_members, min_jaccard, seed):
@@ -1537,7 +1538,7 @@ class NeighborhoodDF(pd.DataFrame, rotifer.pipeline.Annotatable):
         cols = ['block_id', 'members', 'n_members', 'community', 'component']
         sets = {}
         for bid, values in self[['block_id', column]].groupby('block_id', sort=False)[column]:
-            sets[bid] = tuple(sorted(values.dropna().unique()))
+            sets[bid] = tuple(sorted(values.dropna().unique().tolist()))
         out = pd.DataFrame({
             'block_id': list(sets),
             'members': pd.Series(list(sets.values()), dtype=object),
