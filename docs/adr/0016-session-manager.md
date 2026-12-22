@@ -73,7 +73,7 @@ Nothing writes shelve files anymore. A private `_legacy.py` reads old shelve fil
 
 ### Plugins
 
-Codec registration through entry points (group `rotifer.session.codecs`) waits for the pyproject packaging in #135. Until then, codecs register in code.
+Codec registration through entry points (group `rotifer.session.codecs`) is left for a later change. Until then, codecs register in code.
 
 ## Consequences
 
@@ -93,7 +93,7 @@ What it costs:
 - Parquet cannot hold every DataFrame (mixed-type object columns, for example). Those fall back to pickle, so two DataFrames in one session can use different formats.
 - The manifest schema and the codec contract are now public contracts. Both are versioned from v1, and changes need an upgrade path.
 - The sequence class is expected to move out of `rotifer.devel` (#150). Pickles written before the move name the old module path, so the old-path shim has to stay until aliases for the new path are registered in the pickle codec.
-- `filelock` and `cloudpickle` become dependencies, and #135 has to carry them into the new packaging.
+- `filelock` and `cloudpickle` become required dependencies.
 - The legacy reader is temporary code with a fixed removal date.
 
 ## Appendix: Manifest v1
