@@ -59,12 +59,17 @@ network = [
     "networkx",
     "python-louvain",
 ]
+# Saved sessions: rotifer.core.session, save_session, restore_session
+session = [
+    "filelock",     # the session lock
+    "cloudpickle",  # functions and classes defined in __main__
+]
 # Command line tools in bin/
 cli = [
     "argcomplete",
     "prettytable",
 ]
-all = ["rotifer[seq,db,viz,network,cli]"]
+all = ["rotifer[seq,db,viz,network,session,cli]"]
 test = ["pytest"]
 
 # The commands ported from Perl (#138); bin/ links to the same modules

@@ -15,6 +15,7 @@ layout: rotifer-landing
 Documentation <overview>
 install
 db/index
+core/session
 cli/index
 taxonomy/index
 api/index

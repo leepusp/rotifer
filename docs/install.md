@@ -33,7 +33,7 @@ take a while.
 conda create --name rotifer biopython pandas numpy termcolor PyYAML tqdm \
   ipython ascii_graph matplotlib ete3 prettytable seaborn pygraphviz \
   bcbio-gff dash-bio gspread leidenalg igraph networkx oauth2client sqlalchemy \
-  argcomplete perl-bioperl perl-moose perl-ipc-system-simple \
+  argcomplete filelock cloudpickle perl-bioperl perl-moose perl-ipc-system-simple \
   perl-config-any perl-appconfig perl-carp-clan \
   perl-file-which perl-module-list perl-statistics-descriptive perl-yaml \
   hhsuite hmmer mmseqs2 foldseek mafft famsa blast parallel datamash

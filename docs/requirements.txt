@@ -9,3 +9,6 @@ sphinx-datatables>=1.0.0
 numpydoc>=1.10.0
 myst-parser>=5.1.0
 sphinx-autobuild>=2025.8.25
+# The session extra, for the doctest examples of rotifer.core.session
+filelock
+cloudpickle
