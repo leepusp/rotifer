@@ -31,10 +31,12 @@ at the end of each month, v1.0.0 on 2027-08-31 and v2.0.0 on 2027-12-15.
 ## Decision
 
 1. **`master` holds the latest release.** It only receives release
-   branches, through a release pull request. The one exception is the
-   administrators' emergency bypass of the contribution policy (#167); a
-   change made that way is brought into the open release branch through
-   a pull request right after.
+   branches, through a release pull request. Nobody pushes to `master`
+   or to a release branch directly: every change, release steps
+   included, arrives through a pull request. A change that reaches
+   `master` through the administrators' bypass is still a pull request,
+   and is brought into the open release branch by another pull request
+   right after.
 2. **One open release branch.** Work for the next release goes into
    `release/X.Y.Z`. There is one such branch at a time, except while a
    PATCH release is being prepared (point 7).
@@ -57,14 +59,14 @@ at the end of each month, v1.0.0 on 2027-08-31 and v2.0.0 on 2027-12-15.
    the gate is green again.
 5. **Release candidate.** Three days before the release date the
    release manager sets the version to `X.Y.Zrc1` in `pyproject.toml`
-   and tags `vX.Y.Zrc1` on the release branch; once release automation
+   through a pull request into the release branch, and tags `vX.Y.Zrc1`
+   on the merged commit; once release automation
    exists (#102) it is published as a pre-release. The candidate is the
    feature cut-off: after it only fixes merge, and each fix that needs
    testing gets the next candidate (`rc2`, ...).
 6. **Cutting the release.** The release manager sets the version in
-   `pyproject.toml` and builds the changelog with towncrier, committing
-   both directly on the release branch (the only direct commits it
-   receives), and opens the release pull request from `release/X.Y.Z`
+   `pyproject.toml` and builds the changelog with towncrier in one
+   pull request into the release branch, and then opens the release pull request from `release/X.Y.Z`
    into `master`. It needs one approval, from the project's advisor,
    Robson F. de Souza. It is merged with a merge commit, so the release
    branch's commits, with the release candidate tags on them, reach

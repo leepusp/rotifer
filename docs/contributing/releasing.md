@@ -12,8 +12,8 @@ ROTIFER releases once a month, on the dates listed in {doc}`/adr/0002-branching-
 
 Three days before the release date:
 
-1. Set the version to `X.Y.Zrc1` in `pyproject.toml` and commit it on the release branch.
-2. Tag the commit and push the tag.
+1. Set the version to `X.Y.Zrc1` in `pyproject.toml` in a pull request into the release branch, and merge it.
+2. Tag the merged commit on the release branch and push the tag. Only admins can create `v*` tags.
 
    ```bash
    git tag -a vX.Y.Zrc1 -m "ROTIFER X.Y.Z release candidate 1"
@@ -34,7 +34,7 @@ The version is set in one place: the `version` field of `pyproject.toml`.
 
 Every change goes into a release branch before it reaches `master`. Each release has its own branch, `release/X.Y.Z`, created from `master` when work on that release begins. Pull requests for the release MUST target that branch, not `master`, and are merged into it as they are approved.
 
-`master` only receives release branches, so it always holds the latest release. The only other way a change reaches `master` is the administrators' emergency bypass, and such a change is then brought into the open release branch through a pull request.
+`master` only receives release branches, so it always holds the latest release. Nobody pushes to `master` or to a release branch directly: every change, including the release steps below, goes through a pull request. A change that reaches `master` through the administrators' bypass is then brought into the open release branch through another pull request.
 
 To open the branch for the next release:
 
@@ -49,13 +49,14 @@ A pull request opened before the branch existed, or against the wrong base, is m
 
 ## Release steps
 
-On the release date the release manager makes the commits in steps 2 to 4 directly on the release branch; they are reviewed in the release pull request (step 6).
+On the release date the release manager makes steps 2 to 4 on a branch `chore/release-X.Y.Z` and merges them into the release branch through a pull request, before opening the release pull request (step 6).
 
-1. Update the release branch.
+1. Update the release branch and start the preparation branch.
 
    ```bash
    git switch release/X.Y.Z
    git pull
+   git switch -c chore/release-X.Y.Z
    ```
 
 2. Set the new version in `pyproject.toml`.
@@ -73,9 +74,9 @@ On the release date the release manager makes the commits in steps 2 to 4 direct
    git shortlog -sn vPREV..HEAD
    ```
 
-5. Check the deprecations, as described in the next section.
+5. Check the deprecations, as described in the next section. Then open the pull request from `chore/release-X.Y.Z` into `release/X.Y.Z` and merge it once it is approved and green.
 
-6. Open the release pull request, from `release/X.Y.Z` into `master`. It needs one approval, from the project's advisor. The reviewer checks that every `breaking`, `results` and `deprecated` entry says what to do, and that items deprecated in the previous release are removed or have a recorded extension.
+6. Open the release pull request, from `release/X.Y.Z` into `master`. It needs one approval, from the project's advisor. The reviewer checks that every `breaking`, `results` and `deprecated` entry says what to do, and that items due for removal in this release are removed or have a recorded extension.
 
    ```bash
    gh pr create --base master --head release/X.Y.Z --title "Release X.Y.Z"
