@@ -1,5 +1,6 @@
-"""Median-of-5 wall time and peak RSS for one (method, size) in a fresh process.
-usage: speed.py METHOD SIZE   (METHOD: python | level1 | level2 | pyarrow_tabular)"""
+"""Median wall time of RUNS calls in one process, and the process's peak RSS
+(imports included; the baseline after imports is printed too).
+usage: speed.py METHOD SIZE [RUNS]   (METHOD: python | level1 | level2)"""
 import os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # data/ sits next to bench/
 import sys, time, json, resource, statistics

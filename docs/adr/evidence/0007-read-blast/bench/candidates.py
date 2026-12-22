@@ -63,7 +63,7 @@ def make():
             return lambda: to_blocks(n, groupby='block_id', columns=['pid','pfam','organism'], stats={'pid':'nunique'}, sortrows=False)
         if op == "to_network":
             from rotifer.pandas import to_network
-            return lambda: to_network(n.neighbors(before=3, after=3), strand=False, replace={'zzz':'zzz'}) if False else to_network(n, strand=True, replace={'zzz':'zzz'})
+            return lambda: to_network(n, strand=True, replace={'zzz':'zzz'})
     if name == "seq_md5":
         s = seqs(size); import hashlib
         return lambda: [hashlib.md5(x.encode()).hexdigest() for x in s]

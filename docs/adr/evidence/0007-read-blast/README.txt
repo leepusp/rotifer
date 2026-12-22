@@ -14,6 +14,10 @@ bench/   gen_data.py     deterministic lab-scale inputs
          edge_cases.py   hand-written corner-case reports
          equivalence.py  exact DataFrame comparison, Python vs Rust
          speed.py        median wall time and peak RSS
+         routes.py       time split, Rust parse alone, Parquet and TSV reads
+
+All inputs are synthetic (gen_data.py). A real port also needs real
+blastp and rpsblast reports (ADR 0007, decision 5).
 
 Reproduce (from this directory, with a release/0.2.0 checkout of rotifer):
 
@@ -23,11 +27,13 @@ Reproduce (from this directory, with a release/0.2.0 checkout of rotifer):
     for n in 100000 300000 1000000; do
         venv/bin/python bench/gen_data.py blast data/blast_$n.txt $n
     done
-    (cd rust && ../venv/bin/maturin develop --release)
+    venv/bin/pip install ./rust
     venv/bin/python bench/edge_cases.py
     venv/bin/python bench/equivalence.py              # expect: failures 0
     venv/bin/python bench/speed.py python 1000000 3
+    venv/bin/python bench/speed.py level1 1000000 5
     venv/bin/python bench/speed.py level2 1000000 5
+    venv/bin/python bench/routes.py 1000000
     venv/bin/python bench/candidates.py blast_read 1000000   # other survey entries: see make()
 
 Measured on 2026-12-22: Python 3.13, pandas 3.1.2, rustc 1.97.0,

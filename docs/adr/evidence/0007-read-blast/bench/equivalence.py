@@ -15,8 +15,6 @@ for f, kw in itertools.product(files, options):
     for name, fn in [('L1', read_blast_level1), ('L2', read_blast_level2)]:
         try:
             got = fn(f, **kw)
-            if len(ref) == 0 and len(got) == 0 and list(ref.columns) == list(got.columns):
-                continue   # empty: column dtypes differ (object vs typed), see notes
             pd.testing.assert_frame_equal(ref, got, check_exact=True)
         except Exception as e:
             fails += 1; print('FAIL', name, f.split('/')[-1], kw, type(e).__name__, str(e)[:300])

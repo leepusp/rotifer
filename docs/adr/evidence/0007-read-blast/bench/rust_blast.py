@@ -35,7 +35,14 @@ def read_blast_level2(path, columns=blast.COLUMNS, swap=False, evalue=10, thresh
     """Level 2: whole default path of blast.read_blast in Rust."""
     c = core.read_blast_columns(path, evalue=None if evalue is None else float(evalue), threshold=float(threshold),
                                 overlap=str(overlap), nonredundant=nonredundant, filename=path)
-    df = pd.DataFrame(c)
+    if not c['hit_name']:
+        # No rows: build the frame as read_blast does, so the dtypes match.
+        df = pd.DataFrame([], columns=blast.AVAILABLE_COLUMNS)
+        for column in df.columns:
+            if column in blast.DTYPES:
+                df[column] = pd.to_numeric(df[column], errors='coerce')
+    else:
+        df = pd.DataFrame(c)
     if swap:
         df = df.rename(columns={**{f'query_{x}': f'hit_{x}' for x in blast._SWAPPED},
                                 **{f'hit_{x}': f'query_{x}' for x in blast._SWAPPED}})

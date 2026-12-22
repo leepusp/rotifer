@@ -24,10 +24,11 @@ cases = {
    + hsp('45.0', '3.5', 150, 190, 200, 240)                                             # evalue > 1
    + '>WP_88.1\nLength=50\n\n' + hsp('30.0', '0.0', 5, 1, 9, 3)                            # reversed coords, zero evalue
    + '>WP_noHSP.1 hit with no hsp\nLength=10\n\n'),
- 'region_and_psi': (
+ 'region_and_repeats': (   # region names; the same query twice, as PSI-BLAST rounds give
    'Query= seqA/101-300 domain region\n\nLength=200\n\n>WP_5.1 x\nLength=80\n\n' + hsp('50.0', '1e-09', 1, 50, 1, 50)
    + 'Query= seqA/101-300 domain region\n\nLength=200\n\n>WP_5.1 x\nLength=80\n\n' + hsp('60.0', '1e-12', 5, 55, 3, 52)
-   + 'Query= seqB\n\n>WP_6.1 y\nLength=0\n\n' + hsp('12.0', '20', 1, 10, 1, 10)),                       # no query length, hit length 0, filtered by evalue 10
+   + 'Query= seqB\n\nLength=40\n\n>WP_6.1 y\nLength=0\n\n' + hsp('12.0', '20', 1, 10, 1, 10)   # E-value 20: dropped by evalue=10
+   + hsp('14.0', '1e-05', 20, 30, 1, 11)),                                                         # hit length 0: hit_coverage NA
 }
 cases['crlf'] = cases['multiline_and_odd'].replace('\n', '\r\n')
 os.makedirs(D, exist_ok=True)
