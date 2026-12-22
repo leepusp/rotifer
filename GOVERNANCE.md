@@ -25,8 +25,9 @@ in [CONTRIBUTING.md](CONTRIBUTING.md).
 - An ADR pull request follows the same rules as any other pull request and
   is reviewed in a fixed order: first by
   [@EdwardNSeven](https://github.com/EdwardNSeven), then by the advisor.
-  The maintainer requests the advisor's review only after the first review
-  is in, and merges only with the advisor's approval.
+  The maintainer requests the advisor's review only after the first
+  reviewer's comments are handled and the ADR's status line reads
+  `Accepted`, and merges only with the advisor's approval.
 - Performance work changes the implementation, not the interface, and needs
   no ADR unless it changes behavior.
 
