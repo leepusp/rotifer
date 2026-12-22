@@ -11,7 +11,7 @@ in [CONTRIBUTING.md](CONTRIBUTING.md).
 | Maintainer | Vinicius Castelli ([@castlelli](https://github.com/castlelli)) | Decides scope, triages issues, reviews and merges pull requests, cuts releases. |
 | Advisor | Robson F. de Souza ([@leepbioinfo](https://github.com/leepbioinfo)) | Approves the architecture, every architecture decision record (ADR) and every interface change. Reviews releases. |
 | Co-advisor | Alan M. Durham | Gives feedback on the data models. |
-| Reviewers | [@EdwardNSeven](https://github.com/EdwardNSeven), [@mlandreani](https://github.com/mlandreani), [@MarcosRocha29](https://github.com/MarcosRocha29), [@celso-vitor](https://github.com/celso-vitor) | Review pull requests. |
+| Reviewers | [@EdwardNSeven](https://github.com/EdwardNSeven), [@andreaniml](https://github.com/andreaniml), [@MarcosRocha29](https://github.com/MarcosRocha29), [@celso-vitor](https://github.com/celso-vitor) | Review pull requests. |
 | Contributors | Anyone who opens an issue or a pull request | Follow the rules below. |
 
 ## Decisions
