@@ -461,165 +461,75 @@ def hmmscan_linear(sequences, file=None, models_path=['/databases/pfam/Pfam-A.hm
 
 def filter_models_overlaps(df, overlap_filter=0.1):
     """
-    Resolve overlapping domains across models using a vectorized greedy approach.
+    Resolve overlapping domains of one protein by score.
+
+    Hits are taken by decreasing score; a hit is dropped when it overlaps
+    a kept hit by more than ``overlap_filter`` or lies inside it. This is
+    the second pass of the architecture rule in
+    ``rotifer.devel.beta.hmmer.architectures``.
 
     Parameters
     ----------
     df : pd.DataFrame
-        Must contain: ['estart', 'eend', 'score']
-    overlap_threshold : float
-        Max allowed overlap fraction (default=0.1 → 10%)
+        Hits of one protein. Must contain: ['estart', 'eend', 'score'].
+    overlap_filter : int or float, default 0.1
+        Below 1, the largest fraction of the shorter hit two hits may
+        share; from 1 up, the largest number of shared residues.
 
     Returns
     -------
     pd.DataFrame
-        Filtered non-overlapping domains
+        The kept hits, by decreasing score, with a 0..n-1 index.
     """
-
     if df.empty:
         return df
-
-    # Sort by score (descending)
-    df = df.sort_values('score', ascending=False).reset_index(drop=True)
-
-    starts = df['estart'].to_numpy()
-    ends   = df['eend'].to_numpy()
-    lengths = ends - starts
-
-    n = len(df)
-    keep = np.ones(n, dtype=bool)
-
-    for i in range(n):
-        if not keep[i]:
-            continue
-
-        # Compute overlap with ALL remaining intervals
-        overlap_start = np.maximum(starts[i], starts)
-        overlap_end   = np.minimum(ends[i], ends)
-        overlap_len   = np.maximum(0, overlap_end - overlap_start)
-
-        # Normalize by the smaller interval (robust choice)
-        min_len = np.minimum(lengths[i], lengths)
-        frac_overlap = np.zeros_like(overlap_len, dtype=float)
-        valid = min_len > 0
-        frac_overlap[valid] = overlap_len[valid] / min_len[valid]
-
-        # Suppress overlapping domains BELOW in ranking
-        mask = (frac_overlap > overlap_filter)
-
-        # Only remove those with lower priority (j > i)
-        mask[:i+1] = False
-
-        keep[mask] = False
-
-    return df[keep]
-
-def _filter_overlaps_by_sequence(h, overlap_filter=0.1, seq_col='sequence'):
-    '''
-    Apply filter_models_overlaps() to each sequence of a HMMER result table.
-
-    The groups are iterated instead of going through groupby().apply() because
-    the latter drops seq_col from its result -- always in pandas 3, and for an
-    empty table in earlier versions -- which breaks every operation on that
-    column downstream. An empty table is returned untouched: it has no overlaps
-    to resolve, and concatenating nothing would lose its columns.
-    '''
-    if h.empty:
-        return h
-
-    return pd.concat(
-        [filter_models_overlaps(group, overlap_filter=overlap_filter) for _, group in h.groupby(seq_col, sort=False)],
-        ignore_index=True,
-    )
-
-def _arch_with_coordinates(h, seq_col='sequence', model_col='model', start_col='estart', end_col='eend'):
-    '''
-    Map each sequence to its domain architecture annotated with the
-    envelope coordinates of every domain, e.g. ``HTH[1-120]+TPR[240-300]``.
-
-    Domains are ordered by start coordinate. Returns a ``{sequence: str}``
-    dict, ready to feed ``df[column].map(...)``.
-    '''
-    if h.empty:
-        return {}
-
-    h = h.sort_values([seq_col, start_col])
-
-    def _fmt(g):
-        return '+'.join(
-            f'{model}[{int(start)}-{int(end)}]'
-            for model, start, end in zip(g[model_col], g[start_col], g[end_col])
-        )
-
-    return h.groupby(seq_col).apply(_fmt).to_dict()
+    df = df.sort_values('score', ascending=False, kind='stable').reset_index(drop=True)
+    kept = riu.filter_nonoverlapping_regions(df.assign(_protein=0), reference=['_protein'], start='estart', end='eend',
+                                             maximum_overlap=overlap_filter, criteria={'score': False})
+    return df.loc[sorted(kept.index)]
 
 def add_arch_to_df(df, column='pid', file=None, column_arch_name='pfam', evalue_filter=0.1, score_filter=0, overlap_filter = 0.1,
                    models_path=['/databases/pfam/Pfam-A.hmm'], inplace=False, run_hmmscan=True, workers=4, cpus_per_worker=8,
                    build_arch_by_source=False, add_coordinates=True, column_coord_name=None):
 
     '''
-    Add a column pfam with the domain architecture for the input accessions.
+    Add a column with the Pfam domain architecture of each protein.
+
+    Architectures are built by ``rotifer.devel.beta.hmmer.add_arch_to_df``
+    (best hits by E-value at 40% overlap, then by score at
+    ``overlap_filter``); this function only runs this module's
+    ``hmmscan`` and keeps its own argument names.
 
     Parameters
     ----------
-    add_coordinates : bool, default False
+    run_hmmscan : bool, default True
+        Scan the proteins of ``df[column]``. False: ``df`` itself holds the
+        hits (hmmscan columns, renamed or not), and the architecture
+        columns are added to it, matched on ``df[column]``.
+    add_coordinates : bool, default True
         Also add a column holding the architecture annotated with each
         domain's envelope coordinates, e.g. ``HTH[1-120]+TPR[240-300]``.
     column_coord_name : str or None
         Name of that extra column. Defaults to ``f'{column_arch_name}_coord'``.
         When ``build_arch_by_source`` is True the source tag is appended,
         matching the architecture columns (``f'{column_coord_name}_{source}'``).
+
+    The other arguments are those of
+    ``rotifer.devel.beta.hmmer.add_arch_to_df`` (``column_arch_name`` is
+    its ``name``).
     '''
-
-    if inplace == False:
-        df = df.copy()
-
-    if column_coord_name is None:
-        column_coord_name = f'{column_arch_name}_coord'
+    from rotifer.devel.beta import hmmer as rdbh
 
     if run_hmmscan:
-        h = hmmscan(df[column].dropna().tolist(), workers=workers, cpus_per_worker=cpus_per_worker, file=file, models_path=models_path)
-
+        hits = hmmscan(df[column].dropna().tolist(), workers=workers, cpus_per_worker=cpus_per_worker, file=file, models_path=models_path)
     else:
-        h = df
+        hits = df
 
-    h.rename({'aln_target_name':'sequence','aln_hmm_name':'model','i_evalue':'evalue','env_from':'estart', 'env_to':'eend'}, axis=1, inplace=True)
-    h = h.loc[:, ~h.columns.duplicated()]
-    h = h.drop_duplicates().reset_index(drop=True)
-    h = h[h['evalue'] <= evalue_filter]
-    h = h[h['score'] >= score_filter]
+    return rdbh.add_arch_to_df(df, column=column, name=column_arch_name, evalue_filter=evalue_filter,
+                               score_filter=score_filter, overlap_filter=overlap_filter, inplace=inplace,
+                               hits=hits, build_arch_by_source=build_arch_by_source,
+                               add_coordinates=add_coordinates, column_coord_name=column_coord_name)
 
-    if h.empty:
-        logger.warning(f'No domains left after filtering (evalue <= {evalue_filter}, score >= {score_filter}): '
-                       f'column {column_arch_name} will be empty')
-
-    if build_arch_by_source == True:
-        sources = h.source.drop_duplicates().str.split('/').str[-1].tolist()
-        for x in sources:
-            h_source = h[h.source.str.contains(x)]
-            h_source = riu.filter_nonoverlapping_regions(h_source, **riu.config['hmmer'])
-            h_source = _filter_overlaps_by_sequence(h_source, overlap_filter)
-            h_source = h_source.sort_values(['sequence', 'estart'])
-            arch = h_source.groupby('sequence').agg(pfam = ('model',lambda x: '+'.join(x.astype(str)))).reset_index()
-            arch.rename({'sequence':column}, axis = 1, inplace = True)
-            arch = arch.set_index(column).pfam.to_dict()
-            df[f'{column_arch_name}_{x}'] = df[column].map(arch)
-            if add_coordinates:
-                df[f'{column_coord_name}_{x}'] = df[column].map(_arch_with_coordinates(h_source))
-        return None if inplace else df
-
-    else:
-        h = riu.filter_nonoverlapping_regions(h, **riu.config['hmmer'])
-        h = _filter_overlaps_by_sequence(h, overlap_filter)
-        h = h.sort_values(['sequence', 'estart'])
-        arch = h.groupby('sequence').agg(pfam = ('model',lambda x: '+'.join(x.astype(str)))).reset_index()
-        arch.rename({'sequence':column}, axis = 1, inplace = True)
-        arch = arch.set_index(column).pfam.to_dict()
-        df[column_arch_name] = df[column].map(arch)
-        if add_coordinates:
-            df[column_coord_name] = df[column].map(_arch_with_coordinates(h))
-        return None if inplace else df
-      
 def hmmsearch(models_path, query_db, cpus=0, columns=['aln_target_name', 'aln_hmm_name','i_evalue','c_evalue','score','env_score','aln_target_from','aln_target_to', 'aln_target_length', 'aln_hmm_length', 'env_from', 'env_to'], rename=True):
     
     if isinstance(models_path, str):
