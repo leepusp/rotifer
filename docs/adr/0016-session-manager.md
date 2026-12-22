@@ -1,4 +1,4 @@
-# ADR 0001: Session manager (rotifer.core.session)
+# ADR 0016: Session manager (rotifer.core.session)
 
 Status: Proposed
 

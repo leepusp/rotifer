@@ -7,7 +7,7 @@ single shelve file used by the old session functions. You can inspect,
 update or remove one variable without touching the others, and failures come
 back to the caller. The full reference is in the generated API pages linked
 below. The {doc}`session manager design record
-<../adr/0001-session-manager>` explains the storage and compatibility
+<../adr/0016-session-manager>` explains the storage and compatibility
 choices.
 
 ## Modules
@@ -322,5 +322,5 @@ whole-namespace behavior. New code should use the module functions
 ```{toctree}
 :hidden:
 
-../adr/0001-session-manager
+../adr/0016-session-manager
 ```
