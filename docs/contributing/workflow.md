@@ -92,7 +92,7 @@ gh pr create --base release/X.Y.Z --fill
 If you opened it against the wrong base, change the base branch on the pull
 request page instead of opening a new one.
 
-The template at {ghsrc}`.github/PULL_REQUEST_TEMPLATE.md` loads when you
+The template at {ghsrc}`.github/pull_request_template.md` loads when you
 open the pull request. The description MUST state:
 
 - what the change does and why
