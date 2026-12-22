@@ -8,6 +8,11 @@ coordinate fields and scores. The search functions keep returning their own
 layouts; this module converts between those layouts and one standard table,
 so downstream code can handle all of them in the same way.
 
+The standard table is provisional. Its column names and types may change in
+a later release, without a deprecation period, to match the core data models
+of ADR 0011 (https://github.com/leepusp/rotifer/issues/105). The layouts that
+the search functions return do not depend on it.
+
 Notes
 -----
 One row per matched region. The columns follow ``bin/hmmer2table``:
@@ -705,7 +710,7 @@ def read_blast_tabular(path_or_text, source=None):
     Parameters
     ----------
     path_or_text : str or path-like or file-like
-        A file written with ``-outfmt`` :data:`BLAST_OUTFMT` (psiblast, or
+        A file written with ``-outfmt`` ``BLAST_OUTFMT`` (psiblast, or
         blast_formatter on an ASN.1 archive), an open handle for one, or its
         text. Text is told from a path by being empty or containing a newline
         or a tab. ``.gz`` files are decompressed.

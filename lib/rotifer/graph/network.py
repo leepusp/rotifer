@@ -368,7 +368,7 @@ def _cpm_resolution(cpm_resolution, resolution_parameter):
     """
     if resolution_parameter is None:
         return cpm_resolution
-    warnings.warn("resolution_parameter is deprecated, use cpm_resolution "
+    warnings.warn("resolution_parameter is deprecated and will be removed in the next release (1.0.0); use cpm_resolution "
                   "(it only sets the CPM resolution of the Leidein_2 partition)",
                   DeprecationWarning, stacklevel=3)
     return resolution_parameter
@@ -851,8 +851,8 @@ def clique_jaccard_community(G,
         One row per connected pair of cliques, with ``source < target``.
         Columns:
 
-        - ``source``, ``target``: clique numbers, their position in the
-          output of ``networkx.find_cliques``.
+        - ``source``, ``target``: clique numbers, their position among all
+          maximal cliques of ``G``, ordered by their nodes' order in ``G``.
         - ``cliques_x``, ``clique_size_x``, ``cliques_y``,
           ``clique_size_y``: the nodes and size of each clique.
         - ``t``: always 1.
@@ -916,7 +916,11 @@ def clique_jaccard_community(G,
     cpm_resolution = _cpm_resolution(cpm_resolution, resolution_parameter)
     if not min_jaccard_index > 0:
         raise ValueError(f"min_jaccard_index must be > 0 (pairs sharing no node are never connected), got {min_jaccard_index}")
-    cliques = list(nx.find_cliques(G))
+    # find_cliques walks sets: sort by the order of the nodes in G, so that the
+    # clique numbers, and the partitions, are the same in every process
+    order = {node: n for n, node in enumerate(G)}
+    cliques = sorted((sorted(c, key=order.get) for c in nx.find_cliques(G)),
+                     key=lambda c: [order[node] for node in c])
     cliques = pd.Series(cliques, dtype=object).rename('cliques').to_frame()
     cliques['clique_size'] = cliques.cliques.apply(lambda x: len(x))
     cliques = cliques.query('clique_size >= @min_clique_size')

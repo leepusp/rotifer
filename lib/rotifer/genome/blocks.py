@@ -3,7 +3,7 @@
 :meth:`rotifer.genome.data.NeighborhoodDF.to_blocks` and
 :meth:`rotifer.genome.data.NeighborhoodDF.to_yaml` apply the presets defined
 here. Each preset is a plain dictionary of keyword arguments for
-:func:`rotifer.pandas.to_blocks` or :func:`rotifer.pandas.to_yaml`. A keyword given
+:func:`~rotifer.pandas.blocks.to_blocks` or :func:`~rotifer.pandas.yaml_blocks.to_yaml`. A keyword given
 to either method replaces the preset's value for that call. The dictionaries can
 also be copied and edited in Python.
 

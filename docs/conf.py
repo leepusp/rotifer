@@ -310,6 +310,7 @@ html_theme_options = {
         {"title": "Genomes", "url": "genome/index"},
         {"title": "Command line", "url": "cli/index"},
         {"title": "API", "url": "api/index"},
+        {"title": "Changelog", "url": "changelog"},
         {"title": "Contributing", "url": "contributing/index"},
         {"title": "Changelog", "url": "changelog"},
         {"title": "License", "url": "licensing/index"},

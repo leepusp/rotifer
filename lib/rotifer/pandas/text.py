@@ -174,8 +174,8 @@ def to_string(df, sep=" : ", index=True, na_rep=" ", insert=None,
     See Also
     --------
     pad : Pad the strings of a frame or series to a common width.
-    rotifer.pandas.md_table : Write a frame as a Markdown table.
-    rotifer.pandas.to_blocks : Write one text block per group of rows.
+    rotifer.pandas.yaml_blocks.md_table : Write a frame as a Markdown table.
+    rotifer.pandas.blocks.to_blocks : Write one text block per group of rows.
 
     Notes
     -----
@@ -274,7 +274,7 @@ def pad(data, side='left', fillchar=' ', na_rep='', header=False):
     See Also
     --------
     to_string : Render a whole frame as aligned text.
-    rotifer.pandas.md_table : Write a frame as a Markdown table.
+    rotifer.pandas.yaml_blocks.md_table : Write a frame as a Markdown table.
 
     Examples
     --------

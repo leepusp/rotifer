@@ -292,7 +292,7 @@ $ tjoin a.tsv b.tsv
 tjoin was removed from ROTIFER together with its Perl code: use pandas.merge, or join(1).
 ```
 
-These placeholders will be deleted in a later release; see the
+These placeholders will be deleted in the next release (1.0.0); see the
 {doc}`changelog </changelog>` for the full list.
 :::
 

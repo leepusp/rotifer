@@ -10,10 +10,10 @@ ROTIFER writes block reports in two formats. Both are planned by the same code, 
 the blocks, their order, the order of the rows and any sampling are the same in
 either format.
 
-- Text, written by {func}`rotifer.pandas.to_blocks`. Columns are aligned, which
+- Text, written by {py:func}`~rotifer.pandas.blocks.to_blocks`. Columns are aligned, which
   makes it a quick read in a terminal or a pager. It is not meant to be parsed
   back.
-- YAML, written by {func}`rotifer.pandas.to_yaml`. The file is hand-editable, so
+- YAML, written by {py:func}`~rotifer.pandas.yaml_blocks.to_yaml`. The file is hand-editable, so
   you can correct values, delete rows or add notes. {func}`rotifer.pandas.yaml_blocks.read_yaml`
   turns it back into DataFrames.
 
@@ -72,7 +72,7 @@ The main keyword arguments are:
   of the blocks.
 - `sample`: the number of rows kept per block, chosen at random.
 
-The full list is in the reference of {func}`rotifer.pandas.to_blocks`.
+The full list is in the reference of {py:func}`~rotifer.pandas.blocks.to_blocks`.
 
 ## YAML format
 
@@ -188,12 +188,12 @@ The full rules for `merge`, `drop` and `keep` are in the reference of
 {mod}`rotifer.genome.blocks`, so a neighborhood table can be written with one
 call. The presets are plain dictionaries:
 
-- {data}`rotifer.genome.blocks.NEIGHBORHOOD_BLOCKS` groups by `c80e3`. It shows the
+- `rotifer.genome.blocks.NEIGHBORHOOD_BLOCKS` groups by `c80e3`. It shows the
   protein id, the 70% and 100% clusters, the length, the Pfam and Aravind domains,
   the product and the taxonomy. Each block header holds the number of distinct
   lineages, neighborhoods, 70% clusters and proteins. Rows are sorted by lineage,
   classification and organism.
-- {data}`rotifer.genome.blocks.NEIGHBORHOOD_YAML` groups by `c80e3` and shows the
+- `rotifer.genome.blocks.NEIGHBORHOOD_YAML` groups by `c80e3` and shows the
   same columns. Rows are sorted by taxonomy, then by the 70% cluster. Blocks are
   sorted by the number of phyla and of 70% clusters, most first. Each block has an
   `annotation` table with the most frequent Pfam domain, a `stats` table and a

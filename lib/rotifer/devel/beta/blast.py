@@ -884,8 +884,8 @@ def padding_df(df):
     """
     Pad every column of a DataFrame to a common width, names included.
 
-    .. deprecated::
-       Will be removed on 2026-11-30. Use :func:`rotifer.pandas.pad` instead.
+    .. deprecated:: 0.2.0
+       Will be removed in the next release (1.0.0). Use :func:`rotifer.pandas.pad` instead.
 
     Parameters
     ----------
@@ -912,7 +912,7 @@ def padding_df(df):
     from rotifer.pandas import pad
 
     warnings.warn(
-        "rotifer.devel.beta.blast.padding_df is deprecated and will be removed on 2026-11-30 (issue #160); "
+        "rotifer.devel.beta.blast.padding_df is deprecated and will be removed in the next release (1.0.0, issue #160); "
         "use rotifer.pandas.pad(df, side='left', header=True) instead",
         FutureWarning,
         stacklevel=2,

@@ -180,7 +180,7 @@ def _cleaners(clean):
     Parameters
     ----------
     clean : list or None
-        Names from :data:`CLEANERS`, functions ``f(name, kind, hit)``, or
+        Names from ``CLEANERS``, functions ``f(name, kind, hit)``, or
         ``none``/``0`` to turn cleaning off (an empty list is returned).
 
     Returns
@@ -190,7 +190,7 @@ def _cleaners(clean):
     Raises
     ------
     ValueError
-        If a name is not in :data:`CLEANERS`.
+        If a name is not in ``CLEANERS``.
     """
     functions = []
     for cleaner in clean or []:
@@ -234,7 +234,7 @@ def iter_blast_records(handle, evalue=10, threshold=0.01, overlap='0.4', nonredu
     This is the table :func:`iter_blast` writes, before columns are chosen
     or swapped. Names are cleaned and renamed, HSPs above ``evalue`` are
     dropped, and, with ``nonredundant``, overlapping HSPs of the same query
-    and hit are merged by :func:`rotifer.io.search._merge_hsps` once the
+    and hit are merged by ``rotifer.io.search._merge_hsps`` once the
     whole report is read. PSI-BLAST rounds are separate results of the
     report, and HSPs of different rounds are merged like any others; every
     row has ``iteration`` 1, as in the former Perl tool.
@@ -344,7 +344,7 @@ def iter_blast(handle, columns=COLUMNS, swap=False, **kwargs):
     handle : iterable of str
         Lines of a BLAST+ pairwise text report.
     columns : list of str, default ``COLUMNS``
-        Output columns, from :data:`AVAILABLE_COLUMNS`.
+        Output columns, from ``AVAILABLE_COLUMNS``.
     swap : bool, default False
         Exchange the query and hit columns (names, starts, ends, coverages
         and lengths). RPS-BLAST reports (proteins searched against domain
@@ -363,7 +363,7 @@ def iter_blast(handle, columns=COLUMNS, swap=False, **kwargs):
     nonredundant : bool, default True
         Merge redundant HSPs. False yields every HSP.
     clean : list, optional
-        Identifier cleaners, applied in order: names from :data:`CLEANERS`
+        Identifier cleaners, applied in order: names from ``CLEANERS``
         (``cdd`` takes domain names from RPS-BLAST hit descriptions;
         ``none`` or ``0`` turns cleaning off) or functions
         ``f(name, kind, hit)`` with ``kind`` ``'query'`` or ``'hit'``.
@@ -408,7 +408,7 @@ def read_blast(source, columns=COLUMNS, swap=False, **kwargs):
         Report file name(s) (``-`` is standard input; ``.gz`` and ``.bz2``
         are decompressed) or an open report. A single string is one file.
     columns : list of str, default ``COLUMNS``
-        Output columns, from :data:`AVAILABLE_COLUMNS`.
+        Output columns, from ``AVAILABLE_COLUMNS``.
     swap : bool, default False
         Exchange query and hit columns (see :func:`iter_blast`).
     **kwargs
@@ -419,7 +419,7 @@ def read_blast(source, columns=COLUMNS, swap=False, **kwargs):
     -------
     pandas.DataFrame
         The rows :func:`iter_blast` yields for every report, in order, with
-        ``columns``. Columns in :data:`DTYPES` are numeric (``NA`` becomes
+        ``columns``. Columns in ``DTYPES`` are numeric (``NA`` becomes
         NaN): coordinates, lengths and ``iteration`` int64, ``evalue``,
         ``bits`` and the coverages float64, also when the table is empty.
 

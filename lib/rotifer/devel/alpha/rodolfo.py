@@ -591,13 +591,13 @@ def psiblast(acc,
     '''
     Psiblast search of a seqobj against sequence database.
 
-    .. deprecated::
-       Will be removed on November 30, 2026. Use :func:`rotifer.devel.beta.blast.psiblast` instead.
+    .. deprecated:: 0.2.0
+       Will be removed in the next release (1.0.0). Use :func:`rotifer.devel.beta.blast.psiblast` instead.
     '''
     import warnings
     warnings.warn(
-        'rotifer.devel.alpha.rodolfo.psiblast is deprecated and will be removed on '
-        'November 30, 2026; use rotifer.devel.beta.blast.psiblast instead',
+        'rotifer.devel.alpha.rodolfo.psiblast is deprecated and will be removed in '
+        'the next release (1.0.0); use rotifer.devel.beta.blast.psiblast instead',
         FutureWarning,
         stacklevel=2,
     )
@@ -663,13 +663,13 @@ def search2aln(df, coverage=50, evalue=1e-3, id_with_coord = False, arch=None, l
     '''
     Deprecated: use rotifer.devel.beta.blast.search2aln instead.
 
-    .. deprecated::
-       Will be removed on November 30, 2026. Use :func:`rotifer.devel.beta.blast.search2aln` instead.
+    .. deprecated:: 0.2.0
+       Will be removed in the next release (1.0.0). Use :func:`rotifer.devel.beta.blast.search2aln` instead.
     '''
     import warnings
     warnings.warn(
-        'rotifer.devel.alpha.rodolfo.search2aln is deprecated and will be removed on '
-        'November 30, 2026; use rotifer.devel.beta.blast.search2aln instead',
+        'rotifer.devel.alpha.rodolfo.search2aln is deprecated and will be removed in '
+        'the next release (1.0.0); use rotifer.devel.beta.blast.search2aln instead',
         FutureWarning,
         stacklevel=2,
     )
@@ -806,8 +806,8 @@ def padding_df(df):
     """
     Pad every column of a DataFrame to a common width, names included.
 
-    .. deprecated::
-       Will be removed on 2026-11-30. Use :func:`rotifer.pandas.pad` instead.
+    .. deprecated:: 0.2.0
+       Will be removed in the next release (1.0.0). Use :func:`rotifer.pandas.pad` instead.
 
     Parameters
     ----------
@@ -834,7 +834,7 @@ def padding_df(df):
     from rotifer.pandas import pad
 
     warnings.warn(
-        "rotifer.devel.alpha.rodolfo.padding_df is deprecated and will be removed on 2026-11-30 (issue #160); "
+        "rotifer.devel.alpha.rodolfo.padding_df is deprecated and will be removed in the next release (1.0.0, issue #160); "
         "use rotifer.pandas.pad(df, side='left', header=True) instead",
         FutureWarning,
         stacklevel=2,
@@ -886,8 +886,9 @@ def extract_envelope(df, start='estart', end='eend', expand=10, local_database_p
     Using a hmm model to split your sequence object to match only the model region.
     If more than one match in one protein, it will split the match in two sequence.
 
-    .. deprecated::
-       Use :func:`rotifer.devel.beta.blast.extract_envelope` instead.
+    .. deprecated:: 0.2.0
+       Will be removed in the next release (1.0.0). Use
+       :func:`rotifer.devel.beta.blast.extract_envelope` instead.
        This copy is no longer maintained and keeps coordinate errors
        fixed there (issue #142): the start is widened by expand - 1,
        envelopes closer than expand to residue 1 come back empty or
@@ -903,8 +904,9 @@ def extract_envelope(df, start='estart', end='eend', expand=10, local_database_p
     from rotifer.devel.beta import sequence as rdbs
 
     warnings.warn(
-        'rotifer.devel.alpha.rodolfo.extract_envelope is deprecated and returns wrong '
-        'coordinates (issue #142); use rotifer.devel.beta.blast.extract_envelope instead',
+        'rotifer.devel.alpha.rodolfo.extract_envelope is deprecated, returns wrong '
+        'coordinates (issue #142) and will be removed in the next release (1.0.0); '
+        'use rotifer.devel.beta.blast.extract_envelope instead',
         FutureWarning,
         stacklevel=2,
     )
@@ -948,13 +950,13 @@ def split_by_model(seqobj=None, df=False, evalue=1e-3, arch=None, coverage=50, m
         splishrps
         rps2arch
 
-    .. deprecated::
-       Will be removed on November 30, 2026. Use :func:`rotifer.devel.beta.blast.split_by_model` instead.
+    .. deprecated:: 0.2.0
+       Will be removed in the next release (1.0.0). Use :func:`rotifer.devel.beta.blast.split_by_model` instead.
     '''
     import warnings
     warnings.warn(
-        'rotifer.devel.alpha.rodolfo.split_by_model is deprecated and will be removed on '
-        'November 30, 2026; use rotifer.devel.beta.blast.split_by_model instead',
+        'rotifer.devel.alpha.rodolfo.split_by_model is deprecated and will be removed in '
+        'the next release (1.0.0); use rotifer.devel.beta.blast.split_by_model instead',
         FutureWarning,
         stacklevel=2,
     )
