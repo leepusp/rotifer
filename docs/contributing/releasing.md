@@ -81,7 +81,7 @@ On the release date the release manager makes the commits in steps 2 to 4 direct
    gh pr create --base master --head release/X.Y.Z --title "Release X.Y.Z"
    ```
 
-   Merge it by rebase, not squash, so that every pull request keeps its own commit on `master`. Merge commits are not allowed, because `master` keeps a linear history.
+   Merge it with a merge commit, not by squash or rebase, so that the release branch's commits and their release candidate tags reach `master` unchanged, each pull request still one commit.
 
 7. After the merge, tag the merge result on `master` and push the tag.
 

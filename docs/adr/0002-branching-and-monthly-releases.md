@@ -66,9 +66,10 @@ at the end of each month, v1.0.0 on 2027-08-31 and v2.0.0 on 2027-12-15.
    both directly on the release branch (the only direct commits it
    receives), and opens the release pull request from `release/X.Y.Z`
    into `master`. It needs one approval, from the project's advisor,
-   Robson F. de Souza. It is merged by rebase, so each pull request keeps its own
-   commit on `master` and the history stays linear. The merge result on
-   `master` is tagged `vX.Y.Z`.
+   Robson F. de Souza. It is merged with a merge commit, so the release
+   branch's commits, with the release candidate tags on them, reach
+   `master` unchanged, each pull request still one commit. The merge
+   commit on `master` is tagged `vX.Y.Z`.
 7. **The next branch.** Right after the release, `release/X.Y+1.0` (or
    `X+1.0.0` for a MAJOR release) is created from `master`. Every open
    pull request is retargeted to it *before* the old release branch is
@@ -99,9 +100,12 @@ at the end of each month, v1.0.0 on 2027-08-31 and v2.0.0 on 2027-12-15.
 - **Feature-based releases**, waiting for each release's headline. A
   single late feature would hold back every finished fix; the train keeps
   the rhythm and moves the late work instead.
-- **Merge commits for the release pull request.** They keep the release
-  branch's commits unchanged, but make `master`'s history non-linear for
-  no gain once each pull request is already one squashed commit.
+- **Rebase or squash for the release pull request.** Rebase gives a
+  linear `master`, but GitHub rewrites every commit it rebases, so the
+  release candidate tags and the release branch's commits are no longer
+  ancestors of `master`, and each next release branch shares no commits
+  with the one before. Squash would also collapse a month of pull
+  requests into one commit.
 
 ## Consequences
 
