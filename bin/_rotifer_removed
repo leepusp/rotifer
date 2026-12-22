@@ -3,7 +3,7 @@
 #
 # The removed commands in bin/ are symbolic links to this script, so
 # scripts and users calling them get an explanation instead of
-# "command not found". These links can be deleted in a later release.
+# "command not found". These links will be deleted in the next release (1.0.0).
 
 name=$(basename "$0")
 case "$name" in
