@@ -251,11 +251,11 @@ What users write, before and after:
 | Neighborhoods | `ndf.neighbors(before=3, after=3).compact_neighborhood(annotation='pfam')` | `compact(neighbors(ndf, before=3, after=3), annotation='pfam')`, or `ndf.rotifer.neighbors(...)`; the old call still works, with a warning |
 | Family | `aln = sequence(accs); aln.align(); aln.slice(...)` | `aln = align(read('fam.fa', 'fasta')); aln[:, 40:180]` |
 | Hits in context | `ndf.merge(read_hmmer(f), left_on='pid', right_on='sequence')` | `join(read(f, 'hmmer'), ndf)` |
+| Save and reload | pickle, or Parquet that loses the class | `write_tables('run1/', features=ndf, hits=h)`; `read_tables('run1/')` returns plain tables |
 
 Functions are shown without their module (`rotifer.io.read`,
 `rotifer.genome.neighbors`, `rotifer.genome.compact`, `rotifer.seq.align`,
 `rotifer.models.join`).
-| Save and reload | pickle, or Parquet that loses the class | `write_tables('run1/', features=ndf, hits=h)`; `read_tables('run1/')` returns plain tables |
 
 - Easier: one way to build, check, save and convert every model; joins
   across tables by fingerprint; Parquet, Polars, DuckDB, R and Rust read
