@@ -15,9 +15,10 @@ The page answers three questions about the code as it is now:
 3. Which other tools and file formats can ROTIFER read and write?
 
 It describes the current code and makes no decisions; the proposal is
-in ADR 0011. The survey covers `release/0.2.0` at commit `86b03a2`. The
-open wave 1 pull requests (#163, #166, #172, #174, #176, #132, #154,
-#161) are not included unless a note says so. Paths are relative to
+in ADR 0011. The survey covers `release/0.2.0` at commit `86b03a2`.
+Pull requests still under review that refactor modules (#163, #166,
+#172, #174, #176, #132, #154, #161) are not included unless a note
+says so. Paths are relative to
 `lib/rotifer/`.
 
 ## Words used on this page
@@ -54,6 +55,21 @@ Fingerprint
 Round trip
 : Converting data to another tool's format and back, and checking that
   nothing changed.
+
+Columnar layout, Apache Arrow, Parquet
+: A columnar layout stores a table column by column instead of row by
+  row, which makes scanning one column fast and compresses well.
+  [Apache Arrow](https://arrow.apache.org/) is the standard columnar
+  layout in memory, shared by pandas, Polars, DuckDB, R and Rust
+  without copying; Parquet is its standard file format.
+
+Delegator
+: A cursor that asks several sources in turn and passes on only what
+  each one could not find.
+
+Golden data
+: Saved inputs and expected outputs that tests compare against, so a
+  change in results is noticed.
 
 Code smell, refactoring, design pattern
 : Terms from the two books in the section
@@ -122,10 +138,11 @@ straight from database rows (`db/sql/sqlite3.py:619`).
 `_gi2operon`), `group_strand`, `same_strand`, `value_counts_full`,
 `series_to_compact_frequency`, `select_neighbors`,
 `compact_neighborhood`, `full_neighborhood`, `boundaries`, `vicinity`,
-`neighbors`, `jaccard`. Inside the library, `neighbors`,
-`same_strand` and `value_counts_full` have three callers each;
-`full_neighborhood`, `jaccard` and `series_to_compact_frequency` have
-none (notebooks outside the repository may still use them).
+`neighbors`, `jaccard`. Inside the library, `neighbors` has three
+callers outside its class; `same_strand` and `value_counts_full` are
+called only by other methods of the class; `full_neighborhood`,
+`jaccard` and `series_to_compact_frequency` have no callers at all
+(notebooks outside the repository may still use them).
 
 **Who uses it.** Ten library modules (`db/methods.py`, `db/parallel.py`,
 `db/local/__init__.py`, `db/sql/sqlite3.py`, `db/ncbi/__init__.py`,
@@ -154,10 +171,10 @@ of `compact_neighborhood` and of the lineage column. No test covers
    `_gi2operon`) and annotation (`Annotatable`). `jaccard` needs a
    column called `c80e3` that is not in the column list, and it imports
    `networkx` and `python-louvain`.
-4. *Two methods do not work.* `writer` reads `self._of`, which only
-   exists when the caller passes `of=`; `output_format` is a named
-   parameter, so it never reaches the code that sets `_of`, and both
-   `writer()` and `writer(output_format=...)` raise `AttributeError`.
+4. *Two methods do not work.* `writer` only works when called as
+   `writer(of=...)`; the usual calls, `writer()` and
+   `writer(output_format=...)`, fail with `AttributeError` because the
+   attribute `_of` they need is never set.
    `add_features` fails under pandas 3; open PR #176 removes it and #181
    holds the design question.
 5. *No stable identity.* A row is identified by `pid` (an NCBI protein
@@ -168,7 +185,7 @@ of `compact_neighborhood` and of the lineage column. No test covers
    `genome.utils`, which imports `genome.data` back inside a function.
    It also imports `rotifer.pipeline`, whose `annotate` imports
    `devel/alpha` code, and `compact_neighborhood` imports a
-   `devel/alpha` module (`genome/data.py:432`) for its Jupyter display.
+   `devel/alpha` module for its Jupyter display.
    Importing `rotifer` at all creates `~/.rotifer` (`__init__.py:38`,
    #150; checked with a temporary home directory).
 
@@ -223,10 +240,8 @@ No test covers reading or writing files.
    MD5 of all sequences together. There is no per-sequence fingerprint.
 5. *Small bugs found while reading.* A sequence given as a text string
    is named `<_io.StringIO object at …>`, because the name is taken after
-   the string is wrapped. The DataFrame constructor writes into a slice
-   of the caller's table (`self.df = input_data[['id','sequence']]`,
-   then adds columns). `__setitem__` sets object attributes instead of
-   rows.
+   the string is wrapped. `__setitem__` sets object attributes instead
+   of rows.
 
 ### MSA: alignments as a character grid
 
@@ -256,7 +271,8 @@ It looks up a function named after `pipeline` (default `rpsblast`) in a
 the `self` parameter, but it never runs, because neither
 `NeighborhoodDF` nor `sequence` calls it; so the `results` attribute it
 would create never exists (checked). Through this method the model layer
-depends on personal `devel/alpha` code. #105 proposes a plain
+depends on personal `devel/alpha` code. If `__init__` ever ran, it
+would fail with `NameError`. #105 proposes a plain
 `annotate` function instead; #181 holds the design question.
 
 ### Cursor outputs
@@ -314,9 +330,7 @@ the end of a region is `end`, `stop`, `hit_end` or `qend`. Only
 (design-review)=
 ## Design review
 
-This section reads the findings above through two standard books, so
-that the proposal in ADR 0011 rests on shared, well-tested ideas rather
-than on taste:
+This section reads the findings above through two standard books:
 
 - Martin Fowler, *Refactoring: Improving the Design of Existing Code*,
   2nd edition (2018). It names common code smells and gives, for each,
@@ -341,13 +355,14 @@ them up.
 | *Shotgun Surgery* | One change forces edits in many places | Adding a column to genome features means editing two column lists and every cursor that builds one | *Move Function*, *Combine Functions into Class* (one place that defines the table) |
 | *Duplicated Code* | The same code in two places | Column lists (`genome/data.py:16`, `genome/utils.py:16`); IPG columns (`entrez.py:308`, `sqlite3.py:737`); `seq/io/fasta.py` and `seq/alignment/io/fasta.py` | *Extract Function*, *Slide Statements* |
 | *Primitive Obsession* | Plain strings stand in for real concepts | Protein identity is a bare accession string, with no type and no fingerprint | *Replace Primitive with Object* |
-| *Data Clumps* | The same group of values always travels together | `nucleotide, start, end, strand` in genome features, IPG and hit tables, under different names | *Introduce Parameter Object* (one shared "location" definition) |
+| *Data Clumps* | The same group of values always travels together | `nucleotide, start, end, strand` in genome features, IPG and hit tables, under different names | *Extract Class*, then *Introduce Parameter Object* (one shared "location" definition) |
 | *Mysterious Name* | A name that does not say what it means | `pid`, `c80e3`, `talilen`; the protein column has seven names | *Rename Variable*, *Rename Field* |
 | *Temporary Field* | A field set only in some cases | `NeighborhoodDF._of` (why `writer()` fails), `sequence.ndf` | *Extract Class*, *Introduce Special Case* |
 | *Refused Bequest* | A subclass inherits behaviour that does not fit it | `NeighborhoodDF` inherits every DataFrame method, and results that lose the required columns still claim the type | *Replace Superclass with Delegate* |
 | *Insider Trading* (1st edition: *Inappropriate Intimacy*) | Modules that know too much about each other | Library code imports `devel/beta`; the model layer imports `devel/alpha`; `genome.data` and `genome.utils` import each other | *Move Function*, *Hide Delegate* |
 | *Alternative Classes with Different Interfaces* | Two classes do the same job in different ways | `sequence` and `MSA` both store alignments | *Change Function Declaration*, *Extract Superclass*, or keep one |
-| *Speculative Generality* and *Dead Code* | Code nobody calls | `full_neighborhood`, `jaccard`, `series_to_compact_frequency`; the empty `Annotatable.__init__`; `MSA` | *Remove Dead Code* (after a deprecation period) |
+| *Speculative Generality* | Hooks built for needs that never came | The `Annotatable` mixin, whose `results` store is never created and whose only use is a lookup into `devel` code | *Collapse Hierarchy*, *Inline Function* |
+| Dead code (the book's refactoring *Remove Dead Code*) | Code nobody calls | `full_neighborhood`, `jaccard`, `series_to_compact_frequency`; `MSA` | *Remove Dead Code* (after a deprecation period) |
 | *Global Data* | A change in one place silently affects all others | `warnings.filterwarnings("ignore")` at import; creating `~/.rotifer` at import | *Encapsulate Variable*; move the side effect into an explicit call |
 
 The book's first rule applies before any of these steps: **write tests
@@ -367,11 +382,11 @@ Some patterns are already in the code, under other names:
 - *Template Method*: `BaseCursor` fixes the steps every cursor follows
   (`parse_ids`, the missing-entry registry) and lets each source fill
   in `fetchone`, `fetchall` and `getids`.
-- *Bridge*, built by inheritance: the cursor design separates *what* is
-  returned (the `methods` mixins) from *how* it is fetched (the
-  transport classes). The GoF version does this by composition; ROTIFER
-  does it by inheriting both, sometimes three classes at once, which is
-  harder to follow and to test.
+- The cursor mixins separate *what* is returned (the `methods`
+  mixins) from *how* it is fetched (the transport classes). GoF would
+  do this with *Bridge*, which keeps the two apart by composition;
+  ROTIFER does it by inheriting both, sometimes three classes at once,
+  which is harder to follow and to test.
 
 Others match the problems above:
 
@@ -380,8 +395,8 @@ Others match the problems above:
 | Composition over inheritance (principle) | Keep a DataFrame as data and add behaviour from outside | *Refused Bequest* in `NeighborhoodDF` and `MSA`: subclassing pandas makes every result claim the type |
 | *Strategy* | Make a family of algorithms interchangeable behind one interface | `annotate` picks an algorithm by looking up a name in a `devel/alpha` module; a declared table of annotators would remove that dependency |
 | *Adapter* | Convert one interface into another that clients expect | Interop: one converter per outside library (Biopython, Cogent3, Polars…), each tested by a round trip, keeps foreign types out of the models |
-| *Factory Method* / *Builder* | Put the steps that construct an object in one place | Genome features are built in several places, each recomputing `internal_id` and `feature_order` |
-| *Flyweight* | Share one object for many equal values | One identity per sequence: equal sequences share one fingerprint and are stored once |
+| *Builder* | Put the steps that construct a complex object in one place | Genome features are built in several places, each recomputing `internal_id` and `feature_order` |
+| Like *Flyweight* | Share one object for many equal values | One identity per sequence: equal sequences share one fingerprint and are stored once (in a table, one row per fingerprint) |
 | *Proxy* | Stand in for an object that is expensive to load | Large data such as structure files and PAE matrices can stay on disk or in the cloud until needed |
 | *Command* | Turn an operation into an object that can be run, queued, logged or undone | "Each operation defined once" as CLI command, app action, pipeline step and AI tool |
 
