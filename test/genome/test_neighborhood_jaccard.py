@@ -207,6 +207,8 @@ def test_old_calls_warn_and_add_the_old_columns(args, kwargs, min_members):
     ndf = make([('b', 'AB'), ('a', 'AB'), ('c', 'XYZ'), ('d', 'XYZ')])
     with pytest.warns(FutureWarning, match='0.3.0.*issues/203') as caught:
         old = ndf.jaccard(*args, **kwargs)
+    # a first call can also import networkx or scipy, which may warn themselves
+    caught = [w for w in caught if 'NeighborhoodDF.jaccard' in str(w.message)]
     assert len(caught) == 1
     assert caught[0].filename == __file__
     new = ndf.jaccard(min_members=min_members)
