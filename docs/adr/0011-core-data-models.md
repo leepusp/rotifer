@@ -127,7 +127,8 @@ functions outside them.
    adapters convert to other conventions. In the schema, `query` (the
    anchor flag) keeps its name and is boolean, as is `is_fragment`;
    cursors keep writing them as 0 and 1 (Decision 19), and `conform`
-   converts. `plen` keeps its current meaning, documented in the schema
+   converts. `plen` keeps its name and current meaning, documented in
+   the schema
    (protein length for CDS, summed length of the parts otherwise);
    `protein_length()` and `span_length()` (first to last base) give the
    two meanings separately.
@@ -201,8 +202,12 @@ functions outside them.
 
 ### Transition
 
-19. **Nothing a user calls today breaks during the deprecation period**
-    set by ADR 0001 (in preparation under #55):
+19. **Two stages.** Until 1.0.0, the new models and functions are built
+    and used inside ROTIFER, and anyone can call them, but users keep
+    receiving and using `NeighborhoodDF`. At 1.0.0 (2027-08-31), the
+    next major release, cursors return plain `features` tables and
+    `NeighborhoodDF` is removed. Until then nothing a user calls today
+    breaks:
     - cursors keep returning `NeighborhoodDF` and `SeqRecord`, with the
       old column order and types; new columns are only appended;
     - `NeighborhoodDF` and `sequence` keep their methods, which call the
@@ -215,6 +220,30 @@ functions outside them.
       `compact_neighborhood` in Jupyter, keep doing so, by calling the
       new function and then the separate display function;
     - `MSA` is deprecated; its conservation scores become functions.
+    - `sequence` follows the same date as `NeighborhoodDF`: it moves
+      into the library (#105), keeps working with warnings, and is
+      removed at 1.0.0. `MSA`, which nothing uses outside `seq/`,
+      follows the normal rule of ADR 0001 (removed in the release after
+      its warning first ships).
+    - Under ADR 0001 (PR #194), these warnings name 1.0.0 as the removal
+      version. Every warning, including the one that says cursor output
+      will become a plain table, ships in at least one published release
+      before 1.0.0. Because ADR 0001 removes pre-1.0 deprecations after
+      one release, keeping `NeighborhoodDF` and `sequence` until 1.0.0 is
+      an extension under its point 5, recorded with this reason in the
+      Deprecated section of each release that keeps them: lab scripts and
+      notebooks depend on both classes, and the cursors only switch with
+      #110.
+
+    What users notice at 1.0.0, and what they do not:
+
+    | Stays the same | Changes |
+    |---|---|
+    | Column names, their order, and access by name (`ndf['pid']`, `ndf.pid`) | The type: a plain `DataFrame`, so `isinstance(x, NeighborhoodDF)` is False |
+    | Filters such as `query == 1` and `is_fragment == 0`, and `.sum()` of a flag | Methods: `ndf.neighbors()` becomes `ndf.rotifer.neighbors()` or `rotifer.genome.neighbors(ndf)` |
+    | `plen`, with its current meaning | `query` and `is_fragment` are stored as booleans, so `to_csv` writes `True`/`False` instead of `1`/`0`, and `~ndf.is_fragment` finally gives the expected result instead of -1 and -2 |
+    | Pandas operations: merge, groupby, plotting, Parquet | New columns at the end (`protein_fingerprint` and others) |
+
 20. **Migration is proven, not promised.** Before a method is rewired,
     an equivalence test on golden data shows the new function gives the
     same table. The migration guide is a table of old and new snippets,
@@ -271,11 +300,10 @@ Functions are shown without their module (`rotifer.io.read`,
 - New dependency: pyarrow moves from an optional extra to required.
 - Changelog: `added` for new modules and functions, `deprecated` for
   the old classes, `breaking` only at removal, each removal under its
-  own issue in #104. At removal, two stored columns replace `plen` in one step:
-  `protein_length` and `feature_length` (summed length of the parts,
-  computed by the parser, which is not the same as `span_length()` for
-  spliced features). Release notes
-  say that `to_csv` of cursor output gains columns at the end.
+  own issue in #104. `plen` is not removed at 1.0.0; replacing it with
+  separate stored lengths would need its own deprecation. Release notes
+  say that `to_csv` of cursor output gains columns at the end, and at
+  1.0.0 that the two flags are written as `True`/`False`.
 - Tests: a shared fixture validates every model a test builds, and
   gives each public function and method that takes a table, legacy
   methods included, one test with Arrow-typed input; an idiom suite pins
