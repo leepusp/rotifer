@@ -154,9 +154,11 @@ def test_pandas_unknown_attribute_still_raises():
 # epsoares imports heavy optional third-party packages at module level (and so do
 # the rotifer.devel modules it imports). The to_network shim uses none of them, so
 # the fixture below stubs only the names that importlib cannot find in this venv.
-# Installed packages are never stubbed, and rotifer.* and pandas/numpy are never
-# stubbed. The stubs are mocks because the import itself reads attributes from them
-# (for example `from joblib import Parallel, delayed`).
+# Installed packages are not stubbed, except ete3 on Python 3.13, where it cannot
+# be imported. The one rotifer module that is stubbed is
+# rotifer.devel.alpha.trsantos, which opens NCBI cursors when it is imported and so
+# reaches the network. The stubs are mocks because the import itself reads
+# attributes from them (for example `from joblib import Parallel, delayed`).
 EPSOARES_THIRD_PARTY = (
     'pyhmmer', 'pygraphviz', 'joblib', 'ete3', 'seaborn', 'matplotlib', 'tqdm',
     'psutil', 'Bio', 'IPython',
@@ -178,13 +180,16 @@ def fresh_epsoares(monkeypatch):
     rest of sys.modules.
     """
     stubbed = [name for name in EPSOARES_THIRD_PARTY
-               if importlib.util.find_spec(name) is None]
+               if importlib.util.find_spec(name) is None
+               or (name == 'ete3' and sys.version_info >= (3, 13))]  # needs cgi (#186)
     before = set(sys.modules)
     for name in list(sys.modules):
         if name == 'rotifer.devel' or name.startswith('rotifer.devel.'):
             monkeypatch.delitem(sys.modules, name)
     for name in stubbed:
         monkeypatch.setitem(sys.modules, name, make_stub(name))
+    trsantos = 'rotifer.devel.alpha.trsantos'
+    monkeypatch.setitem(sys.modules, trsantos, make_stub(trsantos))
     try:
         yield importlib.import_module('rotifer.devel.alpha.epsoares')
     finally:
