@@ -4,7 +4,7 @@ Status: Proposed
 
 Date: 2026-12-22
 
-Deciders: Robson F. de Souza (pending), Vinicius Castelli (pending)
+Deciders: Robson F. de Souza (pending), Vinicius Castelli (pending; approved the pyarrow dependency, Decision 4)
 
 Issue: #105
 
@@ -64,10 +64,13 @@ functions outside them.
    after it is made. `Alignment(sequences, column_annotations)` is one:
    `aln[rows, 40:180]` slices both tables together, `len(aln)` counts
    sequences, and it shows itself in notebooks.
-2. **Schemas are declared once**, in a new package `rotifer.models`, as
-   Arrow schemas: each column's name, type, meaning, whether it is
-   required and whether it may be empty, plus the coordinate convention
-   as metadata. Schemas are *open*: extra columns (a `pfam` or `cluster`
+2. **Schemas are declared once**, in a new package `rotifer.models`,
+   as ROTIFER's own plain description of each column: name, type
+   written as a word such as `"int64"` or `"string"`, meaning, whether
+   it is required and whether it may be empty, plus the coordinate
+   convention. ROTIFER turns these into Arrow schemas internally; users
+   never receive a pyarrow object unless they ask for one through the
+   Arrow adapter. Schemas are *open*: extra columns (a `pfam` or `cluster`
    column) pass through every function untouched.
 3. **In memory, tables are ordinary pandas tables. When data is
    saved, checked or passed to another tool, it must match the declared
@@ -80,9 +83,19 @@ functions outside them.
    slower. Converting to Arrow when a table is saved, checked or handed
    to Polars, DuckDB, R or Rust costs about 10 ms per million rows.
    Functions also accept Arrow-typed input.
-4. **pyarrow becomes a required dependency**, because schemas, Parquet
-   and the conversion above all need it (this needs approval, see
-   Consequences).
+4. **pyarrow becomes a required dependency, kept in a few places**, so
+   that it can be replaced without touching the rest of ROTIFER. Only
+   three places may import it: `rotifer.models` (turning schemas into
+   Arrow and checking tables), the reading and writing code in
+   `rotifer.io` (Parquet and the table directory format), and the Arrow
+   adapter in `rotifer.interop`. Its two current uses in
+   `rotifer.pandas` and `rotifer.db.uniprot.mirror` move behind these
+   places. A test reads every module's imports and fails when pyarrow
+   appears anywhere else. Public functions take and return pandas
+   tables and ROTIFER's own schema descriptions, never pyarrow types,
+   so a replacement changes no user code. Vinicius Castelli approved
+   the dependency on these conditions (2026-12-22); Robson's approval of
+   this ADR is pending.
 
 ### Identity
 
@@ -297,7 +310,8 @@ Functions are shown without their module (`rotifer.io.read`,
   hierarchy and qualifiers that `features` does not keep (adapters say
   so); refget/VRS for contigs, MD5/CRC64 for protein databases; trees
   through the ete3, Biopython, DendroPy and ape adapters.
-- New dependency: pyarrow moves from an optional extra to required.
+- New dependency: pyarrow moves from an optional extra to required,
+  isolated as Decision 4 says.
 - Changelog: `added` for new modules and functions, `deprecated` for
   the old classes, `breaking` only at removal, each removal under its
   own issue in #104. `plen` is not removed at 1.0.0; replacing it with
