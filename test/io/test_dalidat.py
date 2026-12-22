@@ -7,7 +7,7 @@ import os
 
 import pytest
 
-import golden
+import _golden as golden
 from rotifer.io import dalidat
 
 @pytest.mark.parametrize("case,cmdline", golden.cases("dat2fa"))

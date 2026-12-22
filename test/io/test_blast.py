@@ -11,7 +11,7 @@ import os
 
 import pytest
 
-import golden
+import _golden as golden
 from rotifer.io import blast
 
 @pytest.mark.parametrize("case,cmdline", golden.cases("blast2table"))

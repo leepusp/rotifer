@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compare NeighborhoodDF.compact with a frozen copy of its #145 implementation.
 
-compact_reference.py holds the old per-block implementation. Both run on
+_compact_reference.py holds the old per-block implementation. Both run on
 seeded random neighborhood tables and must return identical frames (dtypes
 and return type included) or raise the same exception type.
 
@@ -15,9 +15,10 @@ Run under pytest, or standalone: python test/genome/test_compact_equivalence.py
 
 import numpy as np
 import pandas as pd
+import pytest
 
 from rotifer.genome.data import NeighborhoodDF
-from compact_reference import compact_reference
+from _compact_reference import compact_reference
 
 ANNOTATION = 'cluster'
 EXTRA = ['lineage', 'organism', 'seq_type', 'classification']
@@ -93,6 +94,7 @@ def difference(table, **kwargs):
     return None
 
 
+@pytest.mark.slow
 def test_matches_reference():
     failures = []
     for seed in SEEDS:

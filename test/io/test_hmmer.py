@@ -12,7 +12,7 @@ import os
 
 import pytest
 
-import golden
+import _golden as golden
 from rotifer.io import hmmer
 
 @pytest.mark.parametrize("case,cmdline", golden.cases("hmmer2table"))
