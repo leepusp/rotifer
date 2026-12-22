@@ -6,7 +6,7 @@ writes shelve files any more.
 
 The reader opens the file once, read-only, and never changes, locks for
 writing, or deletes the old files. Convert an old session to the new format
-with ``rotifer.core.session.Session.convert(path)``.
+with ``rotifer.core.session.convert(path)``.
 """
 
 import dbm
@@ -116,8 +116,8 @@ def read_legacy(path):
         raise ValueError(f"{p} is not a shelve session file")
     warnings.warn(
         f"Shelve session files are deprecated and this reader will be removed on "
-        f"{REMOVAL_DATE}. Convert {path} with rotifer.core.session.Session.convert(path), "
-        f"which writes {legacy_target(path)}/.",
+        f"{REMOVAL_DATE}. Convert old files such as {path} before then, with "
+        f"rotifer.core.session.convert(path).",
         FutureWarning, stacklevel=2)
     values, errors = {}, {}
     with shelve.open(str(path), flag="r") as shelf:

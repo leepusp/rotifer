@@ -10,14 +10,14 @@ below. The {doc}`session manager design record
 <../adr/0016-session-manager>` explains the storage and compatibility
 choices.
 
-Saving a session, or converting an old one, needs the optional `session`
-extra:
+Saving a session, removing a variable or converting an old session needs the
+optional `session` extra:
 
 ```bash
 pip install 'rotifer[session]'
 ```
 
-Without it, both stop with an error that names the extra, and nothing is
+Without it, all three stop with an error that names the extra, and nothing is
 written. Loading a session works without it, except for the values saved with
 `cloudpickle`.
 
@@ -61,7 +61,8 @@ rcs.current()             # name, path, disk usage, variables, last update
 rcs.ls()                  # the variables saved in the open session
 rcs.info("df")            # how one of them was saved, without reading it
 rcs.get("df")             # its value, without changing the namespace
-rcs.diff()                # what differs between the namespace and the session
+rcs.diff()                # names added or removed since the last save
+rcs.diff("content")       # also the variables whose value changed
 rcs.remove("df")          # deletes it from the session, not from the namespace
 rcs.close()
 
@@ -286,8 +287,8 @@ assert target == {"a1": 1}
 ```
 
 The package sends messages to the `rotifer` logger instead of printing.
-`save`, `load` and `remove` return a `Report`; a conversion stores one in
-`session.conversion_report`. The report's `action` and `path` identify the
+`save`, `load`, `remove` and `rcs.convert` return a `Report`;
+`Session.convert` stores it in `session.conversion_report`. The report's `action` and `path` identify the
 operation. `saved`, `loaded` and `removed` list successful names, while
 `skipped` maps names to reasons and `failed` maps names to errors. It also
 holds environment `warnings` and the `converted_from` path when relevant.
@@ -323,6 +324,9 @@ Loading a pickle or cloudpickle file can execute code. Only load sessions from
 sources you trust. Reading the manifest runs nothing.
 
 ## Migrating
+
+`rcs.convert(old)` converts an old shelve session into `.rotifer/`, and
+`rcs.load()` then restores it by name.
 
 Opening an old shelve path with `Session(old_path)` converts it to
 `<old>.session/` and opens that directory. `Session.convert(old, new=None)`

@@ -14,6 +14,7 @@ import sys
 
 import pytest
 
+from rotifer.core import session
 from rotifer.core.functions import restore_session, save_session
 from rotifer.core.session import codecs
 
@@ -60,6 +61,18 @@ def test_restore_of_an_old_session_names_the_extra(tmp_path, without):
     without("filelock")
     with pytest.raises(ImportError, match=EXTRA):
         restore_session(old, namespace={})
+    assert sorted(tmp_path.iterdir()) == before
+
+
+@pytest.mark.parametrize("module", ["filelock", "cloudpickle"])
+def test_convert_names_the_extra_and_writes_nothing(tmp_path, without, module):
+    old = tmp_path / "old"
+    with shelve.open(str(old)) as db:
+        db["a"] = 1
+    before = sorted(tmp_path.iterdir())
+    without(module)
+    with pytest.raises(ImportError, match=EXTRA):
+        session.convert(old, path=tmp_path / "sessions")
     assert sorted(tmp_path.iterdir()) == before
 
 

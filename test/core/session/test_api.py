@@ -203,6 +203,18 @@ def test_diff_compares_the_namespace_with_the_open_session(ns):
         rcs.diff("everything")
 
 
+def test_open_session_survives_a_change_of_directory(ns, tmp_path, monkeypatch):
+    ns["x"] = 1
+    rcs.open("s")
+    (tmp_path / "elsewhere").mkdir()
+    monkeypatch.chdir(tmp_path / "elsewhere")
+    assert rcs.save().saved == ["x"]
+    assert rcs.get("x") == 1
+    rcs.close()
+    assert rcs.load().loaded == ["x"]
+    assert list((tmp_path / "elsewhere").iterdir()) == []
+
+
 @pytest.fixture
 def old_session(tmp_path):
     """Path of a shelve session, the format `save_session` used to write."""
@@ -239,7 +251,7 @@ def test_convert_never_overwrites_a_session(ns, old_session):
     assert rcs.get("x") == 1
 
 
-def test_convert_missing_file_or_bad_name_creates_nothing(ns, tmp_path, old_session):
+def test_convert_missing_file_or_bad_name_creates_no_session(ns, tmp_path, old_session):
     with pytest.raises(FileNotFoundError):
         rcs.convert("missing")
     with pytest.raises(ValueError, match="invalid session name"):

@@ -165,7 +165,7 @@ def open(name, replace=False, path=DEFAULT_PATH):
     ['demo']
     >>> rcs.close()
     """
-    root = Path(path)
+    root = Path(path).absolute()    # os.chdir() must not lose the session
     target = root / _check_name(name)
     session = _replace_session(target) if replace else Session(target)
     _activate(name, root, session)
@@ -313,7 +313,7 @@ def load(name=None, path=DEFAULT_PATH):
             raise RuntimeError("no session was closed yet; give a session name")
         name, root = _latest
     else:
-        root = Path(path)
+        root = Path(path).absolute()
     session = Session(root / _check_name(name), create=False)
     report = session.load(ns=default_namespace())
     _activate(name, root, session)
@@ -402,6 +402,9 @@ def diff(level="names", max_bytes=None):
     """
     Compare the user namespace with the open session.
 
+    By default only names are compared: a variable whose value changed is
+    listed in `unchanged`. Use `level="content"` to find changed values.
+
     Parameters
     ----------
     level : {"names", "summary", "content"}, default "names"
@@ -441,7 +444,8 @@ def convert(old, name=None, path=DEFAULT_PATH):
     name : str, optional
         Name of the new session. Default: the file name of `old`.
     path : str or pathlib.Path, default ".rotifer"
-        Directory that holds the sessions.
+        Directory that holds the sessions. If it is the directory of `old`
+        itself, give a `name`, since the new session cannot replace the file.
 
     Returns
     -------
