@@ -122,13 +122,13 @@ Reviewers: see {doc}`reviewing`.
 ## Merge
 
 Pull requests are merged into the release branch by squash: the whole branch
-becomes one commit. Merge commits are not allowed, so the history stays linear.
+becomes one commit. Merge commits are not allowed there, so the release branch's history stays linear.
 GitHub proposes the squashed message from the pull request title and commits;
 edit it to the 50/72 form above, with the issue reference.
 
-The release pull request, from the release branch into `master`, is merged by
-rebase, so each pull request in the release reaches `master` as its own
-commit.
+The release pull request, from the release branch into `master`, is merged
+with a merge commit, so each pull request in the release reaches `master` as
+its own, unchanged commit.
 See [Releasing](https://leepusp.github.io/rotifer/contributing/releasing.html).
 
 When the pull request is approved and the threads are resolved, the author

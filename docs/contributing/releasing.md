@@ -10,7 +10,7 @@ Releases happen when ready, with no fixed schedule. Any maintainer MAY propose o
 
 ## Version numbers and tags
 
-Versions follow [SemVer](https://semver.org) and are written as [PEP 440](https://peps.python.org/pep-0440/) versions. What counts as a breaking change, and how long a deprecation lasts, is set out in [Compatibility and deprecation](https://leepusp.github.io/rotifer/contributing/compatibility.html).
+Versions have the form MAJOR.MINOR.PATCH, written as [PEP 440](https://peps.python.org/pep-0440/) versions, without strict [SemVer](https://semver.org) (see the compatibility page). What counts as a breaking change, and how long a deprecation lasts, is set out in [Compatibility and deprecation](https://leepusp.github.io/rotifer/contributing/compatibility.html).
 
 Tags are `vMAJOR.MINOR.PATCH`, and pre-releases are `vX.Y.ZrcN`. The old tag style `v.0.1.0.a` is not used again.
 
@@ -67,7 +67,7 @@ When everything planned for the release is merged into `release/X.Y.Z`, the rele
    gh pr create --base master --head release/X.Y.Z --title "Release X.Y.Z"
    ```
 
-   Merge it by rebase, not squash, so that every pull request keeps its own commit on `master`. Merge commits are not allowed, because `master` keeps a linear history.
+   Merge it with a merge commit, not by squash or rebase, so that the release branch's commits and their release candidate tags reach `master` unchanged, each pull request still one commit.
 
 7. After the merge, tag the merge result on `master` and push the tag.
 
@@ -88,15 +88,15 @@ When everything planned for the release is merged into `release/X.Y.Z`, the rele
 
 ## Removing deprecations due in this release
 
-A deprecated item spends exactly one release deprecated and is removed in the next one. Before the release, find what is due:
+Each warning names the release that removes its item: the next release before 1.0, and the first release at least six months later from 1.0. Before the release, find what is due:
 
 ```bash
-grep -rn "DeprecationWarning" lib bin
+grep -rn "removed in ROTIFER X.Y.Z" lib bin
 ```
 
-Compare the result with the Deprecated section of the previous release in `CHANGELOG.md`. Every item listed there MUST be removed in this release, and each removal gets a `removed` fragment.
+Compare the result with the Deprecated sections of earlier releases in `CHANGELOG.md`. Every item whose removal release is this one MUST be removed, and each removal gets a `removed` fragment.
 
-Only in extraordinary circumstances MAY maintainers keep an item longer. The reason MUST be recorded in the Deprecated section of the release that keeps it.
+Maintainers MAY keep an item longer only when its removal would break a published pipeline with no replacement, or is blocked by work outside the deprecation. The reason and the new removal release MUST be recorded in the Deprecated section of the release that keeps it.
 
 ## Yanking a release
 

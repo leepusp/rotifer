@@ -121,5 +121,5 @@ pull request itself.
 Merge by squash, and check that the squashed message follows the 50/72
 format and carries the issue reference. Merge commits are not allowed. Delete
 the branch afterwards. A release pull request into `master` is always merged
-by rebase,
+with a merge commit,
 as described in [Releasing](https://leepusp.github.io/rotifer/contributing/releasing.html).

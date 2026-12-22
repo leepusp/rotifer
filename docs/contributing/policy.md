@@ -38,7 +38,7 @@ continues, and contributors SHOULD start following it now.
    coordinates, indexing or numerical results say how correctness
    was checked. See {doc}`code-standards`.
 8. Moving or removing public code goes through a deprecation cycle:
-   one release deprecated, removed in the next.
+   one release deprecated before 1.0, at least six months from 1.0.
    See {doc}`compatibility`.
 9. Personal modules in `lib/rotifer/devel/alpha` are frozen on the
    effective date. See {doc}`personal-codebases`.
@@ -77,9 +77,10 @@ these rules:
 - All review threads MUST be resolved before merge.
 - A pull request into a release branch MUST be merged by squash, so
   that it becomes one commit. The release pull request into `master`
-  MUST be merged by rebase, so that each of those commits reaches
-  `master` as it is and every pull request keeps its own commit.
-  Merge commits are not allowed, so the history stays linear.
+  MUST be merged with a merge commit, so that the release branch's
+  commits and release candidate tags reach `master` unchanged and every
+  pull request keeps its own commit. It is the only merge commit
+  allowed.
 - The branch SHOULD be up to date with its base before merge. This
   is not enforced.
 - Required status checks: none yet. A test workflow will be added

@@ -15,8 +15,8 @@ This file is a summary. Where it and the site disagree, the site wins.
   branch, not against `master`. `master` receives only release
   branches, when a release is made.
 - Pull requests merge into the release branch by squash, one commit
-  each, and a release reaches `master` by rebase. History stays
-  linear.
+  each, and a release reaches `master` through a merge commit, so its
+  commits and release candidate tags stay unchanged.
 - The personal modules in `lib/rotifer/devel/alpha/` no longer accept
   changes. Exploratory code moves to Jupyter notebooks kept outside
   this repository, and reusable functions come in as pull requests.

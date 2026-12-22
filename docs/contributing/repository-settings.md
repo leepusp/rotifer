@@ -27,12 +27,12 @@ MUST, SHOULD and MAY are used as defined in the {doc}`policy`.
   - same file, `require_last_push_approval`
 * - All review threads are resolved before merging
   - same file, `required_review_thread_resolution`
-* - Pull requests merge into release branches by squash only, and
-    release pull requests into `master` by rebase only; linear history
-    everywhere
-  - `allowed_merge_methods` and `required_linear_history` in
-    `master-protection.json` and `release-protection.json`; merge
-    commits are also turned off in the repository settings
+* - Pull requests merge into release branches by squash only, with
+    linear history there, and release pull requests into `master` by
+    merge commit only
+  - `allowed_merge_methods` in `master-protection.json` and
+    `release-protection.json`, and `required_linear_history` in
+    `release-protection.json`
 * - Admins can push directly in an emergency
   - same file, bypass for the `admin` repository role
 * - Nobody can force-push to or delete `master`
@@ -85,9 +85,9 @@ merged:
 
 ```bash
 gh api -X PATCH repos/leepusp/rotifer \
-  -F allow_merge_commit=false \
+  -F allow_merge_commit=true \
   -F allow_squash_merge=true \
-  -F allow_rebase_merge=true \
+  -F allow_rebase_merge=false \
   -F delete_branch_on_merge=true
 ```
 

@@ -12,13 +12,13 @@ The rules are adapted from other projects and from ROTIFER's own history.
 | Every change reviewed by someone other than the author, one approval, see {doc}`reviewing` | [Google Engineering Practices code review guide](https://google.github.io/eng-practices/review/); one approval is the usual size for small teams such as SciPy and NumPy |
 | Code owners, see {doc}`governance` | Kubernetes OWNERS files; GitHub CODEOWNERS |
 | `master` always passes tests (planned required checks), see {doc}`policy` | Graydon Hoare's "not rocket science rule" (Rust) |
-| One squashed commit per pull request, linear history, see {doc}`workflow` | pandas and scikit-learn squash merges; NumPy and Rust linear history (bisect, clean reverts) |
+| One squashed commit per pull request, linear history on release branches, see {doc}`workflow` | pandas and scikit-learn squash merges; NumPy and Rust linear history (bisect, clean reverts) |
 | Discuss in an issue before large changes, see {doc}`workflow` | pandas and scikit-learn contributing guides |
 | Atomic commits, 50/72 messages, see {doc}`workflow` | Linux kernel [Submitting patches](https://docs.kernel.org/process/submitting-patches.html) (separate each logical change); Tim Pope's commit message note |
 | Reuse, docstrings, tests with features, regression tests, see {doc}`code-standards` | pandas and scikit-learn pull request checklists |
 | Scientific correctness note in the PR, see {doc}`code-standards` | ROTIFER's own history (#142 coordinate fixes) |
-| Deprecation cycle, see {doc}`compatibility` | [NumPy NEP 23](https://numpy.org/neps/nep-0023-backwards-compatibility.html) (backwards compatibility and deprecation policy); pandas deprecation policy |
-| Versioning, see {doc}`compatibility` | [semver.org](https://semver.org) |
+| Deprecation cycle, see {doc}`compatibility` | [NumPy NEP 23](https://numpy.org/neps/nep-0023-backwards-compatibility.html) (backwards compatibility and deprecation policy); pandas deprecation policy; ADR 0001 |
+| Versioning, see {doc}`compatibility` | [semver.org](https://semver.org), without its strict removal rule from 1.0 (ADR 0001) |
 | AI disclosure and author responsibility, see {doc}`code-standards` | LLVM AI tool use policy; Fedora AI-assisted contributions policy; curl's stance on unverified AI reports |
 | Emergency bypass, see {doc}`policy` | Google SRE "break-glass" practice; GitHub ruleset bypass lists |
 | Experimental code outside the core, see {doc}`personal-codebases` | scikit-learn-contrib; astropy affiliated packages |
@@ -31,7 +31,7 @@ The rules are adapted from other projects and from ROTIFER's own history.
 | Upgrade notes listed first, with what to do, see [Changelog](https://leepusp.github.io/rotifer/contributing/changelog.html) | Django release notes, "Backwards incompatible changes" |
 | Highlights and contributors in each release, see [Releasing](https://leepusp.github.io/rotifer/contributing/releasing.html) | NumPy, SciPy and astropy release notes |
 | Tags and pre-release names, yanking instead of re-tagging, see [Releasing](https://leepusp.github.io/rotifer/contributing/releasing.html) | [PEP 440](https://peps.python.org/pep-0440/); [PEP 592](https://peps.python.org/pep-0592/) (yanked releases) |
-| One release deprecated, removed in the next, see {doc}`compatibility` | pandas deprecation policy (deprecate in one release, remove in a later one), shortened for a small team |
+| One release deprecated before 1.0, six months from 1.0, see {doc}`compatibility` | Biopython (two releases and a year), Bioconductor (three release cycles) and NumPy (a year), shortened for monthly releases (ADR 0001) |
 | ADR format, numbering, immutability once accepted, see [Architecture decision records](https://leepusp.github.io/rotifer/contributing/adr.html) | [Michael Nygard, "Documenting Architecture Decisions"](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions) (2011) |
 | Alternatives considered as a required ADR section, see [Architecture decision records](https://leepusp.github.io/rotifer/contributing/adr.html) | [MADR](https://adr.github.io/madr/) (Markdown Any Decision Records) |
 | ADR status lifecycle, superseding, approval by maintainers, see [Architecture decision records](https://leepusp.github.io/rotifer/contributing/adr.html) | Python PEP 1; Rust RFCs; Kubernetes KEPs |
