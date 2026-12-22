@@ -84,8 +84,8 @@ page restates it (see Consequences).
    version and the tracking issue, in this form:
 
    ```text
-   rotifer.pandas.to_network is deprecated and will be removed in ROTIFER 0.3.0;
-   use NeighborhoodDF.to_network instead (https://github.com/leepusp/rotifer/issues/160).
+   rotifer.taxonomy.utils.loadPreferredTaxa is deprecated and will be removed in ROTIFER 0.3.0;
+   use rotifer.taxonomy.utils.load_preferred_taxa instead (https://github.com/leepusp/rotifer/issues/160).
    ```
 
    A moved module keeps a small module at the old path that imports from
