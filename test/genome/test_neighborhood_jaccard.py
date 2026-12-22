@@ -199,6 +199,8 @@ def test_identical_blocks_alone_are_joined():
     ((), {}, 3),
     ((2,), {}, 2),
     ((), {'min_c80e3': 2}, 2),
+    ((2.0,), {}, 2),
+    ((0,), {}, 1),
 ])
 def test_old_calls_warn_and_add_the_old_columns(args, kwargs, min_members):
     """An old call returns the new columns plus the same values under the old names."""
@@ -213,9 +215,18 @@ def test_old_calls_warn_and_add_the_old_columns(args, kwargs, min_members):
     assert [eval(text) for text in old.vizi] == [set(m) for m in new.members]
     assert old.vc.tolist() == new.n_members.tolist()
     for old_name, new_name in (('nei_c', 'community'), ('ncc', 'component')):
-        assert old[old_name].dtype == 'float64'
+        assert old[old_name].dtype == ('float64' if new[new_name].hasnans else 'int64')
         pd.testing.assert_series_equal(
-            old[old_name], new[new_name].astype('float64'), check_names=False)
+            old[old_name].astype('float64'), new[new_name].astype('float64'), check_names=False)
+
+
+def test_members_are_python_values():
+    """Integer clusters give plain integers, in members and in the old text column."""
+    ndf = make([('a', [3, 1, 2]), ('b', [1, 2, 3])])
+    with pytest.warns(FutureWarning):
+        r = ndf.jaccard()
+    assert r.members.tolist() == [(1, 2, 3)] * 2
+    assert r.vizi.tolist() == ['{1, 2, 3}'] * 2
 
 
 def test_old_columns_of_an_empty_table():
