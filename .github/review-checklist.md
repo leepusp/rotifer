@@ -19,33 +19,36 @@ not the author's reasoning.
    deleted with no loss)?
 4. Is every new dependency, abstraction or configuration option required by
    the issue, not by a guess about the future?
+5. Is every external tool or library used only through ROTIFER's own
+   interface for it (pandas and numpy excepted), so replacing it touches
+   one module?
 
 ## Simple
 
-5. Is this the simplest design that fully solves the problem?
-6. Is there no duplicated logic, either within the diff or with existing code?
+6. Is this the simplest design that fully solves the problem?
+7. Is there no duplicated logic, either within the diff or with existing code?
 
 ## Clear
 
-7. Do names say what things are and do, in the domain's words?
-8. Do public functions and classes have type hints and docstrings?
+8. Do names say what things are and do, in the domain's words?
+9. Do public functions and classes have type hints and docstrings?
 
 ## Tested
 
-9. Would the tests fail if the changed code were broken? Name one mutation
+10. Would the tests fail if the changed code were broken? Name one mutation
    (a flipped condition, a changed constant) and the test that catches it.
-10. Do the tests check results, not just that the code runs?
-11. Do the tests follow [the testing rules](../docs/contributing/testing.md)?
+11. Do the tests check results, not just that the code runs?
+12. Do the tests follow [the testing rules](../docs/contributing/testing.md)?
 
 ## In scope
 
-12. Does the PR close exactly one issue and stay inside its scope and one
+13. Does the PR close exactly one issue and stay inside its scope and one
     module or area?
-13. Are mechanical changes in their own commits?
-14. Is there no interface change, or does an approved ADR cover it?
+14. Are mechanical changes in their own commits?
+15. Is there no interface change, or does an approved ADR cover it?
 
 ## Clean
 
-15. Is the diff free of debug prints, commented-out code, TODOs without an
+16. Is the diff free of debug prints, commented-out code, TODOs without an
     issue number, scratch files and unrelated formatting changes?
-16. Is there a changelog fragment, or a "No changelog: <reason>" line?
+17. Is there a changelog fragment, or a "No changelog: <reason>" line?

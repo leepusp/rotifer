@@ -57,8 +57,11 @@ Never claim a check passed without having run it; paste the result.
 6. **English only** in code, docs, issues and pull requests.
 7. **Stay in scope.** Touch only what the issue needs. Report anything else
    you find in the PR's Review focus instead of fixing it.
-8. **No new dependencies** without approval. Young dependencies are wrapped
-   behind ROTIFER's own interface and pinned. No Snakemake, no Bioconda.
+8. **No new dependencies** without approval, and **isolate every external
+   tool or library** behind ROTIFER's own interface (one module that the
+   rest of the code calls), so it can be replaced in one place. Pin young
+   dependencies. The exception is pandas and numpy, whose tables and arrays
+   are ROTIFER's user-facing types. No Snakemake, no Bioconda.
 
 Some paths are maintainer-only. CI fails if a pull request touches one; if
 that happens, stop and ask.
