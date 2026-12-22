@@ -19,8 +19,7 @@ when it does any of the following.
    for example removing `rotifer.cluster` or `rotifer.alchemy`.
 2. Defines or changes a persistent format that other code or users
    depend on: on-disk layouts, database schemas and standard output
-   schemas, for example session storage or the search output schema
-   of #141.
+   schemas, for example session storage.
 3. Sets a convention used across modules: coordinate systems and
    indexing, identifier handling, logging, configuration, error
    reporting or command-line conventions.
