@@ -1,0 +1,50 @@
+# Report-only for one week: this workflow is not part of the "CI passed"
+# check and is not in the rulesets.
+
+name: Quality gate
+
+on:
+  pull_request:
+    branches: [master, 'release/**']
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Quality gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install
+        run: pip install -e '.[all,test]' ruff==0.17.8 diff-cover==12.0.0 coverage==7.18.0
+
+      - name: Run the gate unit tests
+        run: python -m unittest discover -s .github/scripts -p 'test_quality_gate.py'
+
+      - name: Run the quality gate
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: python .github/scripts/quality_gate.py "$BASE" "$HEAD"
+
+      - name: Run the test suite with coverage
+        run: coverage run --branch --source=lib/rotifer -m pytest
+
+      - name: Build the coverage XML
+        run: coverage xml
+
+      - name: Compare the coverage with the base branch
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: diff-cover coverage.xml --compare-branch="origin/$BASE_REF" --fail-under=90
