@@ -7,7 +7,7 @@ imports it, and neither the package build nor CI builds it.
 
 rust/    PyO3 extension "rotifer_core_proto": rotifer.io.blast.read_blast
          in Rust. parse_hsps = level 1 (parsing loop only);
-         read_blast_columns = level 2 (whole default path).
+         read_blast_columns = level 2 (default path, one uncompressed file).
 bench/   gen_data.py     deterministic lab-scale inputs
          candidates.py   hot-spot survey, one operation per process
          rust_blast.py   wrappers that plug both levels into rotifer.io.blast
