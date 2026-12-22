@@ -1,0 +1,16 @@
+[package]
+name = "rotifer_core_proto"
+version = "0.0.1"
+edition = "2021"
+
+[lib]
+name = "rotifer_core_proto"
+crate-type = ["cdylib"]
+
+[dependencies]
+pyo3 = { version = "0.30", features = ["extension-module"] }
+regex = "1.13"
+
+[profile.release]
+lto = true
+codegen-units = 1
