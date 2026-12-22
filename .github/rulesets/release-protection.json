@@ -38,13 +38,15 @@
       "type": "required_status_checks",
       "parameters": {
         "strict_required_status_checks_policy": false,
-        "do_not_enforce_on_create": false,
+        "do_not_enforce_on_create": true,
         "required_status_checks": [
           {
-            "context": "CI passed"
+            "context": "CI passed",
+            "integration_id": 15368
           },
           {
-            "context": "check"
+            "context": "check",
+            "integration_id": 15368
           }
         ]
       }

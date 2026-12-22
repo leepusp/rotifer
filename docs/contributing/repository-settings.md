@@ -1,9 +1,12 @@
 # Repository settings
 
-For maintainers with the admin role. The rules in {ghsrc}`GOVERNANCE.md`
-are enforced by GitHub settings. The branch and tag rules are kept as
+For maintainers with the admin role. Most rules in {ghsrc}`GOVERNANCE.md`
+are enforced by GitHub settings; the branch and tag rules are kept as
 files in {ghsrc}`.github/rulesets/`, so that changing them goes through a
-pull request like everything else.
+pull request like everything else. Some rules stay with the maintainer,
+who checks them before merging: the advisor's approval of ADRs and its
+order after the first review (code owners can only name the first
+reviewer), and the advisor's approval of changes to GOVERNANCE.md.
 
 ## What is enforced, and where
 
@@ -19,15 +22,18 @@ pull request like everything else.
     its pusher. A new push dismisses earlier approvals.
   - `master-protection.json`, `release-protection.json`
 * - The checks `CI passed` (tests, build, docs, clean install,
-    guardrails) and `check` (the PR rules) pass before merging
+    guardrails) and `check` (the PR rules) pass before merging, reported
+    by GitHub Actions. They are not required when a branch is created.
   - same files, `required_status_checks`
 * - Release branches take squash merges only, with linear history;
     `master` takes merge commits only (release pull requests)
   - same files, `allowed_merge_methods` and `required_linear_history`
 * - Nobody can force-push to or delete `master`, or force-push to a
-    release branch. A release branch can be deleted after its release.
+    release branch
   - `master-integrity.json`, `release-integrity.json`, with an empty
     bypass list
+* - Only admins create and delete release branches
+  - `release-lifecycle.json`
 * - Only admins create, move or delete `v*` release tags
   - `release-tags.json`
 ```
@@ -67,7 +73,11 @@ done
 or, in the web interface, Settings › Rules › Rulesets › New ruleset ›
 Import a ruleset, once per file.
 
-Merge methods and branch cleanup (Settings › General › Pull Requests):
+Merge methods and branch cleanup (Settings › General › Pull Requests).
+With automatic branch deletion, merging the release pull request deletes
+its release branch, and GitHub retargets the pull requests still open on
+it to `master`. Before merging a release pull request, create the next
+release branch and retarget the open pull requests to it.
 
 ```bash
 gh api -X PATCH repos/leepusp/rotifer \
