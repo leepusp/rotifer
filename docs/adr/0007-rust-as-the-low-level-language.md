@@ -6,7 +6,7 @@ Date: 2026-12-22
 
 Deciders: (filled in on approval)
 
-Issue: #115
+Issue: #196 (part of #115)
 
 PR: #195
 

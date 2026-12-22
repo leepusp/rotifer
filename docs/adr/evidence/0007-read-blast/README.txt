@@ -2,8 +2,10 @@ Evidence for ADR 0007 (docs/adr/0007-rust-as-the-low-level-language.md)
 ========================================================================
 
 Throwaway prototype, kept only so reviewers can check and reproduce the
-numbers in the ADR. It is not part of the rotifer package: nothing
-imports it, and neither the package build nor CI builds it.
+numbers in the ADR while it is reviewed. It is not part of the rotifer
+package: nothing imports it, and neither the package build nor CI builds
+it. It is removed from the tree before the ADR's pull request merges,
+and the ADR then links the commit that holds it.
 
 rust/    PyO3 extension "rotifer_core_proto": rotifer.io.blast.read_blast
          in Rust. parse_hsps = level 1 (parsing loop only);
