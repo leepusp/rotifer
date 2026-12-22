@@ -49,18 +49,14 @@ db = [
     "sqlalchemy<2",        # bin/acc2operon, merge_acc2operon, feed_clickhouse, info_genomes_clickhouse
     "psycopg2-binary",     # rotifer.db.neighbors
 ]
-# Plots: rotifer.cluster, rotifer.seq.alignment
+# Plots and statistics: rotifer.seq
 viz = [
     "matplotlib",
     "seaborn",
-    "scipy",  # rotifer.cluster.cluster
-]
-# Neighborhood graphs: rotifer.genome.data (NeighborhoodDF.jaccard)
-network = [
-    "networkx",
-    "python-louvain",
+    "scipy",  # rotifer.seq.core.core
 ]
 # Domain networks, layouts, communities and statistics: rotifer.graph.network
+# and NeighborhoodDF.jaccard
 graph = [
     "networkx",
     "scipy",
@@ -79,7 +75,7 @@ cli = [
     "argcomplete",
     "prettytable",
 ]
-all = ["rotifer[seq,db,viz,network,graph,view,cli]"]
+all = ["rotifer[seq,db,viz,graph,view,cli]"]
 test = ["pytest"]
 
 # The commands ported from Perl (#138); bin/ links to the same modules

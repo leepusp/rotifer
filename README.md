@@ -60,9 +60,8 @@ pick only the groups you need instead (e.g. `rotifer[seq,db]`):
 |-------|-----|
 | `seq` | `rotifer.seq`, `rotifer.genome`, `rotifer.pandas` |
 | `db` | `rotifer.db`, `rotifer.alchemy` |
-| `viz` | `rotifer.cluster` and plots |
-| `network` | neighborhood graphs in `rotifer.genome` |
-| `graph` | `rotifer.graph` |
+| `viz` | plots in `rotifer.seq` |
+| `graph` | `rotifer.graph`, neighborhood graphs in `rotifer.genome` |
 | `view` | the network viewer, `rotifer.view.network` |
 | `cli` | the Python tools in `bin/` |
 
