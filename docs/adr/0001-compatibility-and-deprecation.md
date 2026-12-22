@@ -104,7 +104,15 @@ page restates it (see Consequences).
 8. **Changed results are not deprecations.** A fix that changes the
    numbers a function returns ships when it is ready, with a `results`
    changelog fragment, as described in {doc}`/contributing/changelog`.
-9. **Settling the current shims.** Every deprecation merged into
+9. **Provisional items.** A new public item MAY ship as provisional
+   when an ADR that is still pending will settle its final form. Its
+   docstring and its `added` changelog fragment say that it is
+   provisional and name that ADR. Until that ADR is accepted and the
+   item is declared stable, it MAY change or be removed without a
+   deprecation period; the change still gets a changelog fragment. Only
+   items that have never been released as stable can be provisional:
+   nothing already released without the mark can be given it later.
+10. **Settling the current shims.** Every deprecation merged into
    `release/0.2.0` before v0.2.0 is cut has v0.2.0 (2027-01-15) as its
    first release and is removed in v0.3.0 (2027-02-28). This covers the
    wave 1 shims tracked in #153, #157, #160, #173 and #175 if their pull

@@ -120,6 +120,8 @@ grep -rn "removed in ROTIFER X.Y.Z" lib bin
 
 Compare the result with the Deprecated sections of earlier releases in `CHANGELOG.md`. Every item whose removal version is this release MUST be removed in it, and each removal gets a `removed` fragment and closes its tracking issue.
 
+Items that shipped marked as provisional, naming the ADR that will settle them, MAY change or be removed without a deprecation period until that ADR is accepted, as set out in ADR 0001.
+
 Maintainers MAY keep an item longer only when its removal would break a published pipeline with no replacement, or is blocked by work outside the deprecation. The reason and the new removal version MUST be recorded in the Deprecated section of the release that keeps it.
 
 ## Yanking a release
