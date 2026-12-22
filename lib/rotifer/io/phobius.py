@@ -108,7 +108,7 @@ def read_phobius(source, evalue=0):
     -------
     pandas.DataFrame
         One row per signal peptide or TM segment, in report order, with
-        :data:`COLUMNS`: ``sequence`` and ``domain`` (str), ``start`` and
+        ``COLUMNS``: ``sequence`` and ``domain`` (str), ``start`` and
         ``end`` (int64), ``evalue`` (float64). Empty, with these columns,
         when the reports have no such segment.
 

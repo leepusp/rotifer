@@ -41,7 +41,7 @@ def open_input(path):
     Parameters
     ----------
     path : str or os.PathLike
-        File name, or ``-`` (:data:`STDIN`) for standard input. Names ending
+        File name, or ``-`` (``STDIN``) for standard input. Names ending
         in ``.gz`` or ``.bz2`` are decompressed on the fly (see
         ``rotifer.core.functions.open_compressed``).
 

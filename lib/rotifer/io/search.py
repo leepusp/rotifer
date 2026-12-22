@@ -705,7 +705,7 @@ def read_blast_tabular(path_or_text, source=None):
     Parameters
     ----------
     path_or_text : str or path-like or file-like
-        A file written with ``-outfmt`` :data:`BLAST_OUTFMT` (psiblast, or
+        A file written with ``-outfmt`` ``BLAST_OUTFMT`` (psiblast, or
         blast_formatter on an ASN.1 archive), an open handle for one, or its
         text. Text is told from a path by being empty or containing a newline
         or a tab. ``.gz`` files are decompressed.

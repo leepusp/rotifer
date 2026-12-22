@@ -62,7 +62,7 @@ def _cleaners(clean):
     ----------
     clean : dict or None
         Maps ``model`` (alias ``query``) or ``sequence`` (alias ``hit``) to
-        the name of a pre-defined cleaner (see :data:`CLEANERS`) or to a
+        the name of a pre-defined cleaner (see ``CLEANERS``) or to a
         function taking and returning a string. None means no cleaning.
 
     Returns
@@ -94,7 +94,7 @@ def parse_hmmer(handle, evalue=None, clean=None, force_basename=None, filename=N
     """
     Parse a HMMER 3 report and yield one row per domain.
 
-    Rows are lists of strings in :data:`COLUMNS` order, written as
+    Rows are lists of strings in ``COLUMNS`` order, written as
     ``hmmer2table`` writes them. Domains are read from the "Domain
     annotation for each ..." sections. For hmmscan the query is the
     sequence and the hits are models; for hmmsearch, phmmer and jackhmmer
@@ -115,7 +115,7 @@ def parse_hmmer(handle, evalue=None, clean=None, force_basename=None, filename=N
     clean : dict, optional
         Identifier cleaners: ``model`` (alias ``query``) or ``sequence``
         (alias ``hit``) mapped to the name of a pre-defined cleaner (see
-        :data:`CLEANERS`) or to a function taking and returning a string.
+        ``CLEANERS``) or to a function taking and returning a string.
     force_basename : list of str, optional
         Replace the model name with the report's file name without the
         first of these suffixes (regular expressions) that matches.
@@ -125,13 +125,13 @@ def parse_hmmer(handle, evalue=None, clean=None, force_basename=None, filename=N
     Yields
     ------
     list of str
-        One domain, in :data:`COLUMNS` order.
+        One domain, in ``COLUMNS`` order.
 
     Raises
     ------
     ValueError
         If ``force_basename`` is given without ``filename``, or ``clean``
-        is invalid (see :func:`_cleaners`).
+        is invalid (see ``_cleaners``).
 
     Notes
     -----
@@ -216,7 +216,7 @@ def read_hmmer(source, evalue=None, clean=None, force_basename=None):
     Returns
     -------
     pandas.DataFrame
-        One row per domain, in report order, with :data:`COLUMNS`:
+        One row per domain, in report order, with ``COLUMNS``:
         ``sequence``, ``model`` and ``program`` are str; ``evalue``, ``cov``
         and ``score`` float64; the others int64. The frame is empty, with
         these columns and dtypes, when no domain passes.
