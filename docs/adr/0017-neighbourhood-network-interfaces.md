@@ -43,7 +43,8 @@ pull requests that do it, #132 and #166, can merge.
    `FutureWarning`. Its removal is tracked in #153. The warnings of #132
    were written before ADR 0001 (#194). Once that ADR is accepted, and
    before v0.2.0 is cut, they change to its form: they name 0.3.0, and
-   the one for `resolution_parameter` becomes a `FutureWarning`.
+   those for the `resolution_parameter` and `community_to_color`
+   arguments become a `FutureWarning`.
 3. **Calls that gave wrong results fail instead of guessing.**
    `get_relations` requires `gene_pos` and `feature_pos`, the columns
    that hold the position of each gene in its block and of each domain in
@@ -74,6 +75,9 @@ pull requests that do it, #132 and #166, can merge.
      but functions of `rotifer.devel` that have users also get a warning
      under ADR 0001. The old import path does warn; the old calls do not.
 
+   The new community labels and numbers are changed results, which
+   ADR 0001 lets a release change at once.
+
 ## What breaks and how to migrate
 
 | Before | After |
@@ -84,6 +88,7 @@ pull requests that do it, #132 and #166, can merge.
 | Column `Total` in that table | `Not theme`, which is what it held. `Unannotated` is new |
 | Community labels `Leiden_<i>` in the `Leidein_2` partition | `LeidenCPM_<i>` |
 | `resolution_parameter=` | `cpm_resolution=`. The old name works, with a warning |
+| `community_to_color=` | Leave it out: it has no effect. It still works, with a warning |
 | `ndf.jaccard(min_c80e3=3)` or `ndf.jaccard(3)` | `ndf.jaccard(min_members=3)`. The old call works until v0.3.0, with a warning |
 | Columns `vizi`, `vc`, `nei_c`, `ncc` of `jaccard` | `members`, `n_members`, `community`, `component`. `members` is a sorted tuple, not the text of a set. The old columns are kept until v0.3.0, with a warning |
 | `rotifer.cluster` | `NeighborhoodDF.jaccard` or `overlap_edges` |
