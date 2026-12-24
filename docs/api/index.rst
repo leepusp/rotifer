@@ -59,6 +59,7 @@ Genomes and annotation
    :toctree: generated
 
    rotifer.genome
+   rotifer.genome.blocks
    rotifer.genome.data
    rotifer.genome.io
    rotifer.genome.utils
@@ -96,9 +97,23 @@ around a library function documented here or above.
    rotifer.tools.rrsw
    rotifer.tools.tables
 
+Graphs and networks
+-------------------
+
+The :doc:`graphs section </graph/index>` is the curated entry point for
+``rotifer.graph`` and ``rotifer.view.network``.
+
+.. autosummary::
+   :toctree: generated
+
+   rotifer.graph
+   rotifer.graph.network
+   rotifer.view.network
+
 Data manipulation and taxonomy
 ------------------------------
 
+The :doc:`pandas section </pandas/index>` is the curated entry point for ``rotifer.pandas``.
 The :doc:`taxonomy section </taxonomy/index>` is the curated entry point
 for ``rotifer.taxonomy``.
 
@@ -106,6 +121,10 @@ for ``rotifer.taxonomy``.
    :toctree: generated
 
    rotifer.pandas
+   rotifer.pandas.text
+   rotifer.pandas.blocks
+   rotifer.pandas.yaml_blocks
+   rotifer.pandas.display
    rotifer.pandas.functions
    rotifer.taxonomy
    rotifer.taxonomy.utils
@@ -116,8 +135,6 @@ Other subpackages
 .. autosummary::
    :toctree: generated
 
-   rotifer.cluster
-   rotifer.cluster.cluster
    rotifer.pipeline
    rotifer.view
    rotifer.view.functions
