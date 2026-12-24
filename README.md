@@ -58,10 +58,11 @@ pick only the groups you need instead (e.g. `rotifer[seq,db]`):
 
 | extra | for |
 |-------|-----|
-| `seq` | `rotifer.seq`, `rotifer.genome` |
+| `seq` | `rotifer.seq`, `rotifer.genome`, `rotifer.pandas` |
 | `db` | `rotifer.db`, `rotifer.alchemy` |
-| `viz` | `rotifer.cluster` and plots |
-| `network` | neighborhood graphs in `rotifer.genome` |
+| `viz` | plots in `rotifer.seq` |
+| `graph` | `rotifer.graph`, neighborhood graphs in `rotifer.genome` |
+| `view` | the network viewer, `rotifer.view.network` |
 | `cli` | the Python tools in `bin/` |
 
 pip also installs the commands ported from Perl (`hmmer2table`,

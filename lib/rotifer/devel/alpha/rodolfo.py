@@ -590,7 +590,17 @@ def psiblast(acc,
              slurm_kwargs={'partition':'basic', 'time':480}):
     '''
     Psiblast search of a seqobj against sequence database.
+
+    .. deprecated:: 0.2.0
+       Will be removed in the next release (1.0.0). Use :func:`rotifer.devel.beta.blast.psiblast` instead.
     '''
+    import warnings
+    warnings.warn(
+        'rotifer.devel.alpha.rodolfo.psiblast is deprecated and will be removed in '
+        'the next release (1.0.0); use rotifer.devel.beta.blast.psiblast instead',
+        FutureWarning,
+        stacklevel=2,
+    )
     import tempfile
     import subprocess
     from subprocess import Popen, PIPE, STDOUT
@@ -650,6 +660,19 @@ def psiblast(acc,
 
 
 def search2aln(df, coverage=50, evalue=1e-3, id_with_coord = False, arch=None, local_database_path=config['local_database_path']):
+    '''
+    Deprecated: use rotifer.devel.beta.blast.search2aln instead.
+
+    .. deprecated:: 0.2.0
+       Will be removed in the next release (1.0.0). Use :func:`rotifer.devel.beta.blast.search2aln` instead.
+    '''
+    import warnings
+    warnings.warn(
+        'rotifer.devel.alpha.rodolfo.search2aln is deprecated and will be removed in '
+        'the next release (1.0.0); use rotifer.devel.beta.blast.search2aln instead',
+        FutureWarning,
+        stacklevel=2,
+    )
     import os
     import tempfile
     import subprocess
@@ -780,16 +803,43 @@ def full_annotate(seqobj,
     return seqobj
 
 def padding_df(df):
-    cdf = df.copy()
-    c = df.columns
-    pad_col_name=[]
-    for x in c:
-        cdf[x] = cdf[x].fillna('').astype(str)
-        w = cdf[x].str.len().max()
-        cdf[x] = cdf[x].str.pad(width =w)
-        pad_col_name.append(x.rjust(w))
-    cdf.columns = pad_col_name    
-    return cdf
+    """
+    Pad every column of a DataFrame to a common width, names included.
+
+    .. deprecated:: 0.2.0
+       Will be removed in the next release (1.0.0). Use :func:`rotifer.pandas.pad` instead.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Frame to pad. Missing values are written as empty strings.
+
+    Returns
+    -------
+    pandas.DataFrame
+        Copy of ``df`` with padded values and padded column names, each
+        column left-padded to its widest entry. Same result as
+        ``rotifer.pandas.pad(df, side='left', header=True)``.
+
+    Warns
+    -----
+    FutureWarning
+        Always, on every call.
+
+    See Also
+    --------
+    rotifer.pandas.pad : Replacement.
+    """
+    import warnings
+    from rotifer.pandas import pad
+
+    warnings.warn(
+        "rotifer.devel.alpha.rodolfo.padding_df is deprecated and will be removed in the next release (1.0.0, issue #160); "
+        "use rotifer.pandas.pad(df, side='left', header=True) instead",
+        FutureWarning,
+        stacklevel=2,
+    )
+    return pad(df, side='left', na_rep='', header=True)
 
 
 def alnxaln(seqobj, clustercol = 'c50i0', minseq=10):
@@ -836,8 +886,9 @@ def extract_envelope(df, start='estart', end='eend', expand=10, local_database_p
     Using a hmm model to split your sequence object to match only the model region.
     If more than one match in one protein, it will split the match in two sequence.
 
-    .. deprecated::
-       Use :func:`rotifer.devel.beta.blast.extract_envelope` instead.
+    .. deprecated:: 0.2.0
+       Will be removed in the next release (1.0.0). Use
+       :func:`rotifer.devel.beta.blast.extract_envelope` instead.
        This copy is no longer maintained and keeps coordinate errors
        fixed there (issue #142): the start is widened by expand - 1,
        envelopes closer than expand to residue 1 come back empty or
@@ -853,8 +904,9 @@ def extract_envelope(df, start='estart', end='eend', expand=10, local_database_p
     from rotifer.devel.beta import sequence as rdbs
 
     warnings.warn(
-        'rotifer.devel.alpha.rodolfo.extract_envelope is deprecated and returns wrong '
-        'coordinates (issue #142); use rotifer.devel.beta.blast.extract_envelope instead',
+        'rotifer.devel.alpha.rodolfo.extract_envelope is deprecated, returns wrong '
+        'coordinates (issue #142) and will be removed in the next release (1.0.0); '
+        'use rotifer.devel.beta.blast.extract_envelope instead',
         FutureWarning,
         stacklevel=2,
     )
@@ -897,7 +949,17 @@ def split_by_model(seqobj=None, df=False, evalue=1e-3, arch=None, coverage=50, m
         architecture2table
         splishrps
         rps2arch
+
+    .. deprecated:: 0.2.0
+       Will be removed in the next release (1.0.0). Use :func:`rotifer.devel.beta.blast.split_by_model` instead.
     '''
+    import warnings
+    warnings.warn(
+        'rotifer.devel.alpha.rodolfo.split_by_model is deprecated and will be removed in '
+        'the next release (1.0.0); use rotifer.devel.beta.blast.split_by_model instead',
+        FutureWarning,
+        stacklevel=2,
+    )
 
     import os
     import pandas as pd

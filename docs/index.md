@@ -15,6 +15,10 @@ layout: rotifer-landing
 Documentation <overview>
 install
 db/index
+graph/index
+pandas/index
+io/index
+genome/index
 cli/index
 taxonomy/index
 api/index
