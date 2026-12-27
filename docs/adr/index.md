@@ -5,9 +5,11 @@ capture one significant decision about ROTIFER: the context, the
 choice, the alternatives and the consequences. This page lists them.
 The rules for writing one are in {doc}`/contributing/adr`.
 
-No ADRs have been merged yet. The pull request that adds the first
-one also adds a table here with the number, decision, status and date
-of each ADR, and every later ADR adds its row.
+Every pull request that adds an ADR adds its row to this table.
+
+| ADR | Decision | Status | Date |
+| --- | --- | --- | --- |
+| {doc}`0008 <0008-operations-defined-once>` | Operations defined once, and one `rotifer` command | Proposed | 2026-12-27 |
 
 ```{toctree}
 :hidden:
