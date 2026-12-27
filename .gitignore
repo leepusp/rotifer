@@ -67,3 +67,7 @@ dist/
 \#*#
 .#*
 /tags
+
+# Benchmark environments and results (benchmarks/run.sh)
+benchmarks/env/
+benchmarks/results

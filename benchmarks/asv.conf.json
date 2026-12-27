@@ -1,0 +1,27 @@
+{
+    // How asv builds and compares ROTIFER versions. Run through run.sh.
+    // The reasons are in docs/contributing/benchmarks.md
+    "version": 1,
+    "project": "rotifer",
+    "project_url": "https://github.com/leepusp/rotifer",
+    "show_commit_url": "https://github.com/leepusp/rotifer/commit/",
+    "repo": "..",
+    "branches": ["HEAD"],
+    "benchmark_dir": "rotifer_bench",
+    "env_dir": "env",
+    "results_dir": "results",
+    "environment_type": "virtualenv",
+    "pythons": ["3.13"],
+    // Only ROTIFER is built. asv's default also collects wheels of the dependencies
+    "build_command": ["python -m pip wheel --no-deps -w {build_cache_dir} {build_dir}"],
+    "install_command": [
+        "in-dir={env_dir} python -m pip install {wheel_file}[all] -c {conf_dir}/constraints.txt",
+        // Or the first process to import a module also compiles it, which shows
+        // up as extra memory. It exits with 1 for files it cannot compile
+        "return-code=any python -W ignore -m compileall -q {env_dir}/lib"
+    ],
+    // A fresh process for every sample, so samples are independent
+    "launch_method": "spawn",
+    // Seconds. The slowest known operation takes 4 minutes on 1M rows
+    "default_benchmark_timeout": 1800
+}
