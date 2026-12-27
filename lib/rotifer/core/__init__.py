@@ -13,7 +13,12 @@ Environment variables:
     User directory (default: ~/.rotifer). If it is not writable, a
     private directory under the system's temporary directory is used.
   ROTIFER_CACHE
-    Cache directory (see rotifer.config['cache']).
+    Cache directory (see rotifer.config['cache']; default: /tmp). If it
+    does not exist or is not writable, the system's temporary directory is
+    used.
+
+Importing Rotifer creates none of these directories. Create the user
+directory yourself to add your own configuration files to it.
 '''
 
 # Dependencies

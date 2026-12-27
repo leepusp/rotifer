@@ -15,6 +15,9 @@ What has to hold, and why:
   * ROTIFER_BASE overrides both, for sites keeping their own configuration
   * an unwritable user directory (read-only $HOME on HPC or in containers)
     falls back to a private temporary directory instead of failing
+  * importing rotifer creates no file or directory: a missing user
+    directory stays missing, and a missing cache directory is replaced by
+    the system's temporary directory (issue #150)
   * ~/.rotifer/lib/python is only added to sys.path if it exists
   * loadConfig resolves its default locations when called, not when the
     module is imported
@@ -122,6 +125,19 @@ def test_cache_override(tmp_path):
     found = _probe(LIB, {'ROTIFER_CACHE': cache, 'ROTIFER_USER': os.path.join(str(tmp_path), 'user')},
         'print(json.dumps(rotifer.config["cache"]))')
     assert found == cache
+
+def test_missing_cache_falls_back_to_the_temporary_directory(tmp_path):
+    cache = os.path.join(str(tmp_path), 'cache')
+    found = _probe(LIB, {'ROTIFER_CACHE': cache, 'ROTIFER_USER': os.path.join(str(tmp_path), 'user')},
+        'print(json.dumps(rotifer.config["cache"]))')
+    assert found == tempfile.gettempdir()
+
+def test_import_creates_no_files(tmp_path):
+    home = os.path.join(str(tmp_path), 'home')
+    os.makedirs(home)
+    for env in ({}, {'ROTIFER_CACHE': os.path.join(home, 'cache')}, {'ROTIFER_USER': os.path.join(home, 'user')}):
+        _probe(LIB, {'HOME': home, **env})
+        assert os.listdir(home) == []
 
 def test_loadconfig_defaults_resolved_at_call_time(tmp_path):
     user = os.path.join(str(tmp_path), 'later')

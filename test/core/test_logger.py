@@ -18,7 +18,7 @@ What has to hold, and why:
     raising TypeError (logger.error(..., file=...)) or NameError
 
 Each case runs a fresh interpreter, with HOME pointing to an empty
-directory so that importing rotifer has something to log.
+directory.
 
 Run under pytest, or standalone: python test/core/test_logger.py
 """
@@ -31,9 +31,10 @@ import tempfile
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
 LIB = os.path.join(REPO, 'lib')
 
-def _run(code, tmp_path):
+def _run(code, tmp_path, env={}):
     '''Run code in a fresh interpreter and return its stdout and stderr.'''
     environ = { k: v for k, v in os.environ.items() if not k.startswith('ROTIFER_') }
+    environ.update(env)
     environ['PYTHONPATH'] = LIB
     environ['HOME'] = os.path.join(str(tmp_path), 'home')
     os.makedirs(environ['HOME'], exist_ok=True)
@@ -43,9 +44,10 @@ def _run(code, tmp_path):
     return out.stdout, out.stderr
 
 def test_import_warnings_go_to_stderr(tmp_path):
-    stdout, stderr = _run('import rotifer; print("DATA")', tmp_path)
+    stdout, stderr = _run('import rotifer; print("DATA")', tmp_path,
+                          env={'ROTIFER_CACHE': os.path.join(str(tmp_path), 'missing')})
     assert stdout == 'DATA\n'
-    assert 'Creating directory' in stderr
+    assert 'Cache directory' in stderr
 
 def test_module_message_written_once(tmp_path):
     stdout, stderr = _run(

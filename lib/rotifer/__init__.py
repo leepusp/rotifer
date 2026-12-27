@@ -12,6 +12,7 @@ It also provides a collection of easy to use command line tools based on this fr
 # Import modules
 import os
 import sys
+import tempfile
 import logging as logging
 from rotifer.core import logger as rcl
 
@@ -25,24 +26,15 @@ def _setup_config(logger):
         'data': os.environ['ROTIFER_DATA'] if 'ROTIFER_DATA' in os.environ else "/databases",
         **CoreConfig
     })
-    if os.environ.get('ROTIFER_CACHE'):
-        config['cache'] = os.path.expanduser(os.environ['ROTIFER_CACHE'])
-    if 'cache' not in config:
-        config['cache'] = '/tmp'
-    if not os.path.exists(config['cache']):
-        config['cache'] = os.path.join(os.path.expanduser("~"),".cache","rotifer")
-    if not _writable(config['cache']):
-        config['cache'] = os.path.join(config['user'],"cache")
 
-    # Create directiories, if needed
-    auto = [ 'cache', 'user', 'userConfig' ]
-    for target in sorted([ config[x] for x in auto ]):
-        if not os.path.exists(target) and _writable(target):
-            logger.warning(f'Creating directory {target} ...')
-            try:
-                os.makedirs(target)
-            except:
-                logger.warning(f'Unable to create cache directory at {target}')
+    # The cache must be a directory that exists: importing creates nothing
+    cache = os.environ.get('ROTIFER_CACHE') or config.get('cache')
+    config['cache'] = os.path.expanduser(cache or '/tmp')
+    if not (os.path.isdir(config['cache']) and _writable(config['cache'])):
+        fallback = tempfile.gettempdir()
+        if cache:
+            logger.warning(f"Cache directory {config['cache']} does not exist or is not writable, using {fallback}")
+        config['cache'] = fallback
 
     # Return main configuration
     return config
