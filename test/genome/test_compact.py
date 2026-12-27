@@ -14,6 +14,9 @@ Fixture: two blocks.
 Run under pytest, or standalone: python test/genome/test_compact.py
 """
 
+import sys
+from unittest import mock
+
 import pandas as pd
 
 from rotifer.genome.data import NeighborhoodDF
@@ -138,6 +141,15 @@ def test_missing_values_show_as_question_mark():
     assert compact(df).compact.to_dict() == {1: '*A->?->?->'}
     assert compact(df).pid_compact.to_dict() == {1: '*p1->?->?->'}
     assert compact(df, fill_unk='pid').compact.to_dict() == {1: '*A->?->?->'}
+
+
+def test_works_without_the_devel_alpha_package():
+    # The package on PyPI leaves rotifer.devel.alpha out
+    expected = compact(neighborhood())
+    with mock.patch.dict(sys.modules, {'rotifer.devel.alpha': None}):
+        assert compact(neighborhood()).equals(expected)
+        with mock.patch('rotifer.view.functions.is_running_in_jupyter', return_value=True):
+            assert compact(neighborhood()).equals(expected)
 
 
 if __name__ == '__main__':

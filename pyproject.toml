@@ -92,5 +92,8 @@ Issues = "https://github.com/leepusp/rotifer/issues"
 
 [tool.setuptools.packages.find]
 where = ["lib"]
+# Personal code, kept out of PyPI: it is available in a checkout installed
+# with `pip install -e .`
+exclude = ["rotifer.devel.alpha*"]
 
 # rotifer/_data is added by MANIFEST.in (include-package-data defaults to true)
