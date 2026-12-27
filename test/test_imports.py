@@ -9,19 +9,10 @@ the library and is left out.
 
 import importlib
 import pathlib
-import sys
 
 import pytest
 
 import rotifer
-
-# Module: (fails when, why). Strict xfail: the entry must go once it imports.
-KNOWN_FAILURES = {
-    "rotifer.db.local.ete3": (
-        sys.version_info >= (3, 13),
-        "ete3 needs the cgi module removed in Python 3.13 (#186)",
-    ),
-}
 
 
 def library_modules():
@@ -45,15 +36,6 @@ def library_modules():
     return sorted(names)
 
 
-def cases():
-    for name in library_modules():
-        marks = []
-        if name in KNOWN_FAILURES:
-            condition, reason = KNOWN_FAILURES[name]
-            marks.append(pytest.mark.xfail(condition, reason=reason, raises=ImportError))
-        yield pytest.param(name, id=name, marks=marks)
-
-
-@pytest.mark.parametrize("name", cases())
+@pytest.mark.parametrize("name", library_modules())
 def test_module_imports(name):
     importlib.import_module(name)

@@ -45,6 +45,8 @@ db = [
     "pyarrow",             # rotifer.db.uniprot.mirror, rotifer.pandas.yaml_blocks
     "clickhouse-connect",  # rotifer.db.sql.clickhouse
     "ete3",                # rotifer.db.local.ete3 (NCBI taxonomy)
+    "six",                 # imported by ete3, which does not declare it
+    "legacy-cgi; python_version >= '3.13'",  # the cgi module ete3 imports, removed in 3.13
     "sqlalchemy<2",        # bin/acc2operon, merge_acc2operon, feed_clickhouse, info_genomes_clickhouse
     "psycopg2-binary",     # rotifer.db.neighbors
 ]
